@@ -1,0 +1,123 @@
+{
+  "base": "http://localhost:8788",
+  "ranAt": "2026-12-10T11:07:59.589Z",
+  "passed": 23,
+  "failed": 0,
+  "results": [
+    {
+      "name": "all public pages return 200 in every locale",
+      "ok": true,
+      "ms": 397
+    },
+    {
+      "name": "unknown routes 404; trailing slash 301",
+      "ok": true,
+      "ms": 15
+    },
+    {
+      "name": "security headers + CSP nonce on HTML",
+      "ok": true,
+      "ms": 7
+    },
+    {
+      "name": "non-production is noindex and robots disallows all",
+      "ok": true,
+      "ms": 11
+    },
+    {
+      "name": "Arabic pages are RTL; hreflang alternates present",
+      "ok": true,
+      "ms": 10
+    },
+    {
+      "name": "campaign stats are real (zero before any published story)",
+      "ok": true,
+      "ms": 8
+    },
+    {
+      "name": "valid business application is stored (201 + ref)",
+      "ok": true,
+      "ms": 9
+    },
+    {
+      "name": "validation errors are returned per field (422)",
+      "ok": true,
+      "ms": 5
+    },
+    {
+      "name": "cross-origin POST is rejected",
+      "ok": true,
+      "ms": 5
+    },
+    {
+      "name": "unknown type 404, wrong content type 415",
+      "ok": true,
+      "ms": 7
+    },
+    {
+      "name": "honeypot submissions are silently accepted but not stored",
+      "ok": true,
+      "ms": 4
+    },
+    {
+      "name": "Studio demo returns a valid Creator Kit",
+      "ok": true,
+      "ms": 8
+    },
+    {
+      "name": "admin pages require authentication",
+      "ok": true,
+      "ms": 15
+    },
+    {
+      "name": "wrong password is rejected",
+      "ok": true,
+      "ms": 22
+    },
+    {
+      "name": "admin login → review application → status change is audited; CSRF enforced",
+      "ok": true,
+      "ms": 610
+    },
+    {
+      "name": "homepage desktop: 12 chapters, hero video, no console errors",
+      "ok": true,
+      "ms": 849
+    },
+    {
+      "name": "creator applies through the browser form (mobile)",
+      "ok": true,
+      "ms": 1899
+    },
+    {
+      "name": "Arabic homepage renders RTL (mobile)",
+      "ok": true,
+      "ms": 1007
+    },
+    {
+      "name": "no horizontal overflow on mobile for key pages",
+      "ok": true,
+      "ms": 484
+    },
+    {
+      "name": "Studio demo generates a kit in the browser",
+      "ok": true,
+      "ms": 1177
+    },
+    {
+      "name": "filming mode: progress persists and teleprompter opens (mobile)",
+      "ok": true,
+      "ms": 322
+    },
+    {
+      "name": "no browser console errors across journeys",
+      "ok": true,
+      "ms": 0
+    },
+    {
+      "name": "application rate limit returns 429",
+      "ok": true,
+      "ms": 26
+    }
+  ]
+}

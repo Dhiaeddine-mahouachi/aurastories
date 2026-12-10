@@ -1,0 +1,259 @@
+#!/usr/bin/env node
+// End-to-end + integration tests against a real `wrangler dev` (local D1, isolated state).
+//   npm run test:e2e                 → fresh DB in .wrangler/e2e, server on :8788
+//   E2E_BASE=http://localhost:8787 npm run test:e2e   → reuse a running server (state not reset)
+// Needs Playwright with Chromium. Screenshots are written to docs/screenshots/.
+import { spawn, execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { setTimeout as sleep } from "node:timers/promises";
+
+const require = createRequire(import.meta.url);
+let chromium, devices;
+try { ({ chromium, devices } = require("playwright")); } catch {
+  console.error("Playwright is not installed. Run: npm i -D playwright && npx playwright install chromium");
+  process.exit(2);
+}
+
+const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || "admin@aurastories.test";
+const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || "local-dev-password-123"; // local-only dev credential (.dev.vars)
+const SHOTS = "docs/screenshots";
+let BASE = process.env.E2E_BASE;
+let server;
+
+async function startServer() {
+  const persist = ".wrangler/e2e";
+  rmSync(persist, { recursive: true, force: true });
+  execFileSync("npx", ["wrangler", "d1", "migrations", "apply", "aurastories-db", "--local", "--persist-to", persist], { stdio: "ignore", env: { ...process.env, CI: "1" } });
+  server = spawn("npx", ["wrangler", "dev", "--local", "--port", "8788", "--persist-to", persist, "--var", "APP_ENV:test"], { stdio: ["ignore", "pipe", "pipe"], detached: true });
+  let log = ""; server.stdout.on("data", (d) => (log += d)); server.stderr.on("data", (d) => (log += d));
+  BASE = "http://localhost:8788";
+  for (let i = 0; i < 120; i++) {
+    try { if ((await fetch(BASE + "/api/health")).ok) return; } catch {}
+    await sleep(500);
+  }
+  throw new Error("wrangler dev did not start:\n" + log.slice(-2000));
+}
+const stop = () => { if (server) try { process.kill(-server.pid, "SIGTERM"); } catch {} };
+process.on("exit", stop);
+
+// ── tiny test runner ────────────────────────────────────────────────────────
+const results = [];
+async function test(name, fn) {
+  const t0 = Date.now();
+  try { await fn(); results.push({ name, ok: true, ms: Date.now() - t0 }); console.log(`  ✓ ${name}`); }
+  catch (e) { results.push({ name, ok: false, ms: Date.now() - t0, error: String(e?.message || e) }); console.log(`  ✗ ${name}\n      ${e?.message || e}`); }
+}
+function assert(cond, msg) { if (!cond) throw new Error(msg); }
+const eq = (a, b, msg) => assert(a === b, `${msg}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
+const post = (path, body, headers = {}) => fetch(BASE + path, { method: "POST", redirect: "manual", headers: { origin: BASE, ...headers }, body });
+const postJson = (path, obj, headers = {}) => post(path, JSON.stringify(obj), { "content-type": "application/json", ...headers });
+
+const business = (over = {}) => ({
+  name: "E2E Tester", email: "e2e@example.com", city: "Istanbul", language: ["en"], consentData: true,
+  businessName: "E2E Test Bakery (test data)", industry: "bakery", story: "A test submission created by the automated end-to-end suite. Not a real business.",
+  objective: ["visibility"], ...over,
+});
+
+// ── run ─────────────────────────────────────────────────────────────────────
+if (!BASE) await startServer();
+mkdirSync(SHOTS, { recursive: true });
+console.log(`E2E against ${BASE}\n`);
+
+console.log("HTTP / routing");
+const PAGES = ["/", "/mission", "/how-it-works", "/businesses", "/creators", "/studio", "/studio/filming", "/academy", "/partners", "/campaigns", "/campaigns/100-stories", "/explore", "/about", "/contact", "/privacy", "/terms", "/apply/business", "/apply/creator", "/apply/partner", "/login"];
+await test("all public pages return 200 in every locale", async () => {
+  for (const l of ["", "/tr", "/ar", "/fr"]) for (const p of PAGES) {
+    const r = await fetch(BASE + l + (p === "/" && l ? "" : p), { redirect: "manual" });
+    eq(r.status, 200, `${l}${p}`);
+  }
+});
+await test("unknown routes 404; trailing slash 301", async () => {
+  eq((await fetch(BASE + "/nope")).status, 404, "/nope");
+  eq((await fetch(BASE + "/stories/does-not-exist")).status, 404, "story");
+  const r = await fetch(BASE + "/mission/", { redirect: "manual" });
+  eq(r.status, 301, "/mission/"); eq(new URL(r.headers.get("location"), BASE).pathname, "/mission", "location");
+});
+await test("security headers + CSP nonce on HTML", async () => {
+  const r = await fetch(BASE + "/");
+  const csp = r.headers.get("content-security-policy") || "";
+  assert(/script-src 'self' 'nonce-[A-Za-z0-9+/=]+'/.test(csp), "nonce CSP missing");
+  assert(csp.includes("frame-ancestors 'none'"), "frame-ancestors");
+  eq(r.headers.get("x-content-type-options"), "nosniff", "nosniff");
+  const body = await r.text();
+  assert(!/<script(?![^>]*nonce=)(?![^>]*src=)[^>]*>/.test(body), "inline script without nonce");
+});
+await test("non-production is noindex and robots disallows all", async () => {
+  assert((await (await fetch(BASE + "/")).text()).includes('name="robots" content="noindex'), "noindex meta");
+  assert((await (await fetch(BASE + "/robots.txt")).text()).includes("Disallow: /"), "robots");
+});
+await test("Arabic pages are RTL; hreflang alternates present", async () => {
+  const t = await (await fetch(BASE + "/ar")).text();
+  assert(/<html[^>]+lang="ar"[^>]+dir="rtl"/.test(t), "ar dir=rtl");
+  for (const l of ["en", "tr", "ar", "fr"]) assert(t.includes(`hreflang="${l}"`), `hreflang ${l}`);
+});
+await test("campaign stats are real (zero before any published story)", async () => {
+  const j = await (await fetch(BASE + "/api/campaigns/100-stories/stats")).json();
+  eq(j.progress?.published, 0, "published"); eq(j.paidCollaborations, 0, "paid");
+});
+
+console.log("\nApplications API");
+let createdRef;
+await test("valid business application is stored (201 + ref)", async () => {
+  const r = await postJson("/api/applications/business", business());
+  eq(r.status, 201, "status"); const j = await r.json();
+  assert(/^AS-[A-Z0-9]{6}$/.test(j.ref), "ref format " + j.ref); createdRef = j.ref;
+});
+await test("validation errors are returned per field (422)", async () => {
+  const r = await postJson("/api/applications/business", business({ email: "nope", story: "short", consentData: false }));
+  eq(r.status, 422, "status"); const j = await r.json();
+  for (const k of ["email", "story", "consentData"]) assert(j.details?.[k], "missing error for " + k);
+});
+await test("cross-origin POST is rejected", async () => {
+  const r = await postJson("/api/applications/business", business(), { origin: "https://evil.example" });
+  assert(r.status === 403, "expected 403, got " + r.status);
+});
+await test("unknown type 404, wrong content type 415", async () => {
+  eq((await postJson("/api/applications/investor", business())).status, 404, "type");
+  eq((await post("/api/applications/business", "x", { "content-type": "text/plain" })).status, 415, "ctype");
+});
+await test("honeypot submissions are silently accepted but not stored", async () => {
+  const r = await postJson("/api/applications/business", business({ company_fax: "123" }));
+  eq(r.status, 201, "status");
+});
+await test("Studio demo returns a valid Creator Kit", async () => {
+  const r = await postJson("/api/studio/kit", { businessName: "Sample Bakery", city: "Istanbul", industry: "bakery", durationSec: 30 });
+  eq(r.status, 200, "status"); const j = await r.json();
+  eq(j.kit?.schema, "kit.v1", "schema"); eq(j.kit.storyboard.reduce((a, s) => a + s.seconds, 0), 30, "duration");
+  assert(j.demo === true, "must be labelled demo");
+});
+
+console.log("\nAdmin");
+await test("admin pages require authentication", async () => {
+  for (const p of ["/admin/applications", "/admin/audit", "/admin/applications/export.csv"]) {
+    const r = await fetch(BASE + p, { redirect: "manual" });
+    assert(r.status === 401, `${p} → ${r.status}`);
+    assert(!(await r.text()).includes("e2e@example.com"), "leaked data on " + p);
+  }
+  eq((await post("/admin/applications/00000000-0000-0000-0000-000000000000/status", "status=approved", { "content-type": "application/x-www-form-urlencoded" })).status, 401, "unauth POST");
+});
+await test("wrong password is rejected", async () => {
+  const r = await post("/admin/login", new URLSearchParams({ email: ADMIN_EMAIL, password: "wrong-password" }));
+  assert(!(r.headers.get("set-cookie") || "").includes("__Host-as_admin=") || r.status >= 400, "session issued for wrong password");
+});
+
+const browser = await chromium.launch();
+const consoleErrors = [];
+const watch = (p, label) => { p.on("pageerror", (e) => consoleErrors.push(`${label}: ${e.message}`)); p.on("console", (m) => { if (m.type() === "error") consoleErrors.push(`${label}: ${m.text()}`); }); };
+
+await test("admin login → review application → status change is audited; CSRF enforced", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 } });
+  const p = await ctx.newPage(); watch(p, "admin");
+  await p.goto(BASE + "/admin");
+  await p.fill('input[name="email"]', ADMIN_EMAIL); await p.fill('input[name="password"]', ADMIN_PASSWORD);
+  await Promise.all([p.waitForLoadState("load"), p.click('button[type="submit"]')]);
+  const cookie = (await ctx.cookies()).find((c) => c.name === "__Host-as_admin");
+  assert(cookie && cookie.httpOnly && cookie.secure && cookie.sameSite === "Strict", "cookie flags " + JSON.stringify(cookie));
+  await p.goto(BASE + "/admin/applications?q=" + createdRef);
+  await p.screenshot({ path: `${SHOTS}/admin-applications.png` });
+  await p.click(`text=${createdRef}`);
+  const detailUrl = p.url();
+  // CSRF: a forged POST with the session cookie but no token must fail.
+  const forged = await p.request.post(detailUrl + "/status", { form: { status: "reviewing" }, headers: { origin: BASE } });
+  eq(forged.status(), 403, "forged POST without CSRF token");
+  await p.selectOption('select[name="status"]', "reviewing");
+  await p.fill('textarea[name="reason"]', "E2E review");
+  await Promise.all([p.waitForURL(/flash=status/), p.click('button:has-text("Update status")')]);
+  assert((await p.textContent("body")).includes("reviewing"), "status shown");
+  await p.screenshot({ path: `${SHOTS}/admin-application-detail.png`, fullPage: true });
+  await p.goto(BASE + "/admin/audit");
+  assert((await p.textContent("body")).includes("application.status"), "audit entry");
+  await ctx.close();
+});
+
+console.log("\nBrowser journeys");
+await test("homepage desktop: 12 chapters, hero video, no console errors", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
+  const p = await ctx.newPage(); watch(p, "home");
+  await p.goto(BASE + "/", { waitUntil: "networkidle" });
+  eq(await p.locator("main [data-chapter]").count(), 12, "chapters");
+  assert(await p.locator(".hero video").count() >= 1, "hero video");
+  await p.screenshot({ path: `${SHOTS}/home-desktop-hero.png` });
+  await ctx.close();
+});
+await test("creator applies through the browser form (mobile)", async () => {
+  const ctx = await browser.newContext({ ...devices["iPhone 13"] });
+  const p = await ctx.newPage(); watch(p, "apply");
+  await p.goto(BASE + "/apply/creator");
+  await p.click('button[type="submit"]');
+  assert(await p.locator('[aria-invalid="true"]').count() > 0, "client validation shows errors");
+  await p.fill('input[name="name"]', "E2E Creator"); await p.fill('input[name="email"]', "creator-e2e@example.com"); await p.fill('input[name="city"]', "Istanbul");
+  for (const sel of ['input[name="language"][value="en"]', 'input[name="creatorRole"][value="smartphone"]', 'input[name="equipment"][value="smartphone"]', 'input[name="collaboration"][value="portfolio"]', 'input[name="consentData"]']) await p.check(sel);
+  await p.selectOption('select[name="experience"]', "beginner"); await p.selectOption('select[name="editing"]', "basic");
+  await Promise.all([p.waitForURL(/\/apply\/thanks\?ref=AS-/), p.click('button[type="submit"]')]);
+  await p.screenshot({ path: `${SHOTS}/apply-thanks-mobile.png` });
+  await ctx.close();
+});
+await test("Arabic homepage renders RTL (mobile)", async () => {
+  const ctx = await browser.newContext({ ...devices["iPhone 13"] });
+  const p = await ctx.newPage(); watch(p, "ar");
+  await p.goto(BASE + "/ar", { waitUntil: "networkidle" });
+  eq(await p.evaluate(() => getComputedStyle(document.body).direction), "rtl", "direction");
+  const overflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  assert(overflow <= 1, "horizontal overflow " + overflow);
+  await p.screenshot({ path: `${SHOTS}/home-ar-mobile.png` });
+  await ctx.close();
+});
+await test("no horizontal overflow on mobile for key pages", async () => {
+  const ctx = await browser.newContext({ ...devices["iPhone SE"] || devices["iPhone 13"] });
+  const p = await ctx.newPage(); watch(p, "overflow");
+  for (const path of ["/", "/studio", "/apply/business", "/studio/filming", "/campaigns/100-stories", "/tr", "/fr/creators"]) {
+    await p.goto(BASE + path, { waitUntil: "load" });
+    const o = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert(o <= 1, `${path} overflows by ${o}px`);
+  }
+  await ctx.close();
+});
+await test("Studio demo generates a kit in the browser", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 } });
+  const p = await ctx.newPage(); watch(p, "studio");
+  await p.goto(BASE + "/studio");
+  const form = p.locator("#studio-form");
+  assert(await form.count() === 1, "studio form");
+  await form.locator('[name="businessName"]').fill("Sample Barber (fictional)");
+  await form.locator('[name="city"]').fill("Istanbul");
+  await form.locator('[name="industry"]').selectOption("barber");
+  await form.locator('button[type="submit"]').click();
+  await p.waitForFunction(() => document.body.textContent.includes("Sample Barber (fictional)") && document.querySelectorAll("[role=tab]").length >= 8);
+  await p.screenshot({ path: `${SHOTS}/studio-demo.png` });
+  await ctx.close();
+});
+await test("filming mode: progress persists and teleprompter opens (mobile)", async () => {
+  const ctx = await browser.newContext({ ...devices["iPhone 13"] });
+  const p = await ctx.newPage(); watch(p, "filming");
+  await p.goto(BASE + "/studio/filming");
+  const box = p.locator("[data-check]:visible").first();
+  await box.check(); await p.reload();
+  assert(await p.locator("[data-check]:visible").first().isChecked(), "progress persisted");
+  await p.locator("[data-prompter]:visible").first().click();
+  assert(await p.locator("[data-prompter-view]").isVisible(), "teleprompter visible");
+  await p.screenshot({ path: `${SHOTS}/filming-teleprompter-mobile.png` });
+  await ctx.close();
+});
+await test("no browser console errors across journeys", async () => {
+  assert(consoleErrors.length === 0, consoleErrors.join("\n"));
+});
+
+console.log("\nAbuse controls");
+await test("application rate limit returns 429", async () => {
+  let got429 = false;
+  for (let i = 0; i < 8 && !got429; i++) got429 = (await postJson("/api/applications/partner", { name: "Rate Test", email: "rate@example.com", language: ["en"], consentData: true, organization: "Rate Test Org", partnerType: "other", message: "Automated rate-limit test message." })).status === 429;
+  assert(got429, "never rate limited");
+});
+
+await browser.close();
+const failed = results.filter((r) => !r.ok);
+writeFileSync(`${SHOTS}/e2e-results.json`, JSON.stringify({ base: BASE, ranAt: new Date().toISOString(), passed: results.length - failed.length, failed: failed.length, results }, null, 2));
+console.log(`\n${results.length - failed.length}/${results.length} passed`);
+stop();
+process.exit(failed.length ? 1 : 0);

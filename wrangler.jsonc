@@ -1,0 +1,46 @@
+{
+  // AuraStories — independent Cloudflare Worker for https://aurastories.work
+  // Production is the top-level config. Staging is `--env staging`.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "aurastories",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "upload_source_maps": true,
+  "observability": { "enabled": true, "logs": { "enabled": true, "head_sampling_rate": 1 } },
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/*", "!/assets/*", "!/fonts/*", "!/media/*", "!/favicon.svg", "!/og.jpg"],
+    "not_found_handling": "none"
+  },
+  "vars": {
+    "APP_ENV": "production",
+    "PUBLIC_ORIGIN": "https://aurastories.work",
+    "PARENT_ORIGIN": "https://auradigitalworks.com",
+    "FEATURE_FLAGS": "applications,studio_demo",
+    "NOTIFY_EMAIL_ENABLED": "false"
+  },
+  // Production D1 is NOT created yet: requires owner approval. See docs/AURASTORIES_DEPLOYMENT.md.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "aurastories-db", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "env": {
+    "staging": {
+      "name": "aurastories-staging",
+      "workers_dev": true,
+      "vars": {
+        "APP_ENV": "staging",
+        "PUBLIC_ORIGIN": "https://aurastories-staging.workers.dev",
+        "PARENT_ORIGIN": "https://auradigitalworks.com",
+        "FEATURE_FLAGS": "applications,studio_demo",
+        "NOTIFY_EMAIL_ENABLED": "false"
+      },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "aurastories-staging-db", "database_id": "2986485f-85bb-4e1d-9af6-54caa169e147", "migrations_dir": "migrations" }
+      ]
+    }
+  }
+}

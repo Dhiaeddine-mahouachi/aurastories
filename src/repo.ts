@@ -1,0 +1,42 @@
+import type { Env } from "./env";
+import { campaignProgress, type Milestone } from "./domain/campaigns";
+
+export interface CampaignRow { id: string; name: string; tagline: string | null; status: string; target_stories: number; region: string | null; milestones_json: string; sort_order: number }
+
+export async function getCampaign(env: Env, id: string) {
+  return env.DB.prepare("SELECT * FROM campaigns WHERE id = ?").bind(id).first<CampaignRow>();
+}
+export async function listCampaigns(env: Env) {
+  return (await env.DB.prepare("SELECT * FROM campaigns ORDER BY sort_order, name").all<CampaignRow>()).results;
+}
+
+/** Public, verifiable campaign stats. Only published stories with approved rights count. */
+export async function campaignStats(env: Env, id: string) {
+  const c = await getCampaign(env, id);
+  if (!c) return null;
+  const [pub, apps] = await env.DB.batch([
+    env.DB.prepare("SELECT COUNT(*) AS n FROM stories WHERE campaign_id = ? AND status = 'published' AND rights_approved = 1 AND consent_complete = 1").bind(id),
+    env.DB.prepare("SELECT type, status, COUNT(*) AS n FROM applications WHERE campaign_id = ? GROUP BY type, status").bind(id),
+  ]);
+  const published = (pub!.results[0] as { n: number } | undefined)?.n ?? 0;
+  const rows = (apps!.results as { type: string; status: string; n: number }[]);
+  const sum = (type: string, statuses?: string[]) => rows.filter((r) => r.type === type && (!statuses || statuses.includes(r.status))).reduce((a, r) => a + r.n, 0);
+  let milestones: Milestone[] = [];
+  try { milestones = JSON.parse(c.milestones_json); } catch { /* keep empty */ }
+  return {
+    campaign: { id: c.id, name: c.name, status: c.status, target: c.target_stories, region: c.region },
+    progress: campaignProgress(published, c.target_stories, milestones),
+    applications: { business: sum("business"), creator: sum("creator"), partner: sum("partner") },
+    approved: { business: sum("business", ["approved"]), creator: sum("creator", ["approved"]) },
+    paidCollaborations: 0, // R2: computed from compensation records; no paid collaborations exist yet.
+    asOf: new Date().toISOString(),
+  };
+}
+
+export interface StoryRow { id: string; slug: string; title: string; summary: string | null; city: string | null; category: string | null; duration_sec: number | null; business_name: string | null; creator_credit: string | null; published_at: string | null; media_json: string; transcript: string | null; is_sponsored: number; sponsor_disclosure: string | null; campaign_id: string | null }
+export async function publishedStories(env: Env, limit = 24) {
+  return (await env.DB.prepare("SELECT * FROM stories WHERE status = 'published' AND rights_approved = 1 AND consent_complete = 1 ORDER BY published_at DESC LIMIT ?").bind(limit).all<StoryRow>()).results;
+}
+export async function storyBySlug(env: Env, slug: string) {
+  return env.DB.prepare("SELECT * FROM stories WHERE slug = ? AND status = 'published' AND rights_approved = 1 AND consent_complete = 1").bind(slug).first<StoryRow>();
+}
