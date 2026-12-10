@@ -3,11 +3,12 @@
 ## Current state (2026-12-10)
 | Item | State |
 |---|---|
-| Worker `aurastories` on Cloudflare | Exists, serving a placeholder "Hello world" on aurastories.work (not created by this repo; left untouched) |
+| Worker `aurastories` on aurastories.work | **Live** since 2026-12-10, version `ecedeb22-52e5-42de-99df-6cdf1af8301b`, deployed with owner approval from the owner's machine. `IP_HASH_SALT` set (random, never displayed). Admin secrets are not set yet, so `/admin` reports "not configured" |
 | Staging D1 `aurastories-staging-db` | Created and migrated |
 | Staging Worker `aurastories-staging` | **Not deployed**: no Cloudflare API token is available in the build environment |
 | Production D1 `aurastories-db` (`24abf52a-…`, EEUR) | Created 2026-12-10 with owner approval; migrations 0001–0002 applied; id set in `wrangler.jsonc` |
-| Production deploy | **Approved, not yet run**: the owner chose not to share an API token with the build environment, so the deploy runs from the owner's machine (below) |
+| Production deploy | Done. Verified live: health ok with production DB, 12 chapters, 4 locales, hero video playing, CSP/HSTS headers, robots allows indexing |
+| Cloudflare Web Analytics | The zone injects `static.cloudflareinsights.com/beacon`; our CSP blocks it (console error only). Owner decision: disable it in the dashboard or allow it in the CSP |
 
 ## Deploy staging (owner or CI with a token)
 ```bash

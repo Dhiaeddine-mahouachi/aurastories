@@ -171,8 +171,10 @@ const EPICS = [
     "! Deploy to staging (needs Cloudflare API token or Workers Builds connection)",
     "! Set staging secrets: ADMIN_EMAIL, ADMIN_PASSWORD_HASH, IP_HASH_SALT",
     "Connect repository to Workers Builds (branch previews)",
-    "! Production deploy to aurastories.work (approved; needs a Cloudflare credential — run from owner machine)",
+    "✓ Production deploy to aurastories.work (owner-approved; version ecedeb22, 2026-12-10)",
     "Uptime monitoring and alerting",
+    "! Decide on Cloudflare Web Analytics beacon (zone injects it; CSP currently blocks it)",
+    "! Set production admin secrets ADMIN_EMAIL + ADMIN_PASSWORD_HASH (owner chooses credentials)",
     "Rollback runbook tested",
   ]],
   ["E15", "AuraDigital integration", "R0", "BE", [

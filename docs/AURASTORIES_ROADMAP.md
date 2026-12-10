@@ -17,5 +17,5 @@
 - [ ] Staging deployed and smoke-tested (needs credential)
 - [ ] Owner review of copy, founder bio and legal drafts
 - [x] Production D1 created and migrated; production deploy approved by owner
-- [ ] Production deploy run (needs a Cloudflare login on the owner's machine)
+- [x] Production deploy run (2026-12-10, version ecedeb22)
 - [ ] AuraDigital products-menu patch applied in the AuraDigital repo

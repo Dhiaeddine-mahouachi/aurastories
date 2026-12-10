@@ -4,7 +4,7 @@
 
 First campaign: **100 Businesses. 100 Stories.** (Istanbul pilot of 5 → 10 → 25 → 50 → 100).
 
-> Status: **R0 (public experience) built and tested locally; staging database migrated; not yet deployed.** See [docs/AURASTORIES_PROGRESS.md](docs/AURASTORIES_PROGRESS.md).
+> Status: **R0 (public experience) is live at https://aurastories.work.** See [docs/AURASTORIES_PROGRESS.md](docs/AURASTORIES_PROGRESS.md).
 
 ## What is in R0
 

@@ -3,13 +3,13 @@
 _As of 2026-12-10 · branch `claude/eager-planck-an1pph`_
 
 ## Summary
-R0 (public experience) is **built and verified locally**. The staging and production databases exist and are migrated. **Nothing is deployed yet**: the build environment has no Cloudflare API token, and production steps need owner approval.
+R0 (public experience) is **live at https://aurastories.work** (deployed 2026-12-10 with owner approval, version `ecedeb22`). The staging and production databases exist and are migrated. The staging Worker is not deployed.
 
 ## Metrics (from the repository, not estimates)
 | Measure | Value |
 |---|---|
-| Backlog | 343 tasks in 50 epics: 126 done · 1 in progress · 8 blocked on owner · 208 to do |
-| R0 backlog | 122 / 196 done |
+| Backlog | 345 tasks in 50 epics: 127 done · 1 in progress · 9 blocked on owner · 208 to do |
+| R0 backlog | 123 / 198 done |
 | Unit tests | 50 passing (vitest) |
 | E2E / integration checks | 23 / 23 passing (Playwright vs wrangler dev, isolated DB) |
 | Public routes | 20 pages × 4 locales = 80 URLs, all returning 200 |
@@ -21,7 +21,7 @@ Sprint 0 audit and decisions · design system · 12-chapter homepage · public p
 
 ## Blocked (needs the owner)
 1. **Cloudflare credential** to deploy staging (`wrangler login` locally, or a Workers Builds connection).
-2. **Production deploy** (approved; the production D1 is created and migrated). It needs a Cloudflare login, so it runs from the owner's machine. See AURASTORIES_DEPLOYMENT.md.
+2. **Admin credentials:** set `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH` in production (see AURASTORIES_DEPLOYMENT.md); decide on the Cloudflare Web Analytics beacon.
 3. **Founder content:** approved bio, photo, contact email, legal entity name.
 4. **Legal review** of the privacy policy, terms, agreements and releases.
 5. **Applying the AuraDigital patch** in the AuraDigital repository.

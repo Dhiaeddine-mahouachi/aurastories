@@ -1,17 +1,17 @@
 {
   "summary": {
     "generatedAt": "2026-12-10",
-    "total": 343,
+    "total": 345,
     "byStatus": {
-      "done": 126,
+      "done": 127,
       "in_progress": 1,
-      "blocked": 8,
+      "blocked": 9,
       "todo": 208
     },
     "byRelease": {
       "R0": {
-        "total": 196,
-        "done": 122
+        "total": 198,
+        "done": 123
       },
       "R1": {
         "total": 89,
@@ -1698,8 +1698,8 @@
       "id": "E14-06",
       "epic": "E14",
       "epicName": "Deployment & environments",
-      "title": "Production deploy to aurastories.work (approved; needs a Cloudflare credential — run from owner machine)",
-      "status": "blocked",
+      "title": "Production deploy to aurastories.work (owner-approved; version ecedeb22, 2026-12-10)",
+      "status": "done",
       "release": "R0",
       "priority": "P0",
       "owner": "DevOps"
@@ -1716,6 +1716,26 @@
     },
     {
       "id": "E14-08",
+      "epic": "E14",
+      "epicName": "Deployment & environments",
+      "title": "Decide on Cloudflare Web Analytics beacon (zone injects it; CSP currently blocks it)",
+      "status": "blocked",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E14-09",
+      "epic": "E14",
+      "epicName": "Deployment & environments",
+      "title": "Set production admin secrets ADMIN_EMAIL + ADMIN_PASSWORD_HASH (owner chooses credentials)",
+      "status": "blocked",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E14-10",
       "epic": "E14",
       "epicName": "Deployment & environments",
       "title": "Rollback runbook tested",

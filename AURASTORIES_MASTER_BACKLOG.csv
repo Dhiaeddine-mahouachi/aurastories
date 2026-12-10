@@ -135,9 +135,11 @@ E14-02,E14,Deployment & environments,Health endpoint with DB check,done,R0,P0,De
 E14-03,E14,Deployment & environments,Deploy to staging (needs Cloudflare API token or Workers Builds connection),blocked,R0,P0,DevOps
 E14-04,E14,Deployment & environments,"Set staging secrets: ADMIN_EMAIL, ADMIN_PASSWORD_HASH, IP_HASH_SALT",blocked,R0,P0,DevOps
 E14-05,E14,Deployment & environments,Connect repository to Workers Builds (branch previews),todo,R0,P0,DevOps
-E14-06,E14,Deployment & environments,Production deploy to aurastories.work (approved; needs a Cloudflare credential — run from owner machine),blocked,R0,P0,DevOps
+E14-06,E14,Deployment & environments,"Production deploy to aurastories.work (owner-approved; version ecedeb22, 2026-12-10)",done,R0,P0,DevOps
 E14-07,E14,Deployment & environments,Uptime monitoring and alerting,todo,R0,P0,DevOps
-E14-08,E14,Deployment & environments,Rollback runbook tested,todo,R0,P0,DevOps
+E14-08,E14,Deployment & environments,Decide on Cloudflare Web Analytics beacon (zone injects it; CSP currently blocks it),blocked,R0,P0,DevOps
+E14-09,E14,Deployment & environments,Set production admin secrets ADMIN_EMAIL + ADMIN_PASSWORD_HASH (owner chooses credentials),blocked,R0,P0,DevOps
+E14-10,E14,Deployment & environments,Rollback runbook tested,todo,R0,P0,DevOps
 E15-01,E15,AuraDigital integration,'An AuraDigital product' header link and ecosystem switcher,done,R0,P0,Backend
 E15-02,E15,AuraDigital integration,Back to AuraDigital links,done,R0,P0,Backend
 E15-03,E15,AuraDigital integration,Patch instructions for AuraDigital products menu,done,R0,P0,Backend

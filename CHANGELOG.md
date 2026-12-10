@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased] — R0 "Public experience" (2026-12-10)
+## R0 "Public experience" — deployed to https://aurastories.work on 2026-12-10
 
 ### Added
 - Cloudflare Worker app (TypeScript, no framework) with server-rendered, auto-escaped HTML.
