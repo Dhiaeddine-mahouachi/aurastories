@@ -16,5 +16,6 @@
 - [x] Staging database migrated
 - [ ] Staging deployed and smoke-tested (needs credential)
 - [ ] Owner review of copy, founder bio and legal drafts
-- [ ] Production D1 created and production deploy approved by owner
+- [x] Production D1 created and migrated; production deploy approved by owner
+- [ ] Production deploy run (needs a Cloudflare login on the owner's machine)
 - [ ] AuraDigital products-menu patch applied in the AuraDigital repo

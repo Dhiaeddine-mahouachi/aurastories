@@ -86,7 +86,7 @@ E09-02,E09,Database (D1),"Migration 0002: users, identities, roles, businesses, 
 E09-03,E09,Database (D1),Integrity CHECKs: publish requires rights + consent; public media requires commercial licence + releases,done,R0,P0,Backend
 E09-04,E09,Database (D1),Create staging D1 database,done,R0,P0,Backend
 E09-05,E09,Database (D1),Apply migrations to staging D1,done,R0,P0,Backend
-E09-06,E09,Database (D1),Create production D1 database (needs owner approval),blocked,R0,P0,Backend
+E09-06,E09,Database (D1),Create production D1 database and apply migrations (owner-approved 2026-12-10),done,R0,P0,Backend
 E09-07,E09,Database (D1),Backup/export runbook with Time Travel restore drill,todo,R0,P0,Backend
 E09-08,E09,Database (D1),Data retention job for stale applications and sessions,todo,R0,P0,Backend
 E10-01,E10,Applications (business / creator / partner),Per-type schemas and server-side validation,done,R0,P0,Backend
@@ -135,7 +135,7 @@ E14-02,E14,Deployment & environments,Health endpoint with DB check,done,R0,P0,De
 E14-03,E14,Deployment & environments,Deploy to staging (needs Cloudflare API token or Workers Builds connection),blocked,R0,P0,DevOps
 E14-04,E14,Deployment & environments,"Set staging secrets: ADMIN_EMAIL, ADMIN_PASSWORD_HASH, IP_HASH_SALT",blocked,R0,P0,DevOps
 E14-05,E14,Deployment & environments,Connect repository to Workers Builds (branch previews),todo,R0,P0,DevOps
-E14-06,E14,Deployment & environments,Production deploy to aurastories.work (needs owner approval; replaces current placeholder worker),blocked,R0,P0,DevOps
+E14-06,E14,Deployment & environments,Production deploy to aurastories.work (approved; needs a Cloudflare credential — run from owner machine),blocked,R0,P0,DevOps
 E14-07,E14,Deployment & environments,Uptime monitoring and alerting,todo,R0,P0,DevOps
 E14-08,E14,Deployment & environments,Rollback runbook tested,todo,R0,P0,DevOps
 E15-01,E15,AuraDigital integration,'An AuraDigital product' header link and ecosystem switcher,done,R0,P0,Backend

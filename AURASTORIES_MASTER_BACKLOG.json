@@ -3,15 +3,15 @@
     "generatedAt": "2026-12-10",
     "total": 343,
     "byStatus": {
-      "done": 125,
+      "done": 126,
       "in_progress": 1,
-      "blocked": 9,
+      "blocked": 8,
       "todo": 208
     },
     "byRelease": {
       "R0": {
         "total": 196,
-        "done": 121
+        "done": 122
       },
       "R1": {
         "total": 89,
@@ -1208,8 +1208,8 @@
       "id": "E09-06",
       "epic": "E09",
       "epicName": "Database (D1)",
-      "title": "Create production D1 database (needs owner approval)",
-      "status": "blocked",
+      "title": "Create production D1 database and apply migrations (owner-approved 2026-12-10)",
+      "status": "done",
       "release": "R0",
       "priority": "P0",
       "owner": "Backend"
@@ -1698,7 +1698,7 @@
       "id": "E14-06",
       "epic": "E14",
       "epicName": "Deployment & environments",
-      "title": "Production deploy to aurastories.work (needs owner approval; replaces current placeholder worker)",
+      "title": "Production deploy to aurastories.work (approved; needs a Cloudflare credential — run from owner machine)",
       "status": "blocked",
       "release": "R0",
       "priority": "P0",

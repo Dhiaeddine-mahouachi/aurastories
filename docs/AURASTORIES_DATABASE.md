@@ -5,7 +5,7 @@ Migrations live in `migrations/` and are applied with wrangler (`npm run db:migr
 | Database | Binding | Status |
 |---|---|---|
 | `aurastories-staging-db` (`2986485f-…`) | `DB` (env staging) | Created and migrated (0001 and 0002 recorded in `d1_migrations`) |
-| `aurastories-db` | `DB` (production) | **Not created.** Needs owner approval. `wrangler.jsonc` holds a placeholder id |
+| `aurastories-db` (`24abf52a-…`) | `DB` (production) | Created with owner approval and migrated (0001 and 0002 recorded in `d1_migrations`) |
 
 ## R0 tables (0001)
 | Table | Purpose | Notes |

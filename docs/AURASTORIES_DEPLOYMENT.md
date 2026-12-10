@@ -6,8 +6,8 @@
 | Worker `aurastories` on Cloudflare | Exists, serving a placeholder "Hello world" on aurastories.work (not created by this repo; left untouched) |
 | Staging D1 `aurastories-staging-db` | Created and migrated |
 | Staging Worker `aurastories-staging` | **Not deployed**: no Cloudflare API token is available in the build environment |
-| Production D1 | **Not created**: needs owner approval |
-| Production deploy | **Not done**: needs owner approval; it will replace the placeholder Worker |
+| Production D1 `aurastories-db` (`24abf52a-…`, EEUR) | Created 2026-12-10 with owner approval; migrations 0001–0002 applied; id set in `wrangler.jsonc` |
+| Production deploy | **Approved, not yet run**: the owner chose not to share an API token with the build environment, so the deploy runs from the owner's machine (below) |
 
 ## Deploy staging (owner or CI with a token)
 ```bash
@@ -22,9 +22,9 @@ E2E_BASE=https://aurastories-staging.<account>.workers.dev npm run test:e2e   # 
 ```
 Alternatively, connect the GitHub repo in **Workers Builds**, the same way AuraDigital deploys, with branch previews.
 
-## Production (after approval)
-1. `npx wrangler d1 create aurastories-db` (choose an EU location) and put the id into `wrangler.jsonc`.
-2. `npx wrangler d1 migrations apply aurastories-db --remote`.
+## Production (approved — run on the owner's machine)
+1. ~~Create the D1 database~~ (done) and ~~apply migrations~~ (done). `npx wrangler d1 migrations list aurastories-db --remote` should show nothing to apply.
+2. `npx wrangler login`.
 3. Set secrets without `--env`: `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `IP_HASH_SALT`, optionally the Turnstile and Resend keys.
 4. `npx wrangler deploy`. The custom domain `aurastories.work` is already attached to the `aurastories` Worker.
 5. Smoke test `/api/health` and the homepage, then check `robots.txt` allows indexing.

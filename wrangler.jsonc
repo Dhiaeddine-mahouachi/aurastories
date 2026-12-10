@@ -21,9 +21,9 @@
     "FEATURE_FLAGS": "applications,studio_demo",
     "NOTIFY_EMAIL_ENABLED": "false"
   },
-  // Production D1 is NOT created yet: requires owner approval. See docs/AURASTORIES_DEPLOYMENT.md.
+  // Production D1 created 2026-12-10 with owner approval (EEUR), migrations 0001–0002 applied.
   "d1_databases": [
-    { "binding": "DB", "database_name": "aurastories-db", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "aurastories-db", "database_id": "24abf52a-a8e1-4b00-ab1d-bbeee65403e3", "migrations_dir": "migrations" }
   ],
   "workers_dev": false,
   "preview_urls": false,
