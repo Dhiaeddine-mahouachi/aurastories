@@ -1,0 +1,3768 @@
+{
+  "summary": {
+    "generatedAt": "2026-12-10",
+    "total": 343,
+    "byStatus": {
+      "done": 125,
+      "in_progress": 1,
+      "blocked": 9,
+      "todo": 208
+    },
+    "byRelease": {
+      "R0": {
+        "total": 196,
+        "done": 121
+      },
+      "R1": {
+        "total": 89,
+        "done": 3
+      },
+      "R2": {
+        "total": 31,
+        "done": 1
+      },
+      "R3": {
+        "total": 22,
+        "done": 0
+      },
+      "R4": {
+        "total": 5,
+        "done": 0
+      }
+    }
+  },
+  "epics": [
+    {
+      "id": "E01",
+      "name": "Sprint 0 — discovery & foundations",
+      "release": "R0",
+      "owner": "Product"
+    },
+    {
+      "id": "E02",
+      "name": "Repository, tooling & CI",
+      "release": "R0",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E03",
+      "name": "Brand & design system",
+      "release": "R0",
+      "owner": "Design"
+    },
+    {
+      "id": "E04",
+      "name": "Internationalisation (EN/TR/AR/FR)",
+      "release": "R0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E05",
+      "name": "Homepage — 12 chapters",
+      "release": "R0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E06",
+      "name": "Public pages",
+      "release": "R0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E07",
+      "name": "Media acquisition & licensing",
+      "release": "R0",
+      "owner": "Media"
+    },
+    {
+      "id": "E08",
+      "name": "Video production pipeline",
+      "release": "R0",
+      "owner": "Media"
+    },
+    {
+      "id": "E09",
+      "name": "Database (D1)",
+      "release": "R0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E10",
+      "name": "Applications (business / creator / partner)",
+      "release": "R0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E11",
+      "name": "Admin control center",
+      "release": "R0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E12",
+      "name": "Security baseline",
+      "release": "R0",
+      "owner": "Security"
+    },
+    {
+      "id": "E13",
+      "name": "Testing",
+      "release": "R0",
+      "owner": "QA"
+    },
+    {
+      "id": "E14",
+      "name": "Deployment & environments",
+      "release": "R0",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E15",
+      "name": "AuraDigital integration",
+      "release": "R0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E16",
+      "name": "Documentation",
+      "release": "R0",
+      "owner": "Product"
+    },
+    {
+      "id": "E17",
+      "name": "Campaign engine",
+      "release": "R0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E18",
+      "name": "Pilot operations — first 5 stories",
+      "release": "R1",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E19",
+      "name": "Identity & accounts",
+      "release": "R1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E20",
+      "name": "Business workspace",
+      "release": "R1",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E21",
+      "name": "Creator workspace",
+      "release": "R1",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E22",
+      "name": "Collaboration lifecycle",
+      "release": "R1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E23",
+      "name": "Matching",
+      "release": "R1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E24",
+      "name": "Creator Kit — template engine",
+      "release": "R0",
+      "owner": "AI"
+    },
+    {
+      "id": "E25",
+      "name": "Creator Kit — AI generation (Auri)",
+      "release": "R2",
+      "owner": "AI"
+    },
+    {
+      "id": "E26",
+      "name": "Filming mode",
+      "release": "R0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E27",
+      "name": "Uploads & media storage",
+      "release": "R1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E28",
+      "name": "Review & approvals",
+      "release": "R1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E29",
+      "name": "Publishing",
+      "release": "R1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E30",
+      "name": "Notifications",
+      "release": "R1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E31",
+      "name": "Analytics & impact measurement",
+      "release": "R2",
+      "owner": "Growth"
+    },
+    {
+      "id": "E32",
+      "name": "Privacy & compliance",
+      "release": "R1",
+      "owner": "Legal/Privacy"
+    },
+    {
+      "id": "E33",
+      "name": "Accessibility",
+      "release": "R0",
+      "owner": "QA"
+    },
+    {
+      "id": "E34",
+      "name": "Performance",
+      "release": "R0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E35",
+      "name": "SEO",
+      "release": "R0",
+      "owner": "Growth"
+    },
+    {
+      "id": "E36",
+      "name": "Academy",
+      "release": "R3",
+      "owner": "Product"
+    },
+    {
+      "id": "E37",
+      "name": "Partners & sponsors",
+      "release": "R2",
+      "owner": "Growth"
+    },
+    {
+      "id": "E38",
+      "name": "Payments (no escrow)",
+      "release": "R3",
+      "owner": "Backend"
+    },
+    {
+      "id": "E39",
+      "name": "Marketplace",
+      "release": "R3",
+      "owner": "Product"
+    },
+    {
+      "id": "E40",
+      "name": "Trust & safety",
+      "release": "R2",
+      "owner": "Security"
+    },
+    {
+      "id": "E41",
+      "name": "Growth & community",
+      "release": "R2",
+      "owner": "Growth"
+    },
+    {
+      "id": "E42",
+      "name": "Future campaigns",
+      "release": "R3",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E43",
+      "name": "Expansion",
+      "release": "R4",
+      "owner": "Product"
+    },
+    {
+      "id": "E44",
+      "name": "Observability",
+      "release": "R1",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E45",
+      "name": "Cost management",
+      "release": "R1",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E46",
+      "name": "Mobile experience",
+      "release": "R2",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E47",
+      "name": "Admin R1+ modules",
+      "release": "R1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E48",
+      "name": "Quality of content",
+      "release": "R1",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E49",
+      "name": "Founder & brand assets",
+      "release": "R0",
+      "owner": "Founder"
+    },
+    {
+      "id": "E50",
+      "name": "Release management",
+      "release": "R0",
+      "owner": "Product"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "E01-01",
+      "epic": "E01",
+      "epicName": "Sprint 0 — discovery & foundations",
+      "title": "Audit AuraDigital repo: stack, auth, email, AI provider, deploy flow",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Product"
+    },
+    {
+      "id": "E01-02",
+      "epic": "E01",
+      "epicName": "Sprint 0 — discovery & foundations",
+      "title": "Audit AuraMenu repo for ecosystem patterns",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Product"
+    },
+    {
+      "id": "E01-03",
+      "epic": "E01",
+      "epicName": "Sprint 0 — discovery & foundations",
+      "title": "Inventory Cloudflare account (workers, D1, R2) without changing existing resources",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Product"
+    },
+    {
+      "id": "E01-04",
+      "epic": "E01",
+      "epicName": "Sprint 0 — discovery & foundations",
+      "title": "Choose stack aligned with AuraDigital (Cloudflare Worker + D1 + static assets)",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Product"
+    },
+    {
+      "id": "E01-05",
+      "epic": "E01",
+      "epicName": "Sprint 0 — discovery & foundations",
+      "title": "Record architecture decisions (ADR log)",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Product"
+    },
+    {
+      "id": "E01-06",
+      "epic": "E01",
+      "epicName": "Sprint 0 — discovery & foundations",
+      "title": "Define R0–R4 release scope",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Product"
+    },
+    {
+      "id": "E01-07",
+      "epic": "E01",
+      "epicName": "Sprint 0 — discovery & foundations",
+      "title": "Create master backlog generator (MD/CSV/JSON)",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Product"
+    },
+    {
+      "id": "E01-08",
+      "epic": "E01",
+      "epicName": "Sprint 0 — discovery & foundations",
+      "title": "Founder review of product spec and roadmap",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Product"
+    },
+    {
+      "id": "E02-01",
+      "epic": "E02",
+      "epicName": "Repository, tooling & CI",
+      "title": "TypeScript strict config with workers-types",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E02-02",
+      "epic": "E02",
+      "epicName": "Repository, tooling & CI",
+      "title": "npm scripts: dev, typecheck, test, test:e2e, migrations, deploy:check",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E02-03",
+      "epic": "E02",
+      "epicName": "Repository, tooling & CI",
+      "title": ".env.example with variable names only (no secrets)",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E02-04",
+      "epic": "E02",
+      "epicName": "Repository, tooling & CI",
+      "title": ".gitignore for secrets, local state, raw media",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E02-05",
+      "epic": "E02",
+      "epicName": "Repository, tooling & CI",
+      "title": "GitHub Actions: typecheck + unit tests on every push",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E02-06",
+      "epic": "E02",
+      "epicName": "Repository, tooling & CI",
+      "title": "GitHub Actions: e2e on pull requests",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E02-07",
+      "epic": "E02",
+      "epicName": "Repository, tooling & CI",
+      "title": "Dependabot / npm audit schedule",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E02-08",
+      "epic": "E02",
+      "epicName": "Repository, tooling & CI",
+      "title": "Pre-commit secret scanning (gitleaks)",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E03-01",
+      "epic": "E03",
+      "epicName": "Brand & design system",
+      "title": "Colour tokens (Obsidian, Forest, Aura, Ivory, Sage) with contrast-checked pairs",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Design"
+    },
+    {
+      "id": "E03-02",
+      "epic": "E03",
+      "epicName": "Brand & design system",
+      "title": "Type scale: Manrope display, Inter UI, IBM Plex Sans Arabic, Instrument Serif accents (self-hosted, OFL)",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Design"
+    },
+    {
+      "id": "E03-03",
+      "epic": "E03",
+      "epicName": "Brand & design system",
+      "title": "Logo mark (broken ring + aura dot) and favicon",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Design"
+    },
+    {
+      "id": "E03-04",
+      "epic": "E03",
+      "epicName": "Brand & design system",
+      "title": "Buttons, eyebrows, tags, cards, forms, progress, tabs",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Design"
+    },
+    {
+      "id": "E03-05",
+      "epic": "E03",
+      "epicName": "Brand & design system",
+      "title": "RTL via CSS logical properties",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Design"
+    },
+    {
+      "id": "E03-06",
+      "epic": "E03",
+      "epicName": "Brand & design system",
+      "title": "Reduced-motion and save-data behaviour",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Design"
+    },
+    {
+      "id": "E03-07",
+      "epic": "E03",
+      "epicName": "Brand & design system",
+      "title": "Design system documentation page (/design, staging only)",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Design"
+    },
+    {
+      "id": "E03-08",
+      "epic": "E03",
+      "epicName": "Brand & design system",
+      "title": "Figma/Penpot source file for marketing team",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Design"
+    },
+    {
+      "id": "E03-09",
+      "epic": "E03",
+      "epicName": "Brand & design system",
+      "title": "Social templates (story cover, quote card, campaign card)",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Design"
+    },
+    {
+      "id": "E04-01",
+      "epic": "E04",
+      "epicName": "Internationalisation (EN/TR/AR/FR)",
+      "title": "Locale routing with prefixes and hreflang alternates",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E04-02",
+      "epic": "E04",
+      "epicName": "Internationalisation (EN/TR/AR/FR)",
+      "title": "Typed dictionaries with English fallback",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E04-03",
+      "epic": "E04",
+      "epicName": "Internationalisation (EN/TR/AR/FR)",
+      "title": "Full homepage translation in TR, AR, FR",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E04-04",
+      "epic": "E04",
+      "epicName": "Internationalisation (EN/TR/AR/FR)",
+      "title": "Arabic RTL layout",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E04-05",
+      "epic": "E04",
+      "epicName": "Internationalisation (EN/TR/AR/FR)",
+      "title": "Translate secondary pages fully (several sections still fall back to English)",
+      "status": "in_progress",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E04-06",
+      "epic": "E04",
+      "epicName": "Internationalisation (EN/TR/AR/FR)",
+      "title": "Native-speaker review: Turkish",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E04-07",
+      "epic": "E04",
+      "epicName": "Internationalisation (EN/TR/AR/FR)",
+      "title": "Native-speaker review: Arabic",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E04-08",
+      "epic": "E04",
+      "epicName": "Internationalisation (EN/TR/AR/FR)",
+      "title": "Native-speaker review: French",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E04-09",
+      "epic": "E04",
+      "epicName": "Internationalisation (EN/TR/AR/FR)",
+      "title": "Locale suggestion banner from Accept-Language (no forced redirect)",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E04-10",
+      "epic": "E04",
+      "epicName": "Internationalisation (EN/TR/AR/FR)",
+      "title": "Localised number/date formatting audit",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E05-01",
+      "epic": "E05",
+      "epicName": "Homepage — 12 chapters",
+      "title": "Ch1 cinematic video hero with licensed footage + pause control",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E05-02",
+      "epic": "E05",
+      "epicName": "Homepage — 12 chapters",
+      "title": "Ch2 mission: talent exists everywhere",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E05-03",
+      "epic": "E05",
+      "epicName": "Homepage — 12 chapters",
+      "title": "Ch3 connection flow (business → AuraStories → creator → story → audience → opportunity)",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E05-04",
+      "epic": "E05",
+      "epicName": "Homepage — 12 chapters",
+      "title": "Ch4 100 Stories campaign with real (zero) progress",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E05-05",
+      "epic": "E05",
+      "epicName": "Homepage — 12 chapters",
+      "title": "Ch5 story gallery with honest 'planned' slots",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E05-06",
+      "epic": "E05",
+      "epicName": "Homepage — 12 chapters",
+      "title": "Ch6 creators",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E05-07",
+      "epic": "E05",
+      "epicName": "Homepage — 12 chapters",
+      "title": "Ch7 Studio showcase with interactive tabs",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E05-08",
+      "epic": "E05",
+      "epicName": "Homepage — 12 chapters",
+      "title": "Ch8 businesses",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E05-09",
+      "epic": "E05",
+      "epicName": "Homepage — 12 chapters",
+      "title": "Ch9 impact — only verified numbers",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E05-10",
+      "epic": "E05",
+      "epicName": "Homepage — 12 chapters",
+      "title": "Ch10 founder note (no fabricated quotes)",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E05-11",
+      "epic": "E05",
+      "epicName": "Homepage — 12 chapters",
+      "title": "Ch11 future expansion marked as planned",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E05-12",
+      "epic": "E05",
+      "epicName": "Homepage — 12 chapters",
+      "title": "Ch12 final CTA with three paths",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E05-13",
+      "epic": "E05",
+      "epicName": "Homepage — 12 chapters",
+      "title": "Founder photo (owner-supplied, with consent) to replace monogram",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E05-14",
+      "epic": "E05",
+      "epicName": "Homepage — 12 chapters",
+      "title": "Lighthouse ≥ 90 performance on mobile for homepage",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E06-01",
+      "epic": "E06",
+      "epicName": "Public pages",
+      "title": "Mission page with vision film and transcript",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E06-02",
+      "epic": "E06",
+      "epicName": "Public pages",
+      "title": "How it works",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E06-03",
+      "epic": "E06",
+      "epicName": "Public pages",
+      "title": "For businesses",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E06-04",
+      "epic": "E06",
+      "epicName": "Public pages",
+      "title": "For creators",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E06-05",
+      "epic": "E06",
+      "epicName": "Public pages",
+      "title": "Studio (demo) and filming mode",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E06-06",
+      "epic": "E06",
+      "epicName": "Public pages",
+      "title": "Academy (marked planned R3)",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E06-07",
+      "epic": "E06",
+      "epicName": "Public pages",
+      "title": "Partners with partner application",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E06-08",
+      "epic": "E06",
+      "epicName": "Public pages",
+      "title": "Campaigns index and campaign detail",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E06-09",
+      "epic": "E06",
+      "epicName": "Public pages",
+      "title": "Explore stories (empty state until first publication)",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E06-10",
+      "epic": "E06",
+      "epicName": "Public pages",
+      "title": "Story detail template",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E06-11",
+      "epic": "E06",
+      "epicName": "Public pages",
+      "title": "About and Contact",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E06-12",
+      "epic": "E06",
+      "epicName": "Public pages",
+      "title": "Privacy and Terms drafts clearly marked 'not reviewed by a lawyer'",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E06-13",
+      "epic": "E06",
+      "epicName": "Public pages",
+      "title": "Branded 404 and error pages",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E06-14",
+      "epic": "E06",
+      "epicName": "Public pages",
+      "title": "Press kit page",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E06-15",
+      "epic": "E06",
+      "epicName": "Public pages",
+      "title": "FAQ page",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E07-01",
+      "epic": "E07",
+      "epicName": "Media acquisition & licensing",
+      "title": "Verify per-clip licence (Mixkit Free License only; Restricted excluded)",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Media"
+    },
+    {
+      "id": "E07-02",
+      "epic": "E07",
+      "epicName": "Media acquisition & licensing",
+      "title": "Provenance record for every source clip (media/sources.json)",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Media"
+    },
+    {
+      "id": "E07-03",
+      "epic": "E07",
+      "epicName": "Media acquisition & licensing",
+      "title": "Machine-readable manifest with publicApproved gate (src/media-manifest.json)",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Media"
+    },
+    {
+      "id": "E07-04",
+      "epic": "E07",
+      "epicName": "Media acquisition & licensing",
+      "title": "Candidate pool of verified free clips for future edits",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Media"
+    },
+    {
+      "id": "E07-05",
+      "epic": "E07",
+      "epicName": "Media acquisition & licensing",
+      "title": "Human-readable media manifest and licence register",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Media"
+    },
+    {
+      "id": "E07-06",
+      "epic": "E07",
+      "epicName": "Media acquisition & licensing",
+      "title": "Source shot: shop opening at sunrise (not found in licensed pool)",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Media"
+    },
+    {
+      "id": "E07-07",
+      "epic": "E07",
+      "epicName": "Media acquisition & licensing",
+      "title": "Source shot: entrepreneur looking into camera",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Media"
+    },
+    {
+      "id": "E07-08",
+      "epic": "E07",
+      "epicName": "Media acquisition & licensing",
+      "title": "Commission original Istanbul footage with signed releases",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Media"
+    },
+    {
+      "id": "E07-09",
+      "epic": "E07",
+      "epicName": "Media acquisition & licensing",
+      "title": "Replace stock hero with original pilot footage once available",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Media"
+    },
+    {
+      "id": "E08-01",
+      "epic": "E08",
+      "epicName": "Video production pipeline",
+      "title": "FFmpeg pipeline with unified documentary grade",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Media"
+    },
+    {
+      "id": "E08-02",
+      "epic": "E08",
+      "epicName": "Video production pipeline",
+      "title": "Hero landscape/portrait encodes (MP4 + WebM)",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Media"
+    },
+    {
+      "id": "E08-03",
+      "epic": "E08",
+      "epicName": "Video production pipeline",
+      "title": "Montages for business and creator chapters",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Media"
+    },
+    {
+      "id": "E08-04",
+      "epic": "E08",
+      "epicName": "Video production pipeline",
+      "title": "49.5 s vision film with captions in 4 languages",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Media"
+    },
+    {
+      "id": "E08-05",
+      "epic": "E08",
+      "epicName": "Video production pipeline",
+      "title": "Posters and stills (WebP + JPEG)",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Media"
+    },
+    {
+      "id": "E08-06",
+      "epic": "E08",
+      "epicName": "Video production pipeline",
+      "title": "Licensed music bed for the vision film (currently silent by design)",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Media"
+    },
+    {
+      "id": "E08-07",
+      "epic": "E08",
+      "epicName": "Video production pipeline",
+      "title": "Narrated vision film voice-over (human or licensed TTS)",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Media"
+    },
+    {
+      "id": "E08-08",
+      "epic": "E08",
+      "epicName": "Video production pipeline",
+      "title": "Move media to R2 with signed upload pipeline",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Media"
+    },
+    {
+      "id": "E08-09",
+      "epic": "E08",
+      "epicName": "Video production pipeline",
+      "title": "Adaptive bitrate (HLS) for long-form stories",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Media"
+    },
+    {
+      "id": "E09-01",
+      "epic": "E09",
+      "epicName": "Database (D1)",
+      "title": "Migration 0001: campaigns, applications, notes, consent, sessions, audit, stories, flags",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E09-02",
+      "epic": "E09",
+      "epicName": "Database (D1)",
+      "title": "Migration 0002: users, identities, roles, businesses, creators, collaborations, kits, media rights, AI usage",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E09-03",
+      "epic": "E09",
+      "epicName": "Database (D1)",
+      "title": "Integrity CHECKs: publish requires rights + consent; public media requires commercial licence + releases",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E09-04",
+      "epic": "E09",
+      "epicName": "Database (D1)",
+      "title": "Create staging D1 database",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E09-05",
+      "epic": "E09",
+      "epicName": "Database (D1)",
+      "title": "Apply migrations to staging D1",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E09-06",
+      "epic": "E09",
+      "epicName": "Database (D1)",
+      "title": "Create production D1 database (needs owner approval)",
+      "status": "blocked",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E09-07",
+      "epic": "E09",
+      "epicName": "Database (D1)",
+      "title": "Backup/export runbook with Time Travel restore drill",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E09-08",
+      "epic": "E09",
+      "epicName": "Database (D1)",
+      "title": "Data retention job for stale applications and sessions",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E10-01",
+      "epic": "E10",
+      "epicName": "Applications (business / creator / partner)",
+      "title": "Per-type schemas and server-side validation",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E10-02",
+      "epic": "E10",
+      "epicName": "Applications (business / creator / partner)",
+      "title": "JSON + progressive-enhancement form submissions",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E10-03",
+      "epic": "E10",
+      "epicName": "Applications (business / creator / partner)",
+      "title": "Consent records with policy version",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E10-04",
+      "epic": "E10",
+      "epicName": "Applications (business / creator / partner)",
+      "title": "Honeypot and rate limiting",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E10-05",
+      "epic": "E10",
+      "epicName": "Applications (business / creator / partner)",
+      "title": "Optional Turnstile verification",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E10-06",
+      "epic": "E10",
+      "epicName": "Applications (business / creator / partner)",
+      "title": "Client-side validation and 30-day local draft",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E10-07",
+      "epic": "E10",
+      "epicName": "Applications (business / creator / partner)",
+      "title": "Thank-you page with reference number",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E10-08",
+      "epic": "E10",
+      "epicName": "Applications (business / creator / partner)",
+      "title": "Applicant confirmation email (Resend) in applicant's language",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E10-09",
+      "epic": "E10",
+      "epicName": "Applications (business / creator / partner)",
+      "title": "Applicant withdrawal / data deletion request link",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E10-10",
+      "epic": "E10",
+      "epicName": "Applications (business / creator / partner)",
+      "title": "Duplicate application detection by email",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E11-01",
+      "epic": "E11",
+      "epicName": "Admin control center",
+      "title": "Admin login with PBKDF2 password and D1 sessions",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E11-02",
+      "epic": "E11",
+      "epicName": "Admin control center",
+      "title": "HttpOnly/Secure/SameSite=Strict __Host- cookie, idle + absolute expiry",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E11-03",
+      "epic": "E11",
+      "epicName": "Admin control center",
+      "title": "CSRF tokens on every admin write",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E11-04",
+      "epic": "E11",
+      "epicName": "Admin control center",
+      "title": "Applications list with filters, search, pagination",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E11-05",
+      "epic": "E11",
+      "epicName": "Admin control center",
+      "title": "Application detail, status workflow with optimistic concurrency",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E11-06",
+      "epic": "E11",
+      "epicName": "Admin control center",
+      "title": "Internal notes",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E11-07",
+      "epic": "E11",
+      "epicName": "Admin control center",
+      "title": "CSV export with formula-injection guard",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E11-08",
+      "epic": "E11",
+      "epicName": "Admin control center",
+      "title": "Audit log view",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E11-09",
+      "epic": "E11",
+      "epicName": "Admin control center",
+      "title": "Campaigns overview",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E11-10",
+      "epic": "E11",
+      "epicName": "Admin control center",
+      "title": "Make audit insert conditional on successful status update (race edge case)",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E11-11",
+      "epic": "E11",
+      "epicName": "Admin control center",
+      "title": "Multiple admin accounts with roles (editor, reviewer)",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E11-12",
+      "epic": "E11",
+      "epicName": "Admin control center",
+      "title": "Admin MFA (TOTP or passkeys)",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E11-13",
+      "epic": "E11",
+      "epicName": "Admin control center",
+      "title": "Email notification to admins on new application",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E12-01",
+      "epic": "E12",
+      "epicName": "Security baseline",
+      "title": "Nonce-based CSP, frame-ancestors none, HSTS, nosniff, COOP",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Security"
+    },
+    {
+      "id": "E12-02",
+      "epic": "E12",
+      "epicName": "Security baseline",
+      "title": "Auto-escaping HTML templates",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Security"
+    },
+    {
+      "id": "E12-03",
+      "epic": "E12",
+      "epicName": "Security baseline",
+      "title": "Same-origin checks on all state-changing endpoints",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Security"
+    },
+    {
+      "id": "E12-04",
+      "epic": "E12",
+      "epicName": "Security baseline",
+      "title": "Request size and content-type limits",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Security"
+    },
+    {
+      "id": "E12-05",
+      "epic": "E12",
+      "epicName": "Security baseline",
+      "title": "Salted IP hashing (no raw IPs stored)",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Security"
+    },
+    {
+      "id": "E12-06",
+      "epic": "E12",
+      "epicName": "Security baseline",
+      "title": "noindex + robots disallow outside production",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Security"
+    },
+    {
+      "id": "E12-07",
+      "epic": "E12",
+      "epicName": "Security baseline",
+      "title": "Cloudflare WAF and rate-limiting rules on /api and /admin",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Security"
+    },
+    {
+      "id": "E12-08",
+      "epic": "E12",
+      "epicName": "Security baseline",
+      "title": "Security.txt and vulnerability disclosure policy",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Security"
+    },
+    {
+      "id": "E12-09",
+      "epic": "E12",
+      "epicName": "Security baseline",
+      "title": "Third-party penetration test before R1 accounts",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Security"
+    },
+    {
+      "id": "E12-10",
+      "epic": "E12",
+      "epicName": "Security baseline",
+      "title": "Secret rotation runbook",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Security"
+    },
+    {
+      "id": "E13-01",
+      "epic": "E13",
+      "epicName": "Testing",
+      "title": "Unit tests: escaping, validation, state machine, Creator Kit, campaigns, i18n, crypto",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "QA"
+    },
+    {
+      "id": "E13-02",
+      "epic": "E13",
+      "epicName": "Testing",
+      "title": "E2E/integration suite against wrangler dev with isolated DB",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "QA"
+    },
+    {
+      "id": "E13-03",
+      "epic": "E13",
+      "epicName": "Testing",
+      "title": "Admin flow e2e incl. CSRF and auth checks",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "QA"
+    },
+    {
+      "id": "E13-04",
+      "epic": "E13",
+      "epicName": "Testing",
+      "title": "Mobile + RTL e2e with overflow checks",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "QA"
+    },
+    {
+      "id": "E13-05",
+      "epic": "E13",
+      "epicName": "Testing",
+      "title": "Screenshots captured as artifacts",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "QA"
+    },
+    {
+      "id": "E13-06",
+      "epic": "E13",
+      "epicName": "Testing",
+      "title": "Accessibility audit with axe on all public pages",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "QA"
+    },
+    {
+      "id": "E13-07",
+      "epic": "E13",
+      "epicName": "Testing",
+      "title": "Visual regression baseline",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "QA"
+    },
+    {
+      "id": "E13-08",
+      "epic": "E13",
+      "epicName": "Testing",
+      "title": "Load test for application endpoint",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "QA"
+    },
+    {
+      "id": "E14-01",
+      "epic": "E14",
+      "epicName": "Deployment & environments",
+      "title": "wrangler config with staging environment",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E14-02",
+      "epic": "E14",
+      "epicName": "Deployment & environments",
+      "title": "Health endpoint with DB check",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E14-03",
+      "epic": "E14",
+      "epicName": "Deployment & environments",
+      "title": "Deploy to staging (needs Cloudflare API token or Workers Builds connection)",
+      "status": "blocked",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E14-04",
+      "epic": "E14",
+      "epicName": "Deployment & environments",
+      "title": "Set staging secrets: ADMIN_EMAIL, ADMIN_PASSWORD_HASH, IP_HASH_SALT",
+      "status": "blocked",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E14-05",
+      "epic": "E14",
+      "epicName": "Deployment & environments",
+      "title": "Connect repository to Workers Builds (branch previews)",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E14-06",
+      "epic": "E14",
+      "epicName": "Deployment & environments",
+      "title": "Production deploy to aurastories.work (needs owner approval; replaces current placeholder worker)",
+      "status": "blocked",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E14-07",
+      "epic": "E14",
+      "epicName": "Deployment & environments",
+      "title": "Uptime monitoring and alerting",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E14-08",
+      "epic": "E14",
+      "epicName": "Deployment & environments",
+      "title": "Rollback runbook tested",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E15-01",
+      "epic": "E15",
+      "epicName": "AuraDigital integration",
+      "title": "'An AuraDigital product' header link and ecosystem switcher",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E15-02",
+      "epic": "E15",
+      "epicName": "AuraDigital integration",
+      "title": "Back to AuraDigital links",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E15-03",
+      "epic": "E15",
+      "epicName": "AuraDigital integration",
+      "title": "Patch instructions for AuraDigital products menu",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E15-04",
+      "epic": "E15",
+      "epicName": "AuraDigital integration",
+      "title": "Apply AuraStories card to AuraDigital products menu (AuraDigital repo)",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E15-05",
+      "epic": "E15",
+      "epicName": "AuraDigital integration",
+      "title": "Shared analytics naming conventions",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E15-06",
+      "epic": "E15",
+      "epicName": "AuraDigital integration",
+      "title": "R1: shared identity via OIDC provider on AuraDigital (no cross-domain cookies)",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E16-01",
+      "epic": "E16",
+      "epicName": "Documentation",
+      "title": "README, CLAUDE.md, AGENTS.md",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Product"
+    },
+    {
+      "id": "E16-02",
+      "epic": "E16",
+      "epicName": "Documentation",
+      "title": "Product spec, roadmap, architecture, decisions",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Product"
+    },
+    {
+      "id": "E16-03",
+      "epic": "E16",
+      "epicName": "Documentation",
+      "title": "Security, privacy, testing, deployment, recovery docs",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Product"
+    },
+    {
+      "id": "E16-04",
+      "epic": "E16",
+      "epicName": "Documentation",
+      "title": "Media manifest and licence register",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Product"
+    },
+    {
+      "id": "E16-05",
+      "epic": "E16",
+      "epicName": "Documentation",
+      "title": "Progress report and changelog",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Product"
+    },
+    {
+      "id": "E16-06",
+      "epic": "E16",
+      "epicName": "Documentation",
+      "title": "Keep docs in sync each release",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Product"
+    },
+    {
+      "id": "E17-01",
+      "epic": "E17",
+      "epicName": "Campaign engine",
+      "title": "Campaigns as data (no code change for new campaigns)",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E17-02",
+      "epic": "E17",
+      "epicName": "Campaign engine",
+      "title": "Milestones and progress computed only from published stories",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E17-03",
+      "epic": "E17",
+      "epicName": "Campaign engine",
+      "title": "Seed 100 Stories + 8 planned campaigns",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E17-04",
+      "epic": "E17",
+      "epicName": "Campaign engine",
+      "title": "Admin: create/edit campaign",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E17-05",
+      "epic": "E17",
+      "epicName": "Campaign engine",
+      "title": "Campaign landing page theming from theme_json",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E17-06",
+      "epic": "E17",
+      "epicName": "Campaign engine",
+      "title": "Campaign-specific application questions",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E17-07",
+      "epic": "E17",
+      "epicName": "Campaign engine",
+      "title": "Campaign archive pages",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Backend"
+    },
+    {
+      "id": "E18-01",
+      "epic": "E18",
+      "epicName": "Pilot operations — first 5 stories",
+      "title": "Pilot playbook: selection criteria, timeline, roles",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E18-02",
+      "epic": "E18",
+      "epicName": "Pilot operations — first 5 stories",
+      "title": "Recruit 5 Istanbul businesses (with explicit consent)",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E18-03",
+      "epic": "E18",
+      "epicName": "Pilot operations — first 5 stories",
+      "title": "Recruit 5 creators across skill levels",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E18-04",
+      "epic": "E18",
+      "epicName": "Pilot operations — first 5 stories",
+      "title": "Agreement templates reviewed by a qualified lawyer",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E18-05",
+      "epic": "E18",
+      "epicName": "Pilot operations — first 5 stories",
+      "title": "Release forms (appearance, location, minors excluded) reviewed by lawyer",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E18-06",
+      "epic": "E18",
+      "epicName": "Pilot operations — first 5 stories",
+      "title": "Pilot budget and compensation model approved",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E18-07",
+      "epic": "E18",
+      "epicName": "Pilot operations — first 5 stories",
+      "title": "Run pilot retrospectives",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E18-08",
+      "epic": "E18",
+      "epicName": "Pilot operations — first 5 stories",
+      "title": "Publish first verified story",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E19-01",
+      "epic": "E19",
+      "epicName": "Identity & accounts",
+      "title": "Email magic-link sign-in",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E19-02",
+      "epic": "E19",
+      "epicName": "Identity & accounts",
+      "title": "Google sign-in",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E19-03",
+      "epic": "E19",
+      "epicName": "Identity & accounts",
+      "title": "OIDC with AuraDigital as identity provider",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E19-04",
+      "epic": "E19",
+      "epicName": "Identity & accounts",
+      "title": "Email verification",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E19-05",
+      "epic": "E19",
+      "epicName": "Identity & accounts",
+      "title": "Account deletion and data export",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E19-06",
+      "epic": "E19",
+      "epicName": "Identity & accounts",
+      "title": "Session management UI",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E19-07",
+      "epic": "E19",
+      "epicName": "Identity & accounts",
+      "title": "Role-based authorization middleware (server-side)",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E20-01",
+      "epic": "E20",
+      "epicName": "Business workspace",
+      "title": "Business onboarding from approved application",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E20-02",
+      "epic": "E20",
+      "epicName": "Business workspace",
+      "title": "Business profile editor",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E20-03",
+      "epic": "E20",
+      "epicName": "Business workspace",
+      "title": "Team members",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E20-04",
+      "epic": "E20",
+      "epicName": "Business workspace",
+      "title": "Brief builder",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E20-05",
+      "epic": "E20",
+      "epicName": "Business workspace",
+      "title": "Collaboration dashboard",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E20-06",
+      "epic": "E20",
+      "epicName": "Business workspace",
+      "title": "Approve brief facts",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E20-07",
+      "epic": "E20",
+      "epicName": "Business workspace",
+      "title": "Review and approve deliverables",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E21-01",
+      "epic": "E21",
+      "epicName": "Creator workspace",
+      "title": "Creator onboarding from approved application",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E21-02",
+      "epic": "E21",
+      "epicName": "Creator workspace",
+      "title": "Creator profile and portfolio",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E21-03",
+      "epic": "E21",
+      "epicName": "Creator workspace",
+      "title": "Availability and equipment",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E21-04",
+      "epic": "E21",
+      "epicName": "Creator workspace",
+      "title": "Invitation inbox (accept / decline)",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E21-05",
+      "epic": "E21",
+      "epicName": "Creator workspace",
+      "title": "Collaboration dashboard",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E21-06",
+      "epic": "E21",
+      "epicName": "Creator workspace",
+      "title": "Deliverable upload",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E21-07",
+      "epic": "E21",
+      "epicName": "Creator workspace",
+      "title": "Credits on published stories",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E22-01",
+      "epic": "E22",
+      "epicName": "Collaboration lifecycle",
+      "title": "Pure state machine with roles and guards (24 states)",
+      "status": "done",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E22-02",
+      "epic": "E22",
+      "epicName": "Collaboration lifecycle",
+      "title": "Pause / dispute / cancel / resume semantics",
+      "status": "done",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E22-03",
+      "epic": "E22",
+      "epicName": "Collaboration lifecycle",
+      "title": "Unit tests for every transition rule",
+      "status": "done",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E22-04",
+      "epic": "E22",
+      "epicName": "Collaboration lifecycle",
+      "title": "Persist transitions with actor and reason",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E22-05",
+      "epic": "E22",
+      "epicName": "Collaboration lifecycle",
+      "title": "Agreement acceptance by both parties",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E22-06",
+      "epic": "E22",
+      "epicName": "Collaboration lifecycle",
+      "title": "Notifications on every transition",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E22-07",
+      "epic": "E22",
+      "epicName": "Collaboration lifecycle",
+      "title": "Admin override with mandatory reason",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E22-08",
+      "epic": "E22",
+      "epicName": "Collaboration lifecycle",
+      "title": "SLA timers and reminders",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E23-01",
+      "epic": "E23",
+      "epicName": "Matching",
+      "title": "Admin manual matching UI",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E23-02",
+      "epic": "E23",
+      "epicName": "Matching",
+      "title": "Match scoring: location, language, skills, equipment, style",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E23-03",
+      "epic": "E23",
+      "epicName": "Matching",
+      "title": "Never rank by follower count alone",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E23-04",
+      "epic": "E23",
+      "epicName": "Matching",
+      "title": "Creator invitation flow",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E23-05",
+      "epic": "E23",
+      "epicName": "Matching",
+      "title": "Fairness review of match distribution",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E24-01",
+      "epic": "E24",
+      "epicName": "Creator Kit — template engine",
+      "title": "Deterministic engine covering all kit sections",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "AI"
+    },
+    {
+      "id": "E24-02",
+      "epic": "E24",
+      "epicName": "Creator Kit — template engine",
+      "title": "Adapts to level, equipment, platform, duration, language",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "AI"
+    },
+    {
+      "id": "E24-03",
+      "epic": "E24",
+      "epicName": "Creator Kit — template engine",
+      "title": "Unverifiable facts left as [bracketed prompts]",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "AI"
+    },
+    {
+      "id": "E24-04",
+      "epic": "E24",
+      "epicName": "Creator Kit — template engine",
+      "title": "Structural validation (validateKit)",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "AI"
+    },
+    {
+      "id": "E24-05",
+      "epic": "E24",
+      "epicName": "Creator Kit — template engine",
+      "title": "Public Studio demo with rate limiting",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "AI"
+    },
+    {
+      "id": "E24-06",
+      "epic": "E24",
+      "epicName": "Creator Kit — template engine",
+      "title": "Localise kit output into TR/AR/FR",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "AI"
+    },
+    {
+      "id": "E24-07",
+      "epic": "E24",
+      "epicName": "Creator Kit — template engine",
+      "title": "PDF export of kit",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "AI"
+    },
+    {
+      "id": "E25-01",
+      "epic": "E25",
+      "epicName": "Creator Kit — AI generation (Auri)",
+      "title": "Provider abstraction compatible with AuraDigital (Workers AI / external)",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "AI"
+    },
+    {
+      "id": "E25-02",
+      "epic": "E25",
+      "epicName": "Creator Kit — AI generation (Auri)",
+      "title": "Prompt versioning and stored prompt_version",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "AI"
+    },
+    {
+      "id": "E25-03",
+      "epic": "E25",
+      "epicName": "Creator Kit — AI generation (Auri)",
+      "title": "Schema-constrained output + validateKit + fallback to template",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "AI"
+    },
+    {
+      "id": "E25-04",
+      "epic": "E25",
+      "epicName": "Creator Kit — AI generation (Auri)",
+      "title": "Prompt-injection defences: business text treated as data",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "AI"
+    },
+    {
+      "id": "E25-05",
+      "epic": "E25",
+      "epicName": "Creator Kit — AI generation (Auri)",
+      "title": "Human approval before a kit version is usable",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "AI"
+    },
+    {
+      "id": "E25-06",
+      "epic": "E25",
+      "epicName": "Creator Kit — AI generation (Auri)",
+      "title": "Per-day cost caps and ai_usage logging",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "AI"
+    },
+    {
+      "id": "E25-07",
+      "epic": "E25",
+      "epicName": "Creator Kit — AI generation (Auri)",
+      "title": "Evaluation set of 30 briefs with rubric",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "AI"
+    },
+    {
+      "id": "E25-08",
+      "epic": "E25",
+      "epicName": "Creator Kit — AI generation (Auri)",
+      "title": "Red-team review of hallucinated facts",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "AI"
+    },
+    {
+      "id": "E26-01",
+      "epic": "E26",
+      "epicName": "Filming mode",
+      "title": "Scene-by-scene mobile UI",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E26-02",
+      "epic": "E26",
+      "epicName": "Filming mode",
+      "title": "Local progress persistence",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E26-03",
+      "epic": "E26",
+      "epicName": "Filming mode",
+      "title": "Missing-shot list",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E26-04",
+      "epic": "E26",
+      "epicName": "Filming mode",
+      "title": "Teleprompter with speed controls",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E26-05",
+      "epic": "E26",
+      "epicName": "Filming mode",
+      "title": "Server-synced filming progress per collaboration",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E26-06",
+      "epic": "E26",
+      "epicName": "Filming mode",
+      "title": "Offline support (service worker)",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E26-07",
+      "epic": "E26",
+      "epicName": "Filming mode",
+      "title": "Shot reference frames",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E27-01",
+      "epic": "E27",
+      "epicName": "Uploads & media storage",
+      "title": "R2 bucket with private default",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E27-02",
+      "epic": "E27",
+      "epicName": "Uploads & media storage",
+      "title": "Signed direct uploads with size/type limits",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E27-03",
+      "epic": "E27",
+      "epicName": "Uploads & media storage",
+      "title": "Checksum verification",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E27-04",
+      "epic": "E27",
+      "epicName": "Uploads & media storage",
+      "title": "Malware scanning strategy",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E27-05",
+      "epic": "E27",
+      "epicName": "Uploads & media storage",
+      "title": "Media licence record required before public use",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E27-06",
+      "epic": "E27",
+      "epicName": "Uploads & media storage",
+      "title": "Thumbnail and proxy generation",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E28-01",
+      "epic": "E28",
+      "epicName": "Review & approvals",
+      "title": "Timestamped review comments on video",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E28-02",
+      "epic": "E28",
+      "epicName": "Review & approvals",
+      "title": "Revision rounds tracked against agreement",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E28-03",
+      "epic": "E28",
+      "epicName": "Review & approvals",
+      "title": "Final approval by business",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E28-04",
+      "epic": "E28",
+      "epicName": "Review & approvals",
+      "title": "Rights approval by both parties",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E28-05",
+      "epic": "E28",
+      "epicName": "Review & approvals",
+      "title": "Consent completeness check before publish",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E29-01",
+      "epic": "E29",
+      "epicName": "Publishing",
+      "title": "Story publishing workflow (admin)",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E29-02",
+      "epic": "E29",
+      "epicName": "Publishing",
+      "title": "Story page with transcript and captions",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E29-03",
+      "epic": "E29",
+      "epicName": "Publishing",
+      "title": "Sponsored disclosure on story",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E29-04",
+      "epic": "E29",
+      "epicName": "Publishing",
+      "title": "Unpublish / takedown flow",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E29-05",
+      "epic": "E29",
+      "epicName": "Publishing",
+      "title": "Structured data (VideoObject)",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E29-06",
+      "epic": "E29",
+      "epicName": "Publishing",
+      "title": "Social share cards",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E30-01",
+      "epic": "E30",
+      "epicName": "Notifications",
+      "title": "Transactional email templates in 4 languages",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E30-02",
+      "epic": "E30",
+      "epicName": "Notifications",
+      "title": "Notification preferences",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E30-03",
+      "epic": "E30",
+      "epicName": "Notifications",
+      "title": "In-app notifications",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E30-04",
+      "epic": "E30",
+      "epicName": "Notifications",
+      "title": "Digest emails",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E30-05",
+      "epic": "E30",
+      "epicName": "Notifications",
+      "title": "Bounce/complaint handling",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E31-01",
+      "epic": "E31",
+      "epicName": "Analytics & impact measurement",
+      "title": "Privacy-friendly site analytics (no cross-site tracking)",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Growth"
+    },
+    {
+      "id": "E31-02",
+      "epic": "E31",
+      "epicName": "Analytics & impact measurement",
+      "title": "Story performance import (manual, source-labelled)",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Growth"
+    },
+    {
+      "id": "E31-03",
+      "epic": "E31",
+      "epicName": "Analytics & impact measurement",
+      "title": "Impact report per business",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Growth"
+    },
+    {
+      "id": "E31-04",
+      "epic": "E31",
+      "epicName": "Analytics & impact measurement",
+      "title": "Campaign dashboard with verified numbers only",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Growth"
+    },
+    {
+      "id": "E31-05",
+      "epic": "E31",
+      "epicName": "Analytics & impact measurement",
+      "title": "Views ≠ sales labelling everywhere",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Growth"
+    },
+    {
+      "id": "E32-01",
+      "epic": "E32",
+      "epicName": "Privacy & compliance",
+      "title": "KVKK (Türkiye) compliance review",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Legal/Privacy"
+    },
+    {
+      "id": "E32-02",
+      "epic": "E32",
+      "epicName": "Privacy & compliance",
+      "title": "GDPR review for EU users",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Legal/Privacy"
+    },
+    {
+      "id": "E32-03",
+      "epic": "E32",
+      "epicName": "Privacy & compliance",
+      "title": "Records of processing",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Legal/Privacy"
+    },
+    {
+      "id": "E32-04",
+      "epic": "E32",
+      "epicName": "Privacy & compliance",
+      "title": "Lawyer-reviewed privacy policy",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Legal/Privacy"
+    },
+    {
+      "id": "E32-05",
+      "epic": "E32",
+      "epicName": "Privacy & compliance",
+      "title": "Lawyer-reviewed terms",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Legal/Privacy"
+    },
+    {
+      "id": "E32-06",
+      "epic": "E32",
+      "epicName": "Privacy & compliance",
+      "title": "Cookie policy (currently no non-essential cookies)",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Legal/Privacy"
+    },
+    {
+      "id": "E32-07",
+      "epic": "E32",
+      "epicName": "Privacy & compliance",
+      "title": "Data subject request process",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Legal/Privacy"
+    },
+    {
+      "id": "E33-01",
+      "epic": "E33",
+      "epicName": "Accessibility",
+      "title": "Skip link, landmarks, labelled sections",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "QA"
+    },
+    {
+      "id": "E33-02",
+      "epic": "E33",
+      "epicName": "Accessibility",
+      "title": "Keyboard-accessible tabs and dialogs",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "QA"
+    },
+    {
+      "id": "E33-03",
+      "epic": "E33",
+      "epicName": "Accessibility",
+      "title": "Captions for vision film",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "QA"
+    },
+    {
+      "id": "E33-04",
+      "epic": "E33",
+      "epicName": "Accessibility",
+      "title": "Reduced-motion support",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "QA"
+    },
+    {
+      "id": "E33-05",
+      "epic": "E33",
+      "epicName": "Accessibility",
+      "title": "Screen-reader test pass (VoiceOver, TalkBack, NVDA)",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "QA"
+    },
+    {
+      "id": "E33-06",
+      "epic": "E33",
+      "epicName": "Accessibility",
+      "title": "WCAG 2.2 AA audit report",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "QA"
+    },
+    {
+      "id": "E34-01",
+      "epic": "E34",
+      "epicName": "Performance",
+      "title": "Immutable caching for fonts and media",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E34-02",
+      "epic": "E34",
+      "epicName": "Performance",
+      "title": "Lazy-loaded imagery; hero video respects saveData",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E34-03",
+      "epic": "E34",
+      "epicName": "Performance",
+      "title": "Font subsetting per locale",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E34-04",
+      "epic": "E34",
+      "epicName": "Performance",
+      "title": "Core Web Vitals monitoring",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E34-05",
+      "epic": "E34",
+      "epicName": "Performance",
+      "title": "Image CDN resizing",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E35-01",
+      "epic": "E35",
+      "epicName": "SEO",
+      "title": "Canonical, hreflang, sitemap with alternates",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Growth"
+    },
+    {
+      "id": "E35-02",
+      "epic": "E35",
+      "epicName": "SEO",
+      "title": "Open Graph tags and image",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Growth"
+    },
+    {
+      "id": "E35-03",
+      "epic": "E35",
+      "epicName": "SEO",
+      "title": "JSON-LD organization",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Growth"
+    },
+    {
+      "id": "E35-04",
+      "epic": "E35",
+      "epicName": "SEO",
+      "title": "Search Console verification (production only)",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Growth"
+    },
+    {
+      "id": "E35-05",
+      "epic": "E35",
+      "epicName": "SEO",
+      "title": "Per-story metadata",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Growth"
+    },
+    {
+      "id": "E36-01",
+      "epic": "E36",
+      "epicName": "Academy",
+      "title": "Curriculum outline: smartphone storytelling",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Product"
+    },
+    {
+      "id": "E36-02",
+      "epic": "E36",
+      "epicName": "Academy",
+      "title": "Lesson player",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Product"
+    },
+    {
+      "id": "E36-03",
+      "epic": "E36",
+      "epicName": "Academy",
+      "title": "Progress tracking",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Product"
+    },
+    {
+      "id": "E36-04",
+      "epic": "E36",
+      "epicName": "Academy",
+      "title": "Certificates",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Product"
+    },
+    {
+      "id": "E36-05",
+      "epic": "E36",
+      "epicName": "Academy",
+      "title": "Partner-led workshops",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Product"
+    },
+    {
+      "id": "E37-01",
+      "epic": "E37",
+      "epicName": "Partners & sponsors",
+      "title": "Partner application form",
+      "status": "done",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Growth"
+    },
+    {
+      "id": "E37-02",
+      "epic": "E37",
+      "epicName": "Partners & sponsors",
+      "title": "Sponsor packages",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Growth"
+    },
+    {
+      "id": "E37-03",
+      "epic": "E37",
+      "epicName": "Partners & sponsors",
+      "title": "Sponsor disclosure rules",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Growth"
+    },
+    {
+      "id": "E37-04",
+      "epic": "E37",
+      "epicName": "Partners & sponsors",
+      "title": "Partner dashboard",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Growth"
+    },
+    {
+      "id": "E37-05",
+      "epic": "E37",
+      "epicName": "Partners & sponsors",
+      "title": "Summit relationship: verify before any public mention",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Growth"
+    },
+    {
+      "id": "E38-01",
+      "epic": "E38",
+      "epicName": "Payments (no escrow)",
+      "title": "Business model decision: subscriptions vs per-story",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Backend"
+    },
+    {
+      "id": "E38-02",
+      "epic": "E38",
+      "epicName": "Payments (no escrow)",
+      "title": "Payment provider evaluation (no fund holding)",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Backend"
+    },
+    {
+      "id": "E38-03",
+      "epic": "E38",
+      "epicName": "Payments (no escrow)",
+      "title": "Invoices",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Backend"
+    },
+    {
+      "id": "E38-04",
+      "epic": "E38",
+      "epicName": "Payments (no escrow)",
+      "title": "Enable live payments (needs owner authorization)",
+      "status": "blocked",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Backend"
+    },
+    {
+      "id": "E38-05",
+      "epic": "E38",
+      "epicName": "Payments (no escrow)",
+      "title": "Creator payout via provider (never held by AuraStories)",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Backend"
+    },
+    {
+      "id": "E39-01",
+      "epic": "E39",
+      "epicName": "Marketplace",
+      "title": "Open marketplace feasibility",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Product"
+    },
+    {
+      "id": "E39-02",
+      "epic": "E39",
+      "epicName": "Marketplace",
+      "title": "Creator discovery for businesses",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Product"
+    },
+    {
+      "id": "E39-03",
+      "epic": "E39",
+      "epicName": "Marketplace",
+      "title": "Reviews with moderation",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Product"
+    },
+    {
+      "id": "E39-04",
+      "epic": "E39",
+      "epicName": "Marketplace",
+      "title": "Trust & safety policies",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Product"
+    },
+    {
+      "id": "E40-01",
+      "epic": "E40",
+      "epicName": "Trust & safety",
+      "title": "Content moderation policy",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Security"
+    },
+    {
+      "id": "E40-02",
+      "epic": "E40",
+      "epicName": "Trust & safety",
+      "title": "Report a story",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Security"
+    },
+    {
+      "id": "E40-03",
+      "epic": "E40",
+      "epicName": "Trust & safety",
+      "title": "Creator verification",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Security"
+    },
+    {
+      "id": "E40-04",
+      "epic": "E40",
+      "epicName": "Trust & safety",
+      "title": "Business verification",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Security"
+    },
+    {
+      "id": "E40-05",
+      "epic": "E40",
+      "epicName": "Trust & safety",
+      "title": "Dispute handling process",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Security"
+    },
+    {
+      "id": "E41-01",
+      "epic": "E41",
+      "epicName": "Growth & community",
+      "title": "Launch plan for the pilot",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Growth"
+    },
+    {
+      "id": "E41-02",
+      "epic": "E41",
+      "epicName": "Growth & community",
+      "title": "Social channels set-up (owner-approved)",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Growth"
+    },
+    {
+      "id": "E41-03",
+      "epic": "E41",
+      "epicName": "Growth & community",
+      "title": "Community guidelines",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Growth"
+    },
+    {
+      "id": "E41-04",
+      "epic": "E41",
+      "epicName": "Growth & community",
+      "title": "Referral programme",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Growth"
+    },
+    {
+      "id": "E41-05",
+      "epic": "E41",
+      "epicName": "Growth & community",
+      "title": "Newsletter (double opt-in)",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Growth"
+    },
+    {
+      "id": "E42-01",
+      "epic": "E42",
+      "epicName": "Future campaigns",
+      "title": "Behind the Dream brief",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E42-02",
+      "epic": "E42",
+      "epicName": "Future campaigns",
+      "title": "The Hidden Talent brief",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E42-03",
+      "epic": "E42",
+      "epicName": "Future campaigns",
+      "title": "Voices of Istanbul brief",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E42-04",
+      "epic": "E42",
+      "epicName": "Future campaigns",
+      "title": "Made in Tunisia brief",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E42-05",
+      "epic": "E42",
+      "epicName": "Future campaigns",
+      "title": "Beyond Borders brief",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E42-06",
+      "epic": "E42",
+      "epicName": "Future campaigns",
+      "title": "Women Who Build brief",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E42-07",
+      "epic": "E42",
+      "epicName": "Future campaigns",
+      "title": "The Next Generation brief",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E42-08",
+      "epic": "E42",
+      "epicName": "Future campaigns",
+      "title": "Local Legends brief",
+      "status": "todo",
+      "release": "R3",
+      "priority": "P3",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E43-01",
+      "epic": "E43",
+      "epicName": "Expansion",
+      "title": "Türkiye-wide rollout plan",
+      "status": "todo",
+      "release": "R4",
+      "priority": "P3",
+      "owner": "Product"
+    },
+    {
+      "id": "E43-02",
+      "epic": "E43",
+      "epicName": "Expansion",
+      "title": "Tunisia market study",
+      "status": "todo",
+      "release": "R4",
+      "priority": "P3",
+      "owner": "Product"
+    },
+    {
+      "id": "E43-03",
+      "epic": "E43",
+      "epicName": "Expansion",
+      "title": "Middle East market study",
+      "status": "todo",
+      "release": "R4",
+      "priority": "P3",
+      "owner": "Product"
+    },
+    {
+      "id": "E43-04",
+      "epic": "E43",
+      "epicName": "Expansion",
+      "title": "Europe market study",
+      "status": "todo",
+      "release": "R4",
+      "priority": "P3",
+      "owner": "Product"
+    },
+    {
+      "id": "E43-05",
+      "epic": "E43",
+      "epicName": "Expansion",
+      "title": "Multi-region data residency review",
+      "status": "todo",
+      "release": "R4",
+      "priority": "P3",
+      "owner": "Product"
+    },
+    {
+      "id": "E44-01",
+      "epic": "E44",
+      "epicName": "Observability",
+      "title": "Structured logging without PII",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E44-02",
+      "epic": "E44",
+      "epicName": "Observability",
+      "title": "Error tracking",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E44-03",
+      "epic": "E44",
+      "epicName": "Observability",
+      "title": "Audit log retention policy",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E44-04",
+      "epic": "E44",
+      "epicName": "Observability",
+      "title": "Admin activity alerts",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E45-01",
+      "epic": "E45",
+      "epicName": "Cost management",
+      "title": "Monthly cost dashboard",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E45-02",
+      "epic": "E45",
+      "epicName": "Cost management",
+      "title": "AI spend caps",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E45-03",
+      "epic": "E45",
+      "epicName": "Cost management",
+      "title": "Media storage lifecycle rules",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E45-04",
+      "epic": "E45",
+      "epicName": "Cost management",
+      "title": "Budget alerts",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "DevOps"
+    },
+    {
+      "id": "E46-01",
+      "epic": "E46",
+      "epicName": "Mobile experience",
+      "title": "PWA installability",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E46-02",
+      "epic": "E46",
+      "epicName": "Mobile experience",
+      "title": "Camera capture integration",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E46-03",
+      "epic": "E46",
+      "epicName": "Mobile experience",
+      "title": "Push notifications (opt-in)",
+      "status": "todo",
+      "release": "R2",
+      "priority": "P2",
+      "owner": "Frontend"
+    },
+    {
+      "id": "E47-01",
+      "epic": "E47",
+      "epicName": "Admin R1+ modules",
+      "title": "Businesses module",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E47-02",
+      "epic": "E47",
+      "epicName": "Admin R1+ modules",
+      "title": "Creators module",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E47-03",
+      "epic": "E47",
+      "epicName": "Admin R1+ modules",
+      "title": "Collaborations module",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E47-04",
+      "epic": "E47",
+      "epicName": "Admin R1+ modules",
+      "title": "Stories module",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E47-05",
+      "epic": "E47",
+      "epicName": "Admin R1+ modules",
+      "title": "Media rights module",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E47-06",
+      "epic": "E47",
+      "epicName": "Admin R1+ modules",
+      "title": "Feature flags UI",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Backend"
+    },
+    {
+      "id": "E48-01",
+      "epic": "E48",
+      "epicName": "Quality of content",
+      "title": "Story quality checklist",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E48-02",
+      "epic": "E48",
+      "epicName": "Quality of content",
+      "title": "Editorial review rota",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E48-03",
+      "epic": "E48",
+      "epicName": "Quality of content",
+      "title": "Fact-check with business before publish",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E48-04",
+      "epic": "E48",
+      "epicName": "Quality of content",
+      "title": "Accessibility check of every published video (captions)",
+      "status": "todo",
+      "release": "R1",
+      "priority": "P1",
+      "owner": "Campaign ops"
+    },
+    {
+      "id": "E49-01",
+      "epic": "E49",
+      "epicName": "Founder & brand assets",
+      "title": "Founder-approved bio and photo",
+      "status": "blocked",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Founder"
+    },
+    {
+      "id": "E49-02",
+      "epic": "E49",
+      "epicName": "Founder & brand assets",
+      "title": "Confirm public contact email and social handles",
+      "status": "blocked",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Founder"
+    },
+    {
+      "id": "E49-03",
+      "epic": "E49",
+      "epicName": "Founder & brand assets",
+      "title": "Decide on legal entity shown in footer/terms",
+      "status": "blocked",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Founder"
+    },
+    {
+      "id": "E49-04",
+      "epic": "E49",
+      "epicName": "Founder & brand assets",
+      "title": "Approve production launch date",
+      "status": "blocked",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Founder"
+    },
+    {
+      "id": "E50-01",
+      "epic": "E50",
+      "epicName": "Release management",
+      "title": "Changelog",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Product"
+    },
+    {
+      "id": "E50-02",
+      "epic": "E50",
+      "epicName": "Release management",
+      "title": "Progress report",
+      "status": "done",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Product"
+    },
+    {
+      "id": "E50-03",
+      "epic": "E50",
+      "epicName": "Release management",
+      "title": "R0 go/no-go checklist sign-off",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Product"
+    },
+    {
+      "id": "E50-04",
+      "epic": "E50",
+      "epicName": "Release management",
+      "title": "R1 planning",
+      "status": "todo",
+      "release": "R0",
+      "priority": "P0",
+      "owner": "Product"
+    }
+  ]
+}

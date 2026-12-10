@@ -1,0 +1,27 @@
+diff --git a/tools/redesign/design/Footer.dc.html b/tools/redesign/design/Footer.dc.html
+index 866e3e0..eb49f4c 100644
+--- a/tools/redesign/design/Footer.dc.html
++++ b/tools/redesign/design/Footer.dc.html
+@@ -35,7 +35,7 @@ class Component extends DCLogic {
+   renderVals() {
+     return { cols: [
+       { t: 'Solutions', l: [{ n: 'Launch online', h: 'Solutions.dc.html' }, { n: 'Get found', h: 'Solutions.dc.html' }, { n: 'Automate', h: 'Solutions.dc.html' }, { n: 'Service shop', h: 'Shop.dc.html' }, { n: 'Pricing', h: 'Packages.dc.html' }] },
+-      { t: 'Products', l: [{ n: 'AuraMenu', h: 'AuraMenu.dc.html' }, { n: 'NFC review cards', h: 'Shop.dc.html?tab=cards' }, { n: 'AuraWeddings', h: 'https://auradigitalworks.com/aura-weddings' }, { n: 'AuraPops', h: 'https://aurapops.online' }, { n: 'Bent Walad', h: 'https://bentwalad.online' }] },
++      { t: 'Products', l: [{ n: 'AuraMenu', h: 'AuraMenu.dc.html' }, { n: 'NFC review cards', h: 'Shop.dc.html?tab=cards' }, { n: 'AuraWeddings', h: 'https://auradigitalworks.com/aura-weddings' }, { n: 'AuraPops', h: 'https://aurapops.online' }, { n: 'AuraStories', h: 'https://aurastories.work' }, { n: 'Bent Walad', h: 'https://bentwalad.online' }] },
+       { t: 'AuraHub', l: [{ n: 'Create account', h: 'Hub.dc.html' }, { n: 'Log in', h: 'HubApp.dc.html' }, { n: 'auramenu.space', h: 'https://auramenu.space' }, { n: 'dhiamahouachi.website', h: 'https://dhiamahouachi.website' }] },
+       { t: 'Company', l: [{ n: 'About', h: 'About.dc.html' }, { n: 'Our work', h: 'Work.dc.html' }, { n: 'Help Center', h: 'Help.dc.html' }, { n: 'Contact', h: 'Contact.dc.html' }] }
+     ] };
+diff --git a/tools/redesign/design/Header.dc.html b/tools/redesign/design/Header.dc.html
+index e6380ed..a93ab24 100644
+--- a/tools/redesign/design/Header.dc.html
++++ b/tools/redesign/design/Header.dc.html
+@@ -138,7 +138,8 @@ class Component extends DCLogic {
+         { n: 'AuraMenu', tag: 'Restaurants', d: 'QR menus in Turkish, English and Arabic.', href: 'AuraMenu.dc.html' },
+         { n: 'NFC cards', tag: 'Shop', d: 'Review, business and menu cards. Order online.', href: 'Shop.dc.html?tab=cards' },
+         { n: 'AuraWeddings', tag: 'Couples', d: 'Digital invitations with RSVP and countdown.', href: 'https://auradigitalworks.com/aura-weddings' },
+-        { n: 'AuraPops', tag: 'Creators', d: 'One link for profile, links, menu and QR.', href: 'https://aurapops.online' }
++        { n: 'AuraPops', tag: 'Creators', d: 'One link for profile, links, menu and QR.', href: 'https://aurapops.online' },
++        { n: 'AuraStories', tag: 'Stories', d: 'An AI-powered storytelling platform connecting businesses with creators.', href: 'https://aurastories.work' }
+       ],
+       mobileLinks: [
+         { n: 'Solutions', href: 'Solutions.dc.html' }, { n: 'Service shop', href: 'Shop.dc.html' }, { n: 'NFC cards', href: 'Shop.dc.html?tab=cards' }, { n: 'AuraMenu', href: 'AuraMenu.dc.html' }, { n: 'AuraWeddings', href: 'Weddings.dc.html' },
