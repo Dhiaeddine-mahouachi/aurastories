@@ -67,3 +67,34 @@ describe("market safety", () => {
     expect(stmt.bind).toHaveBeenCalledWith(50, 70, "invalid_output", 1);
   });
 });
+
+import { deliverMail } from "../../src/mail";
+it("uses stable mail keys and marks only successful deliveries", async () => {
+  const stmt = {
+    bind: vi.fn().mockReturnThis(),
+    all: async () => ({
+      results: [{ id: 1, event: "accepted", recipient: "creator" }],
+    }),
+    first: async () => ({ email: "fixture@example.test" }),
+    run: vi.fn(),
+  };
+  const env = {
+    APP_ENV: "test",
+    NOTIFY_EMAIL_ENABLED: "true",
+    RESEND_API_KEY: "mock",
+    DB: { prepare: () => stmt },
+  } as unknown as Env;
+  const provider = vi
+    .fn()
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockResolvedValueOnce(new Response(null, { status: 200 }));
+  vi.stubGlobal("fetch", provider);
+  await deliverMail({ ...env, NOTIFY_EMAIL_ENABLED: "false" });
+  expect(provider).not.toHaveBeenCalled();
+  await deliverMail(env);
+  expect(stmt.run).not.toHaveBeenCalled();
+  await deliverMail(env);
+  expect(stmt.run).toHaveBeenCalledTimes(1);
+  for (const call of provider.mock.calls)
+    expect(call[1].headers["idempotency-key"]).toBe("market-test-1");
+});

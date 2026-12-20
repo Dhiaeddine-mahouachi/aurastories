@@ -1,3 +1,4 @@
+import { deliverMail } from "./mail";
 import { marketplace } from "./market";
 // AuraStories Worker entry. Independent product: it does not depend on the
 // AuraDigital site being online (only outbound links to it).
@@ -129,6 +130,7 @@ async function route(req: Request, env: Env, nonce: string): Promise<Response> {
 }
 
 export default {
+  async scheduled(_event: ScheduledController, env: Env) { await deliverMail(env); },
   async fetch(req: Request, env: Env): Promise<Response> {
     const nonce = makeNonce();
     let res: Response;
