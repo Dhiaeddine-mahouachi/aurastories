@@ -42,9 +42,9 @@ Priority: **P0** = launch blocker; **P1** = important after core flow works.
 
 | ID | Priority | Task | Acceptance criteria | Depends on | Status |
 |---|---|---|---|---|---|
-| AS-11 | P1 | AI campaign concept generator | Generate a relevant concept from business brief, audience, objective, tone and platform; editable result. | AS-06 | In progress |
-| AS-12 | P1 | Video script/hook generator | Produce opening hook, scene-by-scene narrative, CTA and suggested duration; handle missing inputs and generation errors. | AS-11 | In progress |
-| AS-13 | P1 | Shot list and production guidance | Provide ordered shots, framing, locations/props, audio suggestions and filming instructions; editable checklist. | AS-12 | In progress |
+| AS-11 | P1 | AI campaign concept generator | Generate a relevant concept from business brief, audience, objective, tone and platform; editable result. | AS-06 | In review |
+| AS-12 | P1 | Video script/hook generator | Produce opening hook, scene-by-scene narrative, CTA and suggested duration; handle missing inputs and generation errors. | AS-11 | In review |
+| AS-13 | P1 | Shot list and production guidance | Provide ordered shots, framing, locations/props, audio suggestions and filming instructions; editable checklist. | AS-12 | In review |
 | AS-14 | P1 | Save and share stories | Store edited story under campaign; only authorized users access it; export/copy content for production. | AS-13 | In review |
 
 ### Days 6–7 — Release and pilot
@@ -128,3 +128,6 @@ AS-11–13 now use Ollama Cloud on staging, with OpenAI still selectable. No aut
 
 ### R4 provider change
 AS-11–13 use the native Cloudflare Workers AI binding on staging. External API keys are optional. Live generation is awaiting a test within the free allowance or explicit spending approval.
+
+### R6 • current staging status
+15 of 20 pilot tasks verified for review. AS-11–13 passed one live Workers AI generation plus editing and export. AS-15 stays In progress until real notification delivery from a marketplace event is verified. Retry depends on subsequent authenticated activity. AS-17–20 remain outstanding. Prior provider notes above are historical.

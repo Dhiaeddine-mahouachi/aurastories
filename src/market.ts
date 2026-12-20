@@ -1,3 +1,4 @@
+import { processStagingMail } from "./mail";
 import { issue, redeem, mailEnabled, readiness } from "./account";
 import { storyAction } from "./story";
 import type { Env } from "./env";
@@ -269,6 +270,7 @@ export async function marketplace(
       if (!a) return go("/admin");
       if (post) {
         await change(env, f, { id: a.email, role: "admin" });
+        processStagingMail(env, execution);
         return go(path);
       }
       return page(
@@ -320,8 +322,11 @@ export async function marketplace(
           if (file) return file;
         } else await change(env, f, m);
       }
+      processStagingMail(env, execution);
       return go("/dashboard?saved=1");
     }
+    if (m.review === "approved" && path === "/dashboard")
+      processStagingMail(env, execution);
     const profile = JSON.parse(m.profile || "{}");
     return page(
       creator ? "Creator workspace" : "Business workspace",

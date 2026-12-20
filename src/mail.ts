@@ -58,3 +58,20 @@ export async function deliverMail(env: Env) {
     }
   }
 }
+
+// Staging has no dedicated cron slot. Lease only eligible jobs on activity.
+// Production keeps its separate scheduled handler.
+export function processStagingMail(env: Env, ctx: ExecutionContext) {
+  if (
+    env.APP_ENV !== "staging" ||
+    !env.STAGING_EMAIL_TO ||
+    !env.RESEND_API_KEY ||
+    env.NOTIFY_EMAIL_ENABLED !== "true"
+  )
+    return;
+  ctx.waitUntil(
+    deliverMail(env).catch(() =>
+      console.error("Staging notification queue unavailable"),
+    ),
+  );
+}

@@ -89,3 +89,19 @@ it("rejects expired codes and replay, changes the password and revokes sessions 
     ),
   ).toBe(true);
 });
+
+import { processStagingMail } from "../../src/mail";
+it("dispatches eligible staging mail in the background and suppresses repeat sends", async () => {
+  const { env, sent, db } = fixture();
+  db.exec("UPDATE users SET email_verified_at=datetime('now')");
+  const waits = [];
+  const ctx = { waitUntil: (r) => waits.push(r) };
+  processStagingMail({ ...env, APP_ENV: "production" }, ctx);
+  processStagingMail({ ...env, STAGING_EMAIL_TO: "" }, ctx);
+  expect(waits).toHaveLength(0);
+  processStagingMail(env, ctx);
+  processStagingMail(env, ctx);
+  await Promise.all(waits);
+  expect(sent).toHaveLength(1);
+  expect(sent[0].to).toEqual([email]);
+});

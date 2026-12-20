@@ -27,3 +27,8 @@ Staging build mvp-20261220-r3 reports healthy D1, STORY_PROVIDER=ollama and STOR
 
 ## R4 • native Workers AI
 Verified the staging AI binding, cloudflare provider, disabled generation and healthy D1 on mvp-20261220-r4. Type check, staging dry run, 58 unit and database tests, 23 existing checks and separate marketplace journey passed. Mocked inference only. Account allowance remaining unknown. No production changes. Ollama and OpenAI remain selectable without automatic fallback.
+
+## R5–R6 • staging activation (75% verified for review)
+On Workers Free, dashboard reported 0/10k neurons before testing. One synthetic business registered through the app and received scoped staging DB approval for this check. Workers AI produced an Istanbul cafe story with three hooks, four timed scenes, a CTA and four ordered shots with framing, props, location, audio and filming instructions. D1 recorded 186 input and 464 output tokens. Edit, export, close and logout passed. The test account was suspended.
+Cloudflare rejected a sixth cron trigger (10072). No existing schedules changed. R6 staging uses background delivery on marketplace activity with atomic leases and retries on later activity. Account email is immediately requested. Both use the single configured staging recipient. Resend previously confirmed one direct test. No additional real email sent. AS-15 needs authorized end-to-end delivery checks.
+R6 type check, 59 unit/database tests, 23 HTTP/browser tests and separate marketplace journey passed. Production settings remain disabled. Next owner admin onboarding, live transactional email acceptance, launch review and a consented pilot.
