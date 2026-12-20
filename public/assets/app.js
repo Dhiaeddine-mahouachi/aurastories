@@ -179,3 +179,20 @@
     });
   });
 })();
+
+// Keep the submitter enabled so its action reaches the server.
+document.querySelectorAll(".market form").forEach((form) => {
+  form.addEventListener("submit", (event) => {
+    if (event.submitter?.value === "export") return;
+    if (form.getAttribute("aria-busy") === "true") return event.preventDefault();
+    form.setAttribute("aria-busy", "true");
+    const status = document.createElement("span");
+    status.setAttribute("role", "status");
+    status.textContent = event.submitter?.value === "generate" ? "Writing your story…" : "Working…";
+    form.append(status);
+    window.addEventListener("pageshow", () => {
+      form.removeAttribute("aria-busy");
+      status.remove();
+    }, { once: true });
+  });
+});

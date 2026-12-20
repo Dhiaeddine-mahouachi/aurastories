@@ -458,3 +458,4 @@ body:has(.market){background:#111511}
 .market .btn{white-space:normal;min-height:44px;height:auto;padding:12px 18px}
 .market :focus-visible{outline:3px solid #e1e100;outline-offset:3px}
 .market form:not(:has(button)){display:none}
+.market .eyebrow{color:var(--sage)}

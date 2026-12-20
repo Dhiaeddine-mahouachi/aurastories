@@ -51,9 +51,9 @@ Priority: **P0** = launch blocker; **P1** = important after core flow works.
 
 | ID | Priority | Task | Acceptance criteria | Depends on | Status |
 |---|---|---|---|---|---|
-| AS-15 | P1 | Email notifications | Send notifications for new applications and decisions; duplicate sends and delivery failures handled. | AS-08, AS-09 | Not started |
-| AS-16 | P0 | QA, mobile and security checks | Core flow passes on mobile/desktop; test role and ownership boundaries, input validation, error states, rate limits and secrets. | AS-06–10 | In progress |
-| AS-17 | P0 | Production release | Deploy verified build, set production domain/environment, confirm HTTPS and backups, record rollback procedure, smoke-test core flows. | AS-16 | In progress |
+| AS-15 | P1 | Email notifications | Send notifications for new applications and decisions; duplicate sends and delivery failures handled. | AS-08, AS-09 | In progress |
+| AS-16 | P0 | QA, mobile and security checks | Core flow passes on mobile/desktop; test role and ownership boundaries, input validation, error states, rate limits and secrets. | AS-06–10 | In review |
+| AS-17 | P0 | Production release | Deploy verified build, set production domain/environment, confirm HTTPS and backups, record rollback procedure, smoke-test core flows. | AS-16 | Blocked |
 | AS-18 | P0 | Recruit 10 pilot creators | Obtain consent, collect niches, portfolios and availability; invite them to create profiles. | AS-02 | Not started |
 | AS-19 | P0 | Onboard 5 pilot businesses | Contact existing AuraDigital clients and local prospects; obtain at least one usable campaign brief. | AS-02 | Not started |
 | AS-20 | P0 | Complete first collaboration | Business selects a creator, both agree scope/price/usage rights, work is delivered, accepted and payment recorded manually. | AS-09, AS-17–19 | Not started |
@@ -70,12 +70,12 @@ Minimum data entities to audit or implement: User, BusinessProfile, CreatorProfi
 
 ## 4. Release checklist
 
-- [ ] Existing code audited; reuse working components rather than rebuilding.
-- [ ] Landing page and both registration flows functional.
-- [ ] Business can publish a campaign.
-- [ ] Creator can find and apply to a published campaign.
-- [ ] Business can review applications and select a creator.
-- [ ] Admin can moderate and support the pilot.
+- [x] Existing code audited; reuse working components rather than rebuilding.
+- [x] Landing page and both registration flows functional.
+- [x] Business can publish a campaign.
+- [x] Creator can find and apply to a published campaign.
+- [x] Business can review applications and select a creator.
+- [x] Admin can moderate and support the pilot.
 - [ ] Mobile layout, authorization and end-to-end checks pass.
 - [ ] Basic privacy notice, terms, contact/support, content usage and pilot payment process documented.
 - [ ] Production deployment and rollback verified.

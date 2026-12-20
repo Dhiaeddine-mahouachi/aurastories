@@ -55,6 +55,26 @@ const post = async (p, form, path = "/dashboard", origin = base) =>
     await p.request.post(path, { form, headers: { origin }, maxRedirects: 0 })
   ).status();
 try {
+  const landing = await page(360);
+  await landing.goto("/");
+  for (const role of ["business", "creator"]) {
+    await landing
+      .locator('#hero a[href="/register?role=' + role + '"]')
+      .click();
+    assert.equal(await landing.inputValue("[name=role]"), role);
+    await landing.goBack();
+  }
+  await landing.locator(".mobile-menu summary").click();
+  await landing.locator('.mobile-menu a[href="/dashboard"]').click();
+  assert.equal(new URL(landing.url()).pathname, "/login");
+  assert.equal(
+    await post(
+      landing,
+      { role: "admin", email: "unauthorized@example.test", password },
+      "/register",
+    ),
+    403,
+  );
   const b = await account("business", "owner"),
     c = await account("creator", "first"),
     d = await account("creator", "second"),
@@ -181,6 +201,17 @@ try {
   });
   await click(winner, "auth");
   assert.match(await winner.innerText("body"), /Creator workspace/);
+  await b.goto("/login");
+  await fill(b, { email: "owner@example.test", password });
+  await click(b, "auth");
+  assert.match(await b.innerText("body"), /Business workspace/);
+  assert.equal(await post(b, { op: "paid", id, receipt: "spoof" }), 403);
+  let status;
+  for (let i = 0; i < 13; i++) {
+    status = await post(landing, { email: "bad", password }, "/login");
+    if (status === 429) break;
+  }
+  assert.equal(status, 429);
   console.log(
     "PASS profiles, moderation, ownership, CSRF, duplicate, selection race, delivery, payment, logout",
   );
