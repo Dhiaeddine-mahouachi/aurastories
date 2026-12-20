@@ -56,8 +56,8 @@ export function homePage(c: PageCtx, d: HomeData): string {
       <h1 id="hero-title" class="display">${t.heroTitle}</h1>
       <p class="lede">${t.heroText}</p>
       <div class="cta-row">
-        <a class="btn btn-accent" href="${href(c, "/apply/business")}">${t.heroPrimary} ${icon.arrow}</a>
-        <a class="btn btn-ghost-light" href="${href(c, "/apply/creator")}">${t.heroSecondary}</a>
+        <a class="btn btn-accent" href="${href(c, "/register?role=business")}">${t.heroPrimary} ${icon.arrow}</a>
+        <a class="btn btn-ghost-light" href="${href(c, "/register?role=creator")}">${t.heroSecondary}</a>
         ${vision ? html`<a class="btn-text btn-text-light" href="${href(c, "/mission#vision")}" data-open-film>${icon.play}<span>${t.heroVision}</span></a>` : ""}
       </div>
     </div>

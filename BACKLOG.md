@@ -23,20 +23,20 @@ Priority: **P0** = launch blocker; **P1** = important after core flow works.
 | ID | Priority | Task | Acceptance criteria | Depends on | Status |
 |---|---|---|---|---|---|
 | AS-01 | P0 | Audit existing repo and deployment | Run existing app; inventory routes, authentication, DB, unfinished features, deployment and tests; document gaps. | — | In review |
-| AS-02 | P0 | Finish landing page | Clear value proposition, business and creator CTAs; mobile navigation and registration links work. | AS-01 | In progress |
-| AS-03 | P0 | Registration and authentication | Creator and business signup/login/logout; verified identity where required; role checks on protected pages. | AS-01 | In progress |
-| AS-04 | P0 | Role-specific onboarding and profiles | Business can save company/category/location/contact; creator can save bio, niche, location, portfolio and social links. | AS-03 | In progress |
-| AS-05 | P0 | Database and environment configuration | Durable data store, migrations, secrets excluded from repo, validation, owner-scoped data access, working staging config. | AS-01 | In progress |
+| AS-02 | P0 | Finish landing page | Clear value proposition, business and creator CTAs; mobile navigation and registration links work. | AS-01 | In review |
+| AS-03 | P0 | Registration and authentication | Creator and business signup/login/logout; verified identity where required; role checks on protected pages. | AS-01 | In review |
+| AS-04 | P0 | Role-specific onboarding and profiles | Business can save company/category/location/contact; creator can save bio, niche, location, portfolio and social links. | AS-03 | In review |
+| AS-05 | P0 | Database and environment configuration | Durable data store, migrations, secrets excluded from repo, validation, owner-scoped data access, working staging config. | AS-01 | In review |
 
 ### Days 3–4 — Marketplace
 
 | ID | Priority | Task | Acceptance criteria | Depends on | Status |
 |---|---|---|---|---|---|
-| AS-06 | P0 | Campaign creation | Business can save, edit, publish and close a campaign with brief, location, deliverables, budget and deadline. | AS-04, AS-05 | In progress |
-| AS-07 | P0 | Campaign discovery | Creator sees published open campaigns and filters by relevant niche or location; private/draft campaigns are not exposed. | AS-06 | Not started |
-| AS-08 | P0 | Creator applications | Creator can submit a proposal and agreed/quoted price; duplicate applications prevented; status visible to creator. | AS-07 | Not started |
-| AS-09 | P0 | Business applicant dashboard | Business views only applicants to its campaigns, reviews profiles, accepts or rejects; selection updates statuses. | AS-08 | Not started |
-| AS-10 | P0 | Admin moderation dashboard | Admin can approve, reject and suspend accounts or campaigns, review collaboration status and record actions. | AS-05, AS-06 | In progress |
+| AS-06 | P0 | Campaign creation | Business can save, edit, publish and close a campaign with brief, location, deliverables, budget and deadline. | AS-04, AS-05 | In review |
+| AS-07 | P0 | Campaign discovery | Creator sees published open campaigns and filters by relevant niche or location; private/draft campaigns are not exposed. | AS-06 | In review |
+| AS-08 | P0 | Creator applications | Creator can submit a proposal and agreed/quoted price; duplicate applications prevented; status visible to creator. | AS-07 | In review |
+| AS-09 | P0 | Business applicant dashboard | Business views only applicants to its campaigns, reviews profiles, accepts or rejects; selection updates statuses. | AS-08 | In review |
+| AS-10 | P0 | Admin moderation dashboard | Admin can approve, reject and suspend accounts or campaigns, review collaboration status and record actions. | AS-05, AS-06 | In review |
 
 ### Day 5 — AI storytelling
 

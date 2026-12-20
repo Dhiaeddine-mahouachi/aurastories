@@ -1,0 +1,301 @@
+import type { Env } from "./env";
+import { html, type SafeHtml } from "./lib/html";
+import { ctx, layout } from "./views/layout";
+import { ApiError } from "./lib/http";
+import {
+  hashPassword,
+  verifyPassword,
+  randomToken,
+  sha256Hex,
+} from "./lib/security";
+import { audit } from "./lib/audit";
+import { enforceRate } from "./lib/ratelimit";
+import { currentAdmin, requireAdminWrite } from "./api/admin-auth";
+import { board, change } from "./board";
+
+export type Row = Record<string, string>;
+export function fail(
+  status = 403,
+  message = "This action is unavailable. Refresh your workspace and try again.",
+): never {
+  throw new ApiError(status, message);
+}
+export function field(f: FormData, k: string, max = 200) {
+  const v = String(f.get(k) ?? "").trim();
+  if (!v || v.length > max || /[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(v))
+    fail(422, "Check " + k);
+  return v;
+}
+export function link(s: string) {
+  if (
+    !URL.canParse(s) ||
+    new URL(s).protocol !== "https:" ||
+    new URL(s).username ||
+    new URL(s).password
+  )
+    fail(422, "Use a valid HTTPS link.");
+  return s;
+}
+export const hidden = (name: string, v: string) =>
+  html`<input type="hidden" name="${name}" value="${v}" />`;
+export const button = (op: string, label: string) =>
+  html`<button class="btn btn-accent btn-sm" name="op" value="${op}">
+    ${label}
+  </button>`;
+export function input(
+  k: string,
+  label: string,
+  v = "",
+  type = "text",
+  max = 200,
+) {
+  return html`<label
+    >${label}${type === "area" ? html`<textarea required name="${k}" maxlength="${max}" rows="4">${v}</textarea>` : html`<input required name="${k}" value="${v}" type="${type}" maxlength="${max}" minlength="${type === "password" ? 12 : 1}" />`}</label
+  >`;
+}
+const cookie = (token: string) =>
+  "__Host-member=" +
+  token +
+  "; Path=/; Secure; SameSite=Lax; HttpOnly; Max-Age=" +
+  (token ? 43200 : 0);
+function go(path = "/dashboard", session?: string) {
+  const headers = new Headers({ location: path, "cache-control": "no-store" });
+  if (session !== undefined) headers.set("set-cookie", cookie(session));
+  return new Response(null, { status: 303, headers });
+}
+export async function marketplace(
+  req: Request,
+  env: Env,
+  nonce: string,
+  path: string,
+) {
+  const url = new URL(req.url),
+    db = env.DB,
+    admin = path === "/admin/market",
+    post = req.method === "POST";
+  if (!post && !["GET", "HEAD"].includes(req.method)) fail(405);
+  const c = ctx(
+    "en",
+    path,
+    env.PUBLIC_ORIGIN,
+    env.PARENT_ORIGIN,
+    nonce,
+    env.APP_ENV,
+  );
+  const page = (title: string, content: SafeHtml, status = 200) =>
+    new Response(
+      layout(c, {
+        title,
+        noindex: true,
+        body: html`<section class="market wrap">
+          <p class="eyebrow">AuraStories / Workspace</p>
+          <h1>${title}</h1>
+          ${content}
+        </section>`,
+      }).replaceAll("__BUILD__", "market3"),
+      {
+        status,
+        headers: {
+          "content-type": "text/html;charset=utf-8",
+          "cache-control": "private, no-store",
+          "referrer-policy": "same-origin",
+        },
+      },
+    );
+  const auth = path === "/register" || path === "/login",
+    signup = path === "/register";
+  const token = await sha256Hex(
+    req.headers
+      .get("cookie")
+      ?.match(/(?:^|;\s*)__Host-member=([a-f0-9]{64})(?:;|$)/)?.[1] || "",
+  );
+  try {
+    const f = new FormData();
+    if (post) {
+      if (req.headers.get("origin") !== url.origin) fail();
+      if (
+        !req.headers
+          .get("content-type")
+          ?.startsWith("application/x-www-form-urlencoded")
+      )
+        fail(415);
+      const size = Number(req.headers.get("content-length") ?? -1);
+      if (size < 1 || size > 64000) fail(413);
+      for (const [k, v] of new URLSearchParams(await req.text())) {
+        if (f.has(k)) fail(400);
+        f.set(k, v);
+      }
+      const key = auth ? "member.auth" : "member.write",
+        ip = await enforceRate(env, req, key, auth ? 12 : 90, 300);
+      await audit(env, "public", key, null, null, {}, ip).run();
+    }
+    if (auth) {
+      if (!post)
+        return page(
+          signup ? "Join AuraStories" : "Welcome back",
+          html`<form method="post">
+            ${
+              signup
+                ? html`<label
+                    >Account<select name="role">
+                      <option value="business">Business</option>
+                      <option
+                        value="creator"
+                        ${url.searchParams.get("role") === "creator" ? "selected" : ""}
+                      >
+                        Creator
+                      </option>
+                    </select></label
+                  >`
+                : ""
+            }${input("email", "Email", "", "email", 254)}${input("password", "Password · 12 or more characters", "", "password", 128)}${button("auth", signup ? "Create account" : "Sign in")}<a
+              href="${signup ? "/login" : "/register"}"
+              >${signup ? "Already registered? Sign in" : "Create an account"}</a
+            >
+          </form>`,
+        );
+      const email = field(f, "email", 254).toLowerCase(),
+        pw = String(f.get("password") || "");
+      if (
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+        pw.length < 12 ||
+        pw.length > 128
+      )
+        fail(422, "Check email and password length.");
+      let id: string = crypto.randomUUID();
+      const batch = [
+        db.prepare("DELETE FROM member_sessions WHERE expires<=unixepoch()"),
+      ];
+      if (signup) {
+        const role = field(f, "role");
+        if (!["creator", "business"].includes(role)) fail();
+        batch.push(
+          db.prepare("INSERT INTO users(id,email) VALUES(?,?)").bind(id, email),
+          db
+            .prepare("INSERT INTO members(id,role,digest) VALUES(?,?,?)")
+            .bind(id, role, await hashPassword(pw)),
+        );
+      } else {
+        const row = await db
+          .prepare(
+            "SELECT m.* FROM members m JOIN users u USING(id) WHERE u.email=? AND u.status='active' AND review NOT IN ('suspended','rejected')",
+          )
+          .bind(email)
+          .first<Row>();
+        if (!row) await hashPassword(pw);
+        if (!row || !(await verifyPassword(pw, row.digest!)))
+          fail(401, "Check your credentials or contact support.");
+        id = row.id!;
+      }
+      const session = randomToken();
+      batch.push(
+        db
+          .prepare("INSERT INTO member_sessions VALUES(?,?,unixepoch()+43200)")
+          .bind(await sha256Hex(session), id),
+      );
+      try {
+        await db.batch(batch);
+      } catch (e) {
+        if (String(e).includes("UNIQUE"))
+          fail(409, "Could not register. Try signing in.");
+        throw e;
+      }
+      return go("/dashboard", session);
+    }
+    if (admin) {
+      const a = post
+        ? await requireAdminWrite(req, env, f)
+        : await currentAdmin(req, env);
+      if (!a) return go("/admin");
+      if (post) {
+        await change(env, f, { id: a.email, role: "admin" });
+        return go(path);
+      }
+      return page(
+        "Marketplace",
+        await board(env, { id: a.email, role: "admin" }, url, a.csrf),
+      );
+    }
+    const m = await db
+      .prepare(
+        "SELECT m.id,m.role,m.profile,m.review FROM member_sessions s JOIN members m ON m.id=s.member JOIN users u ON u.id=m.id WHERE s.token=? AND s.expires>unixepoch() AND u.status='active' AND review NOT IN ('suspended','rejected')",
+      )
+      .bind(token)
+      .first<Row>();
+    if (!m) {
+      if (post) fail(401);
+      return go("/login");
+    }
+    const creator = m.role === "creator";
+    const fields = creator
+      ? ["name", "city", "niche", "bio", "portfolio", "social"]
+      : ["name", "city", "category", "contact"];
+    if (post) {
+      const op = field(f, "op");
+      if (op === "logout") {
+        await db
+          .prepare("DELETE FROM member_sessions WHERE token=?")
+          .bind(token)
+          .run();
+        return go("/login", "");
+      }
+      if (op === "profile") {
+        const profile = Object.fromEntries(
+          fields.map((k) => [k, field(f, k, 500)]),
+        );
+        if (creator) {
+          link(profile.portfolio!);
+          link(profile.social!);
+        }
+        await db
+          .prepare(
+            "UPDATE members SET profile=?,review='pending' WHERE id=? AND review IN ('pending','approved')",
+          )
+          .bind(JSON.stringify(profile), m.id)
+          .run();
+      } else {
+        if (m.review !== "approved") fail();
+        await change(env, f, m);
+      }
+      return go("/dashboard?saved=1");
+    }
+    const profile = JSON.parse(m.profile || "{}");
+    return page(
+      creator ? "Creator workspace" : "Business workspace",
+      html`<form method="post" class="bar">
+          <span>Account · ${m.review}</span
+          ><a href="/onboarding">Edit profile</a>${button("logout", "Sign out")}
+        </form>
+        ${url.searchParams.has("saved") ? html`<p role="status">Changes saved.</p>` : ""}
+        ${
+          !m.profile || path === "/onboarding"
+            ? html`<form method="post">
+                <h2>${creator ? "Your portfolio" : "Your company"}</h2>
+                <p>
+                  Saving sends your profile for manual verification. Marketplace
+                  access pauses during review.
+                </p>
+                ${fields.map((k) => input(k, k === "name" && !creator ? "Company name" : k[0]!.toUpperCase() + k.slice(1), profile[k], ["portfolio", "social"].includes(k) ? "url" : k === "bio" ? "area" : "text", 500))}${button("profile", "Save profile")}<a
+                  href="/dashboard"
+                  >Workspace</a
+                >
+              </form>`
+            : m.review === "approved"
+              ? await board(env, m, url, "")
+              : html`<p>
+                  Your profile is awaiting verification. Return here after admin
+                  review.
+                </p>`
+        }`,
+    );
+  } catch (e) {
+    if (e instanceof ApiError)
+      return page(
+        "Please check",
+        html`<p role="alert">${e.message}</p>
+          <a href="${path}">Try again</a>`,
+        e.status,
+      );
+    throw e;
+  }
+}

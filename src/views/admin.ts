@@ -5,7 +5,7 @@ import { APPLICATION_STATUSES, APPLICATION_TYPES, applicationNext, type Applicat
 export interface AdminCtx { email: string; csrf: string; path: string; nonce: string }
 
 const NAV: [string, string, boolean][] = [
-  ["/admin", "Control center", true], ["/admin/applications", "Applications", true], ["/admin/campaigns", "Campaigns", true], ["/admin/audit", "Audit log", true],
+  ["/admin", "Control center", true], ["/admin/applications", "Applications", true], ["/admin/campaigns", "Campaigns", true], ["/admin/market", "Marketplace", true], ["/admin/audit", "Audit log", true],
   ["/admin/businesses", "Businesses", false], ["/admin/creators", "Creators", false], ["/admin/collaborations", "Collaborations", false], ["/admin/stories", "Stories", false],
   ["/admin/media", "Media & rights", false], ["/admin/ai", "Auri & AI costs", false], ["/admin/payments", "Payments", false], ["/admin/analytics", "Analytics", false],
   ["/admin/moderation", "Moderation", false], ["/admin/settings", "Settings", false],

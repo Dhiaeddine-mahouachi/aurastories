@@ -1,3 +1,4 @@
+import { marketplace } from "./market";
 // AuraStories Worker entry. Independent product: it does not depend on the
 // AuraDigital site being online (only outbound links to it).
 import type { Env } from "./env";
@@ -47,7 +48,7 @@ async function publicPage(req: Request, env: Env, c: PageCtx): Promise<Response 
     case "/apply/creator": return htmlResponse(P.applyPage(c, "creator"));
     case "/apply/partner": return htmlResponse(P.partnersPage(c));
     case "/apply/thanks": return htmlResponse(P.thanksPage(c, url.searchParams.get("ref") || ""));
-    case "/login": case "/register": case "/verify-email": case "/forgot-password": case "/onboarding":
+    case "/verify-email": case "/forgot-password":
       return htmlResponse(P.accountsPlannedPage(c, "Sign in"));
   }
   if (p === "/dashboard" || p.startsWith("/dashboard/")) return htmlResponse(P.accountsPlannedPage(c, "Dashboard"));
@@ -76,6 +77,8 @@ async function route(req: Request, env: Env, nonce: string): Promise<Response> {
   const url = new URL(req.url);
   const path = url.pathname;
   const flags = flagsFrom(env.FEATURE_FLAGS);
+  const marketPath = splitLocale(path).path;
+  if (["/dashboard", "/login", "/register", "/onboarding", "/admin/market"].includes(marketPath)) return marketplace(req, env, nonce, marketPath);
 
   // --- API ---
   if (path.startsWith("/api/")) {

@@ -1,0 +1,165 @@
+import { createRequire } from "node:module";
+import assert from "node:assert/strict";
+const { chromium } = createRequire(import.meta.url)("playwright");
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH,
+});
+const base = "http://localhost:8791";
+const page = async (width = 375) => {
+  const p = await browser.newPage({
+    baseURL: base,
+    viewport: { width, height: 844 },
+  });
+  p.setDefaultTimeout(3500);
+  p.on("response", (r) => {
+    if (r.status() >= 400) console.error(r.status(), r.url());
+  });
+  return p;
+};
+const fill = async (p, fields) => {
+  for (const [k, v] of Object.entries(fields))
+    await p.fill('[name="' + k + '"]', v);
+};
+const click = async (p, op) => {
+  await p.click('button[value="' + op + '"]:visible');
+  await p.waitForLoadState();
+  assert.equal(
+    await p.locator(".market [role=alert]").count(),
+    0,
+    await p.locator("body").innerText(),
+  );
+};
+const password = "local-dev-password-123";
+const account = async (role, n) => {
+  const p = await page(role === "creator" ? 360 : 1280);
+  await p.goto("/register?role=" + role);
+  await fill(p, { email: n + "@example.test", password });
+  await click(p, "auth");
+  await fill(p, {
+    name: n,
+    city: "Istanbul",
+    ...(role === "creator"
+      ? {
+          bio: "video",
+          niche: "food",
+          portfolio: "https://example.org",
+          social: "https://example.com",
+        }
+      : { category: "food", contact: "private contact" }),
+  });
+  await click(p, "profile");
+  return p;
+};
+const post = async (p, form, path = "/dashboard", origin = base) =>
+  (
+    await p.request.post(path, { form, headers: { origin }, maxRedirects: 0 })
+  ).status();
+try {
+  const b = await account("business", "owner"),
+    c = await account("creator", "first"),
+    d = await account("creator", "second"),
+    x = await account("business", "outside");
+  assert.equal(await post(c, { op: "create" }), 403);
+  const a = await page();
+  await a.goto("/admin");
+  await fill(a, { email: "admin@aurastories.test", password });
+  await a.click("button[type=submit]");
+  await a.goto("/admin/market");
+  assert.equal(
+    await post(a, { op: "approved", id: "bad" }, "/admin/market"),
+    403,
+  );
+  for (let i = 0; i < 4; i++) {
+    await a
+      .locator("details:has(button[value=approved])")
+      .nth(i)
+      .locator("summary")
+      .click();
+    await click(a, "approved");
+  }
+  await b.goto("/dashboard");
+  await b.locator(".market summary").click();
+  await fill(b, {
+    title: "Launch",
+    city: "Istanbul",
+    niche: "Food",
+    brief: "A coffee story",
+    deliverables: "1 reel",
+    rights: "Organic only",
+    budget: "500",
+    due: "2030-12-01",
+  });
+  await click(b, "create");
+  const id = await b.locator("article [name=id]").first().inputValue();
+  await c.goto("/dashboard");
+  assert.equal(await c.locator("article").count(), 0);
+  assert.equal(await post(x, { op: "publish", id }), 409);
+  assert.equal(
+    await post(b, { op: "publish", id }, "/dashboard", "https://example.org"),
+    403,
+  );
+  await b.locator("article summary").click();
+  await b.fill("[name=title]:visible", "New launch");
+  await click(b, "edit");
+  await click(b, "publish");
+  await a.reload();
+  await click(a, "published");
+  for (const p of [c, d]) {
+    await p.goto("/dashboard?filter=food");
+    assert.ok(!(await p.innerText("body")).includes("private contact"));
+    await fill(p, {
+      proposal: p === c ? "secret first" : "secret second",
+      quote: "450",
+    });
+    await click(p, "apply");
+    assert.equal(
+      await post(p, { id, op: "apply", proposal: "duplicate", quote: "500" }),
+      409,
+    );
+    assert.equal(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      true,
+    );
+  }
+  await x.goto("/dashboard");
+  assert.equal(await x.locator("article").count(), 0);
+  await b.reload();
+  const ids = await b
+    .locator("[name=creator]")
+    .evaluateAll((ns) => ns.map((n) => n.value));
+  assert.equal(ids.length, 2);
+  const results = await Promise.all(
+    ids.map((creator) => post(b, { id, op: "accept", creator })),
+  );
+  assert.deepEqual(results.sort(), [303, 409]);
+  await c.reload();
+  await d.reload();
+  const [winner, loser] = (await c.locator("[value=agree]").count())
+    ? [c, d]
+    : [d, c];
+  assert.equal(await post(loser, { id, op: "agree" }), 409);
+  await click(winner, "agree");
+  await fill(winner, { delivery: "https://example.org/work" });
+  await click(winner, "deliver");
+  await b.reload();
+  await click(b, "complete");
+  await a.reload();
+  await fill(a, { receipt: "manual-test-reference" });
+  await click(a, "paid");
+  await loser.reload();
+  assert.equal(
+    await loser.locator('a[href="https://example.org/work"]').count(),
+    0,
+  );
+  await winner.reload();
+  assert.match(await winner.innerText("body"), /Manual payment · paid/);
+  await click(winner, "logout");
+  assert.equal(await post(winner, { op: "agree", id }), 401);
+  console.log(
+    "PASS profiles, moderation, ownership, CSRF, duplicate, selection race, delivery, payment, logout",
+  );
+} finally {
+  await browser.close();
+}

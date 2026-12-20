@@ -441,3 +441,20 @@ video::cue{background:rgba(16,22,18,.72);color:#F5F1E8;font-family:Manrope,Inter
   .js [data-reveal]:not(.is-in){opacity:1;transform:none}
 }
 @media print{.site-header,.site-footer,.hero-media,video{display:none!important}.hero,.ch-obsidian,.ch-forest{color:#000;background:#fff}}
+
+/* Private marketplace */
+.market{max-width:850px;padding-block:clamp(110px,14vh,180px);min-height:85vh;overflow-wrap:anywhere;color:#fafaf6}
+body:has(.market){background:#111511}
+.market h1{font:700 clamp(2rem,5vw,4rem)/1.08 Manrope,sans-serif;letter-spacing:-.04em;margin:15px 0 32px}
+.market h2{font:700 1.6rem/1.25 Manrope,sans-serif;margin:20px 0}
+.market p{margin:12px 0;white-space:pre-wrap}
+.market form,.market section{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-block:16px}
+.market form:has(label),.market section{display:grid;grid-template-columns:minmax(0,1fr)}
+.market article,.market details,.market>form{border:1px solid #40463c;background:#1c211b;padding:clamp(14px,3vw,32px);border-radius:20px;margin-block:18px}
+.market section{border-top:1px solid #505449;padding-top:16px}
+.market label{display:grid;gap:8px;font-size:1rem}
+.market :is(input,select,textarea){width:100%;min-width:0;padding:13px;background:#101410;color:white;border:1px solid #777d70;border-radius:10px;font:inherit}
+.market :is(a,summary){color:#e1e100;text-decoration:underline;cursor:pointer;text-underline-offset:4px}
+.market .btn{white-space:normal;min-height:44px;height:auto;padding:12px 18px}
+.market :focus-visible{outline:3px solid #e1e100;outline-offset:3px}
+.market form:not(:has(button)){display:none}
