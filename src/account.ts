@@ -1,3 +1,4 @@
+import { storyProvider } from "./story";
 import type { Env } from "./env";
 import { randomToken, sha256Hex, hashPassword } from "./lib/security";
 import { ApiError } from "./lib/http";
@@ -14,7 +15,8 @@ export function recipientAllowed(env: Env, email: string) {
   );
 }
 export function readiness(env: Env) {
-  const ai = env.OPENAI_API_KEY
+  const provider = storyProvider(env);
+  const ai = provider?.key
     ? env.STORY_AI === "enabled"
       ? "Enabled"
       : "Disabled"
@@ -28,7 +30,7 @@ export function readiness(env: Env) {
         : "Enabled";
   return html`<details>
     <summary>Integration settings</summary>
-    <p>OpenAI · ${ai}</p>
+    <p>${provider?.label ?? "Unknown provider"} · ${ai}</p>
     <p>Resend · ${mail}</p>
     <p>
       Configuration only. Successful delivery and model access require a live

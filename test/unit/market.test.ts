@@ -105,3 +105,47 @@ it("uses stable mail keys and marks only successful deliveries", async () => {
   for (const call of provider.mock.calls)
     expect(call[1].headers["idempotency-key"]).toBe("market-test-1");
 });
+
+it("routes only to the selected Ollama provider and normalizes usage", async () => {
+  const stmt = {
+    bind: vi.fn().mockReturnThis(),
+    first: async () => ({ id: 2 }),
+    run: vi.fn(),
+  };
+  const env = {
+    STORY_PROVIDER: "ollama",
+    STORY_AI: "enabled",
+    OPENAI_API_KEY: "unused",
+    DB: { prepare: () => stmt },
+  } as unknown as Env;
+  const f = new FormData();
+  for (const key of ["tone", "objective", "platform", "audience"])
+    f.set(key, key);
+  const send = vi
+    .fn()
+    .mockResolvedValueOnce(
+      Response.json({
+        done: true,
+        done_reason: "stop",
+        message: { content: "Concept Hooks Scenes Shots" },
+        prompt_eval_count: 73,
+        eval_count: 99,
+      }),
+    );
+  vi.stubGlobal("fetch", send);
+  await expect(generate(env, "u", {}, f)).rejects.toMatchObject({
+    status: 503,
+  });
+  expect(send).not.toHaveBeenCalled();
+  env.OLLAMA_API_KEY = "mock";
+  await expect(generate(env, "u", {}, f)).resolves.toContain("Scenes");
+  expect(send.mock.calls[0]![0]).toBe("https://ollama.com/api/chat");
+  expect(send.mock.calls[0]![1].headers.authorization).toBe("Bearer mock");
+  expect(JSON.parse(send.mock.calls[0]![1].body)).toMatchObject({
+    model: "gpt-oss:20b",
+    stream: false,
+    options: { num_predict: 1200 },
+  });
+  expect(stmt.bind).toHaveBeenCalledWith("ollama", "gpt-oss:20b", "u", "u");
+  expect(stmt.bind).toHaveBeenCalledWith(73, 99, "ok", 2);
+});

@@ -211,7 +211,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
         <p>${d.niche} · ${d.city} · ${d.budget} TRY · Due ${d.due}</p>
         <p>${d.brief}</p>
         <p>Deliverables · ${d.deliverables}</p>
-        ${studio(b, owner, creator && winner, env.STORY_AI === "enabled" && !!env.OPENAI_API_KEY)}
+        ${studio(b, owner, creator && winner, env)}
         <p>Rights · ${d.rights}</p>
         ${owner && ["draft", "rejected"].includes(s) && !apps.length ? edit(d, id) : ""}
         <form method="post">

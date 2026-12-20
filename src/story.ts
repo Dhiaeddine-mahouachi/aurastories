@@ -3,12 +3,7 @@ import { html } from "./lib/html";
 import { field, fail, input, hidden, button, type Row } from "./market";
 import { ApiError } from "./lib/http";
 
-export function studio(
-  b: Row,
-  owner: boolean,
-  selected: boolean,
-  enabled: boolean,
-) {
+export function studio(b: Row, owner: boolean, selected: boolean, env: Env) {
   if (!owner)
     return selected && b.story
       ? html`<details>
@@ -27,12 +22,13 @@ export function studio(
       ${keys}${input("story", "Concept, hook, scenes and shot list", b.story || "", "area", 10000)}${button("saveStory", "Save story")}${button("export", "Download text")}
     </form>
     ${
-      enabled
+      env.STORY_AI === "enabled" && storyProvider(env)?.key
         ? html`<form method="post">
             ${keys}
             <p>
               Generate replaces the saved story. Your brief and direction will
-              be sent to OpenAI. Leave out personal details.
+              be sent to ${storyProvider(env)?.label}. Leave out personal
+              details.
             </p>
             ${["audience", "platform", "objective", "tone"].map((k) => input(k, k))}${button("generate", "Generate and replace story")}
           </form>`
@@ -42,36 +38,65 @@ export function studio(
     }
   </details>`;
 }
-const model = "gpt-6-luna";
+export function storyProvider(env: Env) {
+  switch (env.STORY_PROVIDER ?? "openai") {
+    case "ollama":
+      return {
+        name: "ollama",
+        label: "Ollama Cloud",
+        model: "gpt-oss:20b",
+        key: env.OLLAMA_API_KEY,
+        url: "https://ollama.com/api/chat",
+      };
+    case "openai":
+      return {
+        name: "openai",
+        label: "OpenAI",
+        model: "gpt-6-luna",
+        key: env.OPENAI_API_KEY,
+        url: "https://api.openai.com/v1/chat/completions",
+      };
+    default:
+      return null;
+  }
+}
 export async function generate(env: Env, uid: string, brief: Row, f: FormData) {
-  if (!env.OPENAI_API_KEY || env.STORY_AI !== "enabled")
+  const provider = storyProvider(env);
+  if (!provider?.key || env.STORY_AI !== "enabled")
     fail(503, "AI generation is disabled.");
+  const { model, key, url, name } = provider;
+  const ollama = name === "ollama";
   const direction = Object.fromEntries(
     ["audience", "platform", "objective", "tone"].map((k) => [k, field(f, k)]),
   );
   // Atomic reservation. Timeouts and malformed responses consume quota too.
   const reservation = await env.DB.prepare(
     `INSERT INTO ai_usage(feature,provider,model,actor,outcome)
- SELECT 'story','openai',?,?,'provider_error' WHERE
+ SELECT 'story',?,?,?,'provider_error' WHERE
  (SELECT count(*) FROM ai_usage WHERE feature='story' AND at>=date('now'))<20 AND
  (SELECT count(*) FROM ai_usage WHERE feature='story' AND at>=date('now') AND actor=?)<3 RETURNING id`,
   )
-    .bind(model, uid, uid)
+    .bind(name, model, uid, uid)
     .first<{ id: number }>();
   if (!reservation) fail(429, "Daily story allowance reached.");
   try {
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    const response = await fetch(url, {
+      redirect: "error",
       method: "POST",
       headers: {
         "content-type": "application/json",
-        authorization: "Bearer " + env.OPENAI_API_KEY,
+        authorization: "Bearer " + key,
       },
       signal: AbortSignal.timeout(25000),
       body: JSON.stringify({
         model,
-        store: false,
-        max_completion_tokens: 1200,
-        reasoning_effort: "none",
+        ...(ollama
+          ? { stream: false, think: "low", options: { num_predict: 1200 } }
+          : {
+              store: false,
+              max_completion_tokens: 1200,
+              reasoning_effort: "none",
+            }),
         messages: [
           {
             role: "system",
@@ -90,12 +115,34 @@ export async function generate(env: Env, uid: string, brief: Row, f: FormData) {
       }),
     });
     if (!response.ok) throw Error();
-    const data = await response.json<{
-      choices: { message: { content: string }; finish_reason: string }[];
-      usage: { prompt_tokens: number; completion_tokens: number };
-    }>();
+    const data = ollama
+      ? await response
+          .json<{
+            message?: { content: string };
+            done: boolean;
+            done_reason?: string;
+            prompt_eval_count: number;
+            eval_count: number;
+          }>()
+          .then((r) => ({
+            choices: [
+              {
+                message: r.message,
+                finish_reason:
+                  r.done && r.done_reason !== "length" ? "stop" : "incomplete",
+              },
+            ],
+            usage: {
+              prompt_tokens: r.prompt_eval_count,
+              completion_tokens: r.eval_count,
+            },
+          }))
+      : await response.json<{
+          choices: { message: { content: string }; finish_reason: string }[];
+          usage: { prompt_tokens: number; completion_tokens: number };
+        }>();
     const choice = data.choices[0],
-      story = choice?.message.content?.trim();
+      story = choice?.message?.content?.trim();
     const valid =
       choice?.finish_reason === "stop" &&
       story &&

@@ -122,3 +122,6 @@ Start with Istanbul restaurants and existing AuraDigital contacts. Use manual ma
 
 ### R2 follow-up
 AS-03 email confirmation and recovery implemented and locally tested in test/unit/account.test.mjs. AS-11–13 now target GPT-6 Luna. AS-15 verified-only queue and one-inbox staging restriction tested with SQLite and mocked delivery. The four provider tasks stay In progress until authorized live checks. Provider instructions are in docs/MARKETPLACE_RELEASE.md.
+
+### R3 provider change
+AS-11–13 now use Ollama Cloud on staging, with OpenAI still selectable. No automatic provider fallback. Live acceptance requires a staging key and an authorized test. No change in completed count.

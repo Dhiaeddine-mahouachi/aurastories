@@ -1,5 +1,7 @@
 export interface Env {
   STORY_AI?: string;
+  STORY_PROVIDER?: string;
+  OLLAMA_API_KEY?: string;
   STAGING_EMAIL_TO?: string;
   OPENAI_API_KEY?: string;
   DB: D1Database;
