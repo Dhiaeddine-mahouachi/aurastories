@@ -115,3 +115,7 @@ Start with Istanbul restaurants and existing AuraDigital contacts. Use manual ma
 6. Do not launch until P0 technical release criteria pass; use a controlled pilot if moderation or payment processes are manual.
 
 **Definition of done:** acceptance criteria met, relevant tests pass, security/ownership checks covered, review completed, and evidence recorded. 
+
+## 8. Verification ledger • 20 December 2026
+
+12/20 meet the tested pilot criteria and are In review pending merge. AS-01 baseline 869c019, AS-02–10 scripts/market.mjs and scripts/staging-smoke.py, AS-14 editor, export and access regression in scripts/market.mjs, AS-16 scripts/e2e.mjs and test/unit/market.test.ts. See PROGRESS.md for test counts and limitations. AS-11–13 and AS-15 are implemented behind disabled provider settings with mock tests only. AS-17 is blocked pending owner approval. No real pilot outreach or payment. The staging records are simulations.
