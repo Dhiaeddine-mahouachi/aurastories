@@ -19,7 +19,7 @@
     "PUBLIC_ORIGIN": "https://aurastories.work",
     "PARENT_ORIGIN": "https://auradigitalworks.com",
     "FEATURE_FLAGS": "applications,studio_demo",
-    "NOTIFY_EMAIL_ENABLED": "false"
+    "STORY_AI": "disabled", "NOTIFY_EMAIL_ENABLED": "false"
   },
   // Production D1 created 2026-12-10 with owner approval (EEUR), migrations 0001–0002 applied.
   "d1_databases": [
@@ -36,7 +36,7 @@
         "PUBLIC_ORIGIN": "https://aurastories-staging.dhiamahouachi2025.workers.dev",
         "PARENT_ORIGIN": "https://auradigitalworks.com",
         "FEATURE_FLAGS": "applications,studio_demo",
-        "NOTIFY_EMAIL_ENABLED": "false"
+        "STORY_AI": "disabled", "NOTIFY_EMAIL_ENABLED": "false"
       },
       "d1_databases": [
         { "binding": "DB", "database_name": "aurastories-staging-db", "database_id": "2986485f-85bb-4e1d-9af6-54caa169e147", "migrations_dir": "migrations" }
