@@ -16,11 +16,13 @@ export function recipientAllowed(env: Env, email: string) {
 }
 export function readiness(env: Env) {
   const provider = storyProvider(env);
-  const ai = provider?.key
+  const ai = provider?.ready
     ? env.STORY_AI === "enabled"
       ? "Enabled"
       : "Disabled"
-    : "Missing API key";
+    : provider?.name === "cloudflare"
+      ? "Missing Workers AI binding"
+      : "Missing API key";
   const mail = !env.RESEND_API_KEY
     ? "Missing API key"
     : !mailEnabled(env)

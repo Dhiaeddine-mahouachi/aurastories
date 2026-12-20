@@ -125,3 +125,6 @@ AS-03 email confirmation and recovery implemented and locally tested in test/uni
 
 ### R3 provider change
 AS-11–13 now use Ollama Cloud on staging, with OpenAI still selectable. No automatic provider fallback. Live acceptance requires a staging key and an authorized test. No change in completed count.
+
+### R4 provider change
+AS-11–13 use the native Cloudflare Workers AI binding on staging. External API keys are optional. Live generation is awaiting a test within the free allowance or explicit spending approval.

@@ -30,10 +30,11 @@
   "env": {
     "staging": {
       "name": "aurastories-staging",
+      "ai": { "binding": "AI" },
       "workers_dev": true,
       "vars": {
         "APP_ENV": "staging",
-        "STORY_PROVIDER": "ollama",
+        "STORY_PROVIDER": "cloudflare",
         "PUBLIC_ORIGIN": "https://aurastories-staging.dhiamahouachi2025.workers.dev",
         "PARENT_ORIGIN": "https://auradigitalworks.com",
         "FEATURE_FLAGS": "applications,studio_demo",

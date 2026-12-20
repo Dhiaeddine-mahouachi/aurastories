@@ -1,4 +1,5 @@
 export interface Env {
+  AI?: Ai;
   STORY_AI?: string;
   STORY_PROVIDER?: string;
   OLLAMA_API_KEY?: string;

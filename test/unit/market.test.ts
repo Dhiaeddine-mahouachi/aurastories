@@ -121,17 +121,15 @@ it("routes only to the selected Ollama provider and normalizes usage", async () 
   const f = new FormData();
   for (const key of ["tone", "objective", "platform", "audience"])
     f.set(key, key);
-  const send = vi
-    .fn()
-    .mockResolvedValueOnce(
-      Response.json({
-        done: true,
-        done_reason: "stop",
-        message: { content: "Concept Hooks Scenes Shots" },
-        prompt_eval_count: 73,
-        eval_count: 99,
-      }),
-    );
+  const send = vi.fn().mockResolvedValueOnce(
+    Response.json({
+      done: true,
+      done_reason: "stop",
+      message: { content: "Concept Hooks Scenes Shots" },
+      prompt_eval_count: 73,
+      eval_count: 99,
+    }),
+  );
   vi.stubGlobal("fetch", send);
   await expect(generate(env, "u", {}, f)).rejects.toMatchObject({
     status: 503,
@@ -148,4 +146,46 @@ it("routes only to the selected Ollama provider and normalizes usage", async () 
   });
   expect(stmt.bind).toHaveBeenCalledWith("ollama", "gpt-oss:20b", "u", "u");
   expect(stmt.bind).toHaveBeenCalledWith(73, 99, "ok", 2);
+});
+
+it("uses the native Workers AI binding with no API keys and records usage", async () => {
+  const stmt = {
+    bind: vi.fn().mockReturnThis(),
+    first: async () => ({ id: 3 }),
+    run: vi.fn(),
+  };
+  const env = {
+    STORY_PROVIDER: "cloudflare",
+    STORY_AI: "enabled",
+    DB: { prepare: () => stmt },
+  } as unknown as Env;
+  const f = new FormData();
+  for (const key of ["tone", "objective", "platform", "audience"])
+    f.set(key, key);
+  const outgoing = vi.fn();
+  vi.stubGlobal("fetch", outgoing);
+  await expect(generate(env, "u", {}, f)).rejects.toMatchObject({
+    status: 503,
+  });
+  const run = vi
+    .fn()
+    .mockResolvedValueOnce({
+      response: "Concept Hooks Scenes Shots",
+      usage: { prompt_tokens: 20, completion_tokens: 87 },
+    })
+    .mockResolvedValueOnce({
+      response: "Concept Hooks Scenes Shots",
+      usage: { completion_tokens: 1200 },
+    });
+  env.AI = { run } as unknown as Ai;
+  await expect(generate(env, "u", {}, f)).resolves.toContain("Scenes");
+  expect(run).toHaveBeenCalledWith(
+    "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    expect.objectContaining({ stream: false, max_tokens: 1200 }),
+  );
+  expect(stmt.bind).toHaveBeenCalledWith(20, 87, "ok", 3);
+  await expect(generate(env, "u", {}, f)).rejects.toMatchObject({
+    status: 502,
+  });
+  expect(outgoing).not.toHaveBeenCalled();
 });

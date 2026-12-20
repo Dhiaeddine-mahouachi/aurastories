@@ -24,3 +24,6 @@ TypeScript, dry runs, 56/56 unit and SQLite tests, 23/23 legacy checks and the s
 
 ## R3 • Ollama Cloud
 Staging build mvp-20261220-r3 reports healthy D1, STORY_PROVIDER=ollama and STORY_AI=disabled. Existing per-account and global quotas preserved. TypeScript, 57 tests including mocked Ollama request and usage mapping, 23 browser/HTTP checks and the marketplace journey passed. No live generation, credentials copied or production changes. Next add the staging OLLAMA_API_KEY and authorize a test. See docs/MARKETPLACE_RELEASE.md.
+
+## R4 • native Workers AI
+Verified the staging AI binding, cloudflare provider, disabled generation and healthy D1 on mvp-20261220-r4. Type check, staging dry run, 58 unit and database tests, 23 existing checks and separate marketplace journey passed. Mocked inference only. Account allowance remaining unknown. No production changes. Ollama and OpenAI remain selectable without automatic fallback.
