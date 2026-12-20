@@ -6,3 +6,6 @@ TypeScript passed, Vitest 50/50, existing E2E 23/23 including authenticated admi
 
 ## Core • 35% conservatively verified (AS-01, 04, 06–10 local)
 scripts/market.mjs passed against local D1 with migration 0003. Two businesses and two creators, approval, draft isolation, owner check, CSRF rejection, edit, publication, filtered discovery, proposals, duplicate rejection, concurrent acceptance (303 + 409), agreement, delivery isolation, completion, payment and logout. No payment processed. Registration relies on manual verification. AS-02/03/05 need additional navigation, login, staging checks. AS-16 remains open. Next add story generation and delivery guidance.
+
+## Storytelling • 40% locally verified including AS-14
+Type check clean. 53/53 unit and 23/23 baseline browser/HTTP checks. Expanded local journey includes login, download, unauthorized edit and winner-only story access. AS-11–13 require approved live provider evaluation. Default off, GPT-4o-mini via server only, 3 attempts/account and 20 total per UTC day, 1200 output tokens, atomic reservation and token log. No paid requests made. Staging D1 0003 migration confirmed via d1_migrations. Next verify staging bundle and recovery.

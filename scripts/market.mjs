@@ -98,9 +98,24 @@ try {
     await post(b, { op: "publish", id }, "/dashboard", "https://example.org"),
     403,
   );
-  await b.locator("article summary").click();
+  await b.locator("article summary").last().click();
   await b.fill("[name=title]:visible", "New launch");
   await click(b, "edit");
+  await b.getByText("Story studio").click();
+  await b.fill("[name=story]", "Private concept");
+  const download = b.waitForEvent("download");
+  await b.click("[value=export]");
+  assert.equal((await download).suggestedFilename(), "aurastories.txt");
+  await click(b, "saveStory");
+  assert.equal(
+    await post(x, {
+      op: "saveStory",
+      id,
+      revision: "2",
+      story: "unauthorized",
+    }),
+    409,
+  );
   await click(b, "publish");
   await a.reload();
   await click(a, "published");
@@ -140,6 +155,8 @@ try {
     ? [c, d]
     : [d, c];
   assert.equal(await post(loser, { id, op: "agree" }), 409);
+  assert.ok((await winner.content()).includes("Private concept"));
+  assert.ok(!(await loser.content()).includes("Private concept"));
   await click(winner, "agree");
   await fill(winner, { delivery: "https://example.org/work" });
   await click(winner, "deliver");
@@ -157,6 +174,13 @@ try {
   assert.match(await winner.innerText("body"), /Manual payment · paid/);
   await click(winner, "logout");
   assert.equal(await post(winner, { op: "agree", id }), 401);
+  await winner.goto("/login");
+  await fill(winner, {
+    email: (winner === c ? "first" : "second") + "@example.test",
+    password,
+  });
+  await click(winner, "auth");
+  assert.match(await winner.innerText("body"), /Creator workspace/);
   console.log(
     "PASS profiles, moderation, ownership, CSRF, duplicate, selection race, delivery, payment, logout",
   );

@@ -1,3 +1,4 @@
+import { storyAction } from "./story";
 import type { Env } from "./env";
 import { html, type SafeHtml } from "./lib/html";
 import { ctx, layout } from "./views/layout";
@@ -255,7 +256,10 @@ export async function marketplace(
           .run();
       } else {
         if (m.review !== "approved") fail();
-        await change(env, f, m);
+        if (["generate", "saveStory", "export"].includes(op)) {
+          const file = await storyAction(env, m, f, op);
+          if (file) return file;
+        } else await change(env, f, m);
       }
       return go("/dashboard?saved=1");
     }

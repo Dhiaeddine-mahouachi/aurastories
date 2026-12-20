@@ -44,8 +44,8 @@ Priority: **P0** = launch blocker; **P1** = important after core flow works.
 |---|---|---|---|---|---|
 | AS-11 | P1 | AI campaign concept generator | Generate a relevant concept from business brief, audience, objective, tone and platform; editable result. | AS-06 | In progress |
 | AS-12 | P1 | Video script/hook generator | Produce opening hook, scene-by-scene narrative, CTA and suggested duration; handle missing inputs and generation errors. | AS-11 | In progress |
-| AS-13 | P1 | Shot list and production guidance | Provide ordered shots, framing, locations/props, audio suggestions and filming instructions; editable checklist. | AS-12 | Not started |
-| AS-14 | P1 | Save and share stories | Store edited story under campaign; only authorized users access it; export/copy content for production. | AS-13 | Not started |
+| AS-13 | P1 | Shot list and production guidance | Provide ordered shots, framing, locations/props, audio suggestions and filming instructions; editable checklist. | AS-12 | In progress |
+| AS-14 | P1 | Save and share stories | Store edited story under campaign; only authorized users access it; export/copy content for production. | AS-13 | In review |
 
 ### Days 6–7 — Release and pilot
 

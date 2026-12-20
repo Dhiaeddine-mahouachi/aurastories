@@ -1,4 +1,6 @@
 export interface Env {
+  STORY_AI?: string;
+  OPENAI_API_KEY?: string;
   DB: D1Database;
   ASSETS: Fetcher;
   APP_ENV: "production" | "staging" | "development";
