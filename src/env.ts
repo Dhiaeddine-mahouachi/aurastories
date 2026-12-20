@@ -1,5 +1,6 @@
 export interface Env {
   STORY_AI?: string;
+  STAGING_EMAIL_TO?: string;
   OPENAI_API_KEY?: string;
   DB: D1Database;
   ASSETS: Fetcher;

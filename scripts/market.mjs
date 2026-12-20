@@ -56,6 +56,13 @@ const post = async (p, form, path = "/dashboard", origin = base) =>
   ).status();
 try {
   const landing = await page(360);
+  for (const path of ["/forgot-password", "/verify-email"]) {
+    await landing.goto(path);
+    assert.match(
+      await landing.innerText("body"),
+      /Email delivery is currently disabled/,
+    );
+  }
   await landing.goto("/");
   for (const role of ["business", "creator"]) {
     await landing

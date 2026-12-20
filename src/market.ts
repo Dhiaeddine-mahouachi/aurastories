@@ -1,3 +1,4 @@
+import { issue, redeem, mailEnabled, readiness } from "./account";
 import { storyAction } from "./story";
 import type { Env } from "./env";
 import { html, type SafeHtml } from "./lib/html";
@@ -69,6 +70,7 @@ export async function marketplace(
   env: Env,
   nonce: string,
   path: string,
+  execution: ExecutionContext,
 ) {
   const url = new URL(req.url),
     db = env.DB,
@@ -103,7 +105,8 @@ export async function marketplace(
         },
       },
     );
-  const auth = path === "/register" || path === "/login",
+  const account = path === "/forgot-password" || path === "/verify-email";
+  const auth = account || path === "/register" || path === "/login",
     signup = path === "/register";
   const token = await sha256Hex(
     req.headers
@@ -130,6 +133,61 @@ export async function marketplace(
         ip = await enforceRate(env, req, key, auth ? 12 : 90, 300);
       await audit(env, "public", key, null, null, {}, ip).run();
     }
+    if (account) {
+      const reset = path === "/forgot-password",
+        purpose = reset ? "reset" : "verify";
+      const title = reset ? "Reset password" : "Verify email";
+      if (!mailEnabled(env))
+        return page(
+          title,
+          html`<p>
+              Email delivery is currently disabled. Contact the team for
+              assistance.
+            </p>
+            <a href="/contact">Contact support</a> ·
+            <a href="/login">Sign in</a>`,
+        );
+      if (post) {
+        const email = field(f, "email", 254).toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+          fail(422, "Check the email address.");
+        if (f.get("op") === "request") {
+          execution.waitUntil(
+            issue(env, email, purpose).catch(() =>
+              console.error("Account email failed"),
+            ),
+          );
+          return go(path + "?requested=1");
+        }
+        if (f.get("op") !== "confirm") fail(400);
+        await redeem(
+          env,
+          email,
+          purpose,
+          field(f, "code", 32),
+          String(f.get("password") || ""),
+        );
+        return page(
+          title,
+          html`<p role="status">
+              ${reset ? "Password updated. Sign in again." : "Email confirmed. Profile approval is separate."}
+            </p>
+            <a href="${reset ? "/login" : "/dashboard"}">Continue</a>`,
+        );
+      }
+      const emailInput = input("email", "Account email", "", "email", 254);
+      return page(
+        title,
+        html`${url.searchParams.has("requested") ? html`<p role="status">If eligible, you will receive a code. It expires in 15 minutes. Wait a minute before requesting another.</p>` : ""}
+          <form method="post">
+            ${emailInput}${button("request", "Email me a code")}
+          </form>
+          <form method="post">
+            ${emailInput}${input("code", "Single-use code", "", "text", 32)}${reset ? input("password", "New password · 12 or more characters", "", "password", 128) : ""}${button("confirm", title)}
+          </form>
+          <a href="/login">Sign in</a>`,
+      );
+    }
     if (auth) {
       if (!post)
         return page(
@@ -153,6 +211,7 @@ export async function marketplace(
               href="${signup ? "/login" : "/register"}"
               >${signup ? "Already registered? Sign in" : "Create an account"}</a
             >
+            ${!signup ? html`<a href="/forgot-password">Forgot password?</a>` : ""}
           </form>`,
         );
       const email = field(f, "email", 254).toLowerCase(),
@@ -214,12 +273,12 @@ export async function marketplace(
       }
       return page(
         "Marketplace",
-        await board(env, { id: a.email, role: "admin" }, url, a.csrf),
+        html`${readiness(env)}${await board(env, { id: a.email, role: "admin" }, url, a.csrf)}`,
       );
     }
     const m = await db
       .prepare(
-        "SELECT m.id,m.role,m.profile,m.review FROM member_sessions s JOIN members m ON m.id=s.member JOIN users u ON u.id=m.id WHERE s.token=? AND s.expires>unixepoch() AND u.status='active' AND review NOT IN ('suspended','rejected')",
+        "SELECT m.id,m.role,m.profile,m.review,u.email_verified_at FROM member_sessions s JOIN members m ON m.id=s.member JOIN users u ON u.id=m.id WHERE s.token=? AND s.expires>unixepoch() AND u.status='active' AND review NOT IN ('suspended','rejected')",
       )
       .bind(token)
       .first<Row>();
@@ -270,6 +329,7 @@ export async function marketplace(
           <span>Account · ${m.review}</span
           ><a href="/onboarding">Edit profile</a>${button("logout", "Sign out")}
         </form>
+        ${m.email_verified_at ? html`<p>Email verified</p>` : mailEnabled(env) ? html`<a href="/verify-email">Verify email for notifications</a>` : ""}
         ${url.searchParams.has("saved") ? html`<p role="status">Changes saved.</p>` : ""}
         ${
           !m.profile || path === "/onboarding"

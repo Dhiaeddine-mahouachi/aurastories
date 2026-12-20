@@ -49,10 +49,9 @@ async function publicPage(req: Request, env: Env, c: PageCtx): Promise<Response 
     case "/apply/creator": return htmlResponse(P.applyPage(c, "creator"));
     case "/apply/partner": return htmlResponse(P.partnersPage(c));
     case "/apply/thanks": return htmlResponse(P.thanksPage(c, url.searchParams.get("ref") || ""));
-    case "/verify-email": case "/forgot-password":
-      return htmlResponse(P.accountsPlannedPage(c, "Sign in"));
+
   }
-  if (p === "/dashboard" || p.startsWith("/dashboard/")) return htmlResponse(P.accountsPlannedPage(c, "Dashboard"));
+  if (p === "/dashboard" || p.startsWith("/dashboard/")) return Response.redirect(url.origin + "/dashboard",302);
   const story = p.match(/^\/stories\/([a-z0-9-]{1,120})$/);
   if (story) {
     const s = await storyBySlug(env, story[1]!);
@@ -74,12 +73,12 @@ async function sitemap(env: Env): Promise<Response> {
   return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls}</urlset>`, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }
 
-async function route(req: Request, env: Env, nonce: string): Promise<Response> {
+async function route(req: Request, env: Env, nonce: string, execution: ExecutionContext): Promise<Response> {
   const url = new URL(req.url);
   const path = url.pathname;
   const flags = flagsFrom(env.FEATURE_FLAGS);
-  const marketPath = splitLocale(path).path;
-  if (["/dashboard", "/login", "/register", "/onboarding", "/admin/market"].includes(marketPath)) return marketplace(req, env, nonce, marketPath);
+  const marketPath = splitLocale(path).path.replace(/\/+$/, "");
+  if (["/forgot-password","/verify-email","/dashboard", "/login", "/register", "/onboarding", "/admin/market"].includes(marketPath)) return marketplace(req, env, nonce, marketPath, execution);
 
   // --- API ---
   if (path.startsWith("/api/")) {
@@ -131,11 +130,11 @@ async function route(req: Request, env: Env, nonce: string): Promise<Response> {
 
 export default {
   async scheduled(_event: ScheduledController, env: Env) { await deliverMail(env); },
-  async fetch(req: Request, env: Env): Promise<Response> {
+  async fetch(req: Request, env: Env, execution: ExecutionContext): Promise<Response> {
     const nonce = makeNonce();
     let res: Response;
     try {
-      res = await route(req, env, nonce);
+      res = await route(req, env, nonce, execution);
     } catch (e) {
       const accept = req.headers.get("accept") || "";
       if (accept.includes("text/html") && !new URL(req.url).pathname.startsWith("/api/") && e instanceof ApiError) {

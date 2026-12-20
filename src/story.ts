@@ -42,7 +42,7 @@ export function studio(
     }
   </details>`;
 }
-const model = "gpt-4o-mini";
+const model = "gpt-6-luna";
 export async function generate(env: Env, uid: string, brief: Row, f: FormData) {
   if (!env.OPENAI_API_KEY || env.STORY_AI !== "enabled")
     fail(503, "AI generation is disabled.");
@@ -70,7 +70,8 @@ export async function generate(env: Env, uid: string, brief: Row, f: FormData) {
       body: JSON.stringify({
         model,
         store: false,
-        max_tokens: 1200,
+        max_completion_tokens: 1200,
+        reasoning_effort: "none",
         messages: [
           {
             role: "system",

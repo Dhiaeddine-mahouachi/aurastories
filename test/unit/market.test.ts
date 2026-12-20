@@ -60,6 +60,13 @@ describe("market safety", () => {
         .mockResolvedValueOnce(reply("incomplete")),
     );
     expect(await generate(env, "u", {}, form)).toContain("Shots");
+    const request = vi.mocked(fetch).mock.calls[0]![1]!;
+    expect(JSON.parse(String(request.body))).toMatchObject({
+      model: "gpt-6-luna",
+      store: false,
+      max_completion_tokens: 1200,
+      reasoning_effort: "none",
+    });
     expect(stmt.bind).toHaveBeenCalledWith(50, 70, "ok", 1);
     await expect(generate(env, "u", {}, form)).rejects.toMatchObject({
       status: 502,
@@ -75,7 +82,7 @@ it("uses stable mail keys and marks only successful deliveries", async () => {
     all: async () => ({
       results: [{ id: 1, event: "accepted", recipient: "creator" }],
     }),
-    first: async () => ({ email: "fixture@example.test" }),
+    first: async () => ({ email: "fixture@example.org" }),
     run: vi.fn(),
   };
   const env = {
