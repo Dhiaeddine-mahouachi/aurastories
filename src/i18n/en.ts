@@ -1,6 +1,7 @@
 // English source strings. Every other locale has the same shape (missing keys fall back to English).
 export const en = {
   cinema: {
+    opening: "Make the unseen", signature: "seen.",
     "lead": "Your business,",
     "accent": "on film.",
     "intro": "Meet a creator, plan your shoot and turn everyday work into a short film.",

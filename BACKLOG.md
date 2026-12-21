@@ -149,3 +149,7 @@ P5 · GO-01–08 open for launch review. No billing, ads, outreach or public dep
 ## R8 · Public experience and dashboard follow-up
 
 UX-02/04/05/08 in review. Reworked homepage with split film layout and separate business and creator paths. Studio now separates the sample kit from the authenticated AI workflow. Removed outdated pilot messaging. Added personalized workspace headings, task links and campaign progress. Full translation, public portfolios, moodboard editing and the remaining owner roadmap are still open.
+
+## R9 · Local design review
+
+Baseline R8. No production change. Compare the homepage, Discover empty state, business dashboard, Studio, phone registration, phone homepage and Arabic homepage. Preserve the approved logo and current licensed media while the new direction is reviewed. New hero shows actual playback progress and pauses behind the vision dialog. The launch target remains a prototype. Open work includes logo alternatives, original montage and audio rights, a full component gallery, cross-browser accessibility review, translations and page-by-page rollout.

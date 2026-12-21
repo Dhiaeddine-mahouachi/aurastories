@@ -207,9 +207,9 @@ export function campaignDetailPage(c: PageCtx, d: HomeData): string {
 export function explorePage(c: PageCtx, stories: StoryRow[]): string {
   return layout(c, {
     title: c.t.nav.stories, description: c.t.home.storiesTitle,
-    body: html`${pageHead(c, c.t.home.storiesEyebrow, stories.length ? c.t.home.storiesEyebrow : c.t.home.storiesTitle, stories.length ? "" : c.t.home.storiesEmpty, picture("still-interview"))}
+    body: html`<div class="archive">${pageHead(c, c.t.home.storiesEyebrow, stories.length ? c.t.home.storiesEyebrow : c.t.home.storiesTitle, stories.length ? "" : c.t.home.storiesEmpty, picture("still-interview"))}
     ${section("ch-obsidian", stories.length ? html`<ul class="story-list" role="list">${stories.map((s) => html`<li><a href="${href(c, `/stories/${s.slug}`)}"><b>${s.title}</b><span>${[s.city, s.category, s.creator_credit].filter(Boolean).join(" · ")}</span></a></li>`)}</ul>`
-      : html`<ol class="slots" role="list">${[1, 2, 3, 4, 5].map((i) => html`<li class="slot"><span class="slot-n">${String(i).padStart(2, "0")}</span><span class="slot-l">Istanbul · ${c.t.common.plannedLabel}</span></li>`)}</ol>${cta(c, "/apply/business", c.t.home.storiesCta)}`)}`,
+      : html`<div class="archive-paths">${[["still-potter",c.t.nav.businesses,"/businesses"],["still-filmmaker",c.t.nav.creators,"/creators"],["still-editor",c.t.nav.studio,"/studio"]].map(([img,label,target])=>html`<a href="${href(c,target!)}">${picture(img!,{altOverride:""})}<span>${label} ${icon.arrow}</span></a>`)}</div>${cta(c,"/apply/business",c.t.home.storiesCta)}`)}</div>`,
   });
 }
 

@@ -94,14 +94,15 @@ export async function marketplace(
     env.APP_ENV,
   );
   const t = c.t.market;
+  let cover = "still-filmmaker";
   const page = (title: string, content: SafeHtml, status = 200) =>
     new Response(
       layout(c, {
         title,
         noindex: true,
-        body: html`<section class="market wrap">
+        body: html`<section class="${auth ? "market wrap access" : "market wrap desk"}">
           <header class="market-cover">
-            ${picture(path === "/login" ? "still-editor" : path === "/register" && url.searchParams.get("role") === "business" ? "still-potter-hands" : "still-filmmaker", { eager: true, altOverride: "" })}
+            ${picture(path === "/login" ? "still-editor" : path === "/register" && url.searchParams.get("role") === "business" ? "still-potter-hands" : cover, { eager: true, altOverride: "" })}
             <div>
               <p class="eyebrow">AuraStories / ${t.workspace}</p>
               <h1>${title}</h1>
@@ -306,6 +307,7 @@ export async function marketplace(
       return go("/login");
     }
     const creator = m.role === "creator";
+    if (!creator) cover = "still-glass";
     const fields = creator
       ? ["name", "city", "niche", "bio", "portfolio", "social"]
       : ["name", "city", "category", "contact"];
@@ -351,7 +353,7 @@ export async function marketplace(
     const profile = JSON.parse(m.profile || "{}");
     return page(
       creator ? t.creatorTitle : t.businessTitle,
-      html`${profile.name ? html`<h2 dir="auto">${profile.name}</h2>` : ""}<form method="post" class="account-row">
+      html`${profile.name ? html`<h2 class="profile-heading" dir="auto">${profile.name}</h2>` : ""}<form method="post" class="account-row">
           <span>Account · ${m.review}</span
           ><a href="${local("/onboarding")}">${t.edit}</a
           >${button("logout", t.logout)}

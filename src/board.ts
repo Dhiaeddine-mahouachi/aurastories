@@ -194,7 +194,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
   const keys = (id: string) =>
     html`${hidden("id", id)}${admin ? hidden("csrf", csrf) : ""}`;
   const edit = (d: Row = {}, id = "") =>
-    html`<details>
+    html`<details class="${id ? "edit-brief" : "new-brief"}">
       <summary>${id ? "Edit draft" : "+ New campaign"}</summary>
       <form method="post">
         ${keys(id)}${Object.entries(labels).map(([k, l]) => input(k, l, d[k], k === "due" ? "date" : ["brief", "deliverables", "rights"].includes(k) ? "area" : "text", 1000))}${button(id ? "edit" : "create", "Save draft")}

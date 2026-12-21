@@ -2,6 +2,7 @@ import type { DeepPartial } from "./index";
 import type { Dict } from "./en";
 export const ar: DeepPartial<Dict> = {
   cinema: {
+    opening: "لنُظهر ما", signature: "لا يُرى.",
     "lead": "حكاية مشروعك",
     "accent": "بعدسة مبدع.",
     "intro": "تعرّف على صانع محتوى وخطّط للتصوير وحوّل تفاصيل عملك اليومية إلى فيلم قصير.",

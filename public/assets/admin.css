@@ -2,7 +2,7 @@
 @font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(/fonts/inter-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(/fonts/inter-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(/fonts/manrope-latin-800-normal.woff2) format("woff2")}
-:root{--ob:#101612;--fo:#173D2C;--au:#E1E100;--iv:#F5F1E8;--bg:#F6F5F1;--line:#E2DFD6;--mut:#5B635D;--danger:#A3261A}
+:root{--ob:#090909;--fo:#49331f;--au:#E8A65C;--iv:#F5F1E8;--bg:#F6F5F1;--line:#E2DFD6;--mut:#5B635D;--danger:#A3261A}
 *{box-sizing:border-box}body{margin:0;font:400 14px/1.5 Inter,system-ui,sans-serif;color:var(--ob);background:var(--bg)}
 a{color:var(--fo)}:focus-visible{outline:3px solid var(--ob);outline-offset:2px}
 .adm{display:grid;grid-template-columns:240px 1fr;min-height:100vh}

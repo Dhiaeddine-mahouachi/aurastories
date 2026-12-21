@@ -182,6 +182,22 @@ await test("homepage desktop: 12 chapters, hero video, no console errors", async
   await p.screenshot({ path: `${SHOTS}/home-desktop-hero.png` });
   await ctx.close();
 });
+await test("R9 film overlay, locale links and mobile navigation", async () => {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  await p.goto(BASE + "/");
+  const box = await p.locator(".hero-media").boundingBox();
+  assert(box.width === 390 && box.height >= 844,"edge-to-edge hero");
+  await p.locator("[data-open-film]").click();
+  assert(await p.locator("#vision-film").isVisible(),"film opened");
+  await p.keyboard.press("Escape");
+  await p.waitForSelector("#vision-film",{state:"hidden"});
+  await p.goto(BASE+"/register?role=creator");
+  assert((await p.locator('.lang a[hreflang=ar]').getAttribute("href")).endsWith("?role=creator"),"role retained");
+  await p.locator(".mobile-menu summary").click();
+  await p.keyboard.press("Escape");
+  eq(await p.locator(".mobile-menu[open]").count(),0,"menu closed");
+  await p.close();
+});
 await test("creator applies through the browser form (mobile)", async () => {
   const ctx = await browser.newContext({ ...devices["iPhone 13"] });
   const p = await ctx.newPage(); watch(p, "apply");
@@ -208,7 +224,7 @@ await test("Arabic homepage renders RTL (mobile)", async () => {
 await test("no horizontal overflow on mobile for key pages", async () => {
   const ctx = await browser.newContext({ ...devices["iPhone SE"] || devices["iPhone 13"] });
   const p = await ctx.newPage(); watch(p, "overflow");
-  for (const path of ["/", "/studio", "/apply/business", "/studio/filming", "/campaigns/100-stories", "/tr", "/fr/creators"]) {
+  for (const path of ["/", "/explore", "/register", "/studio", "/apply/business", "/studio/filming", "/campaigns/100-stories", "/tr", "/fr/creators"]) {
     await p.goto(BASE + path, { waitUntil: "load" });
     const o = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert(o <= 1, `${path} overflows by ${o}px`);

@@ -2,6 +2,7 @@ import type { DeepPartial } from "./index";
 import type { Dict } from "./en";
 export const tr: DeepPartial<Dict> = {
   cinema: {
+    opening: "Görünmeyeni", signature: "görünür kıl.",
     "lead": "İşletmenizin hikâyesi",
     "accent": "beyaz perdede.",
     "intro": "Bir içerik üreticisiyle tanışın, çekimi planlayın ve günlük işinizi kısa filme dönüştürün.",

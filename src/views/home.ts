@@ -53,7 +53,7 @@ export function homePage(c: PageCtx, d: HomeData): string {
     </div>
     <div class="wrap hero-copy">
       <p class="eyebrow eyebrow-light">${t.heroEyebrow}</p>
-      <h1 id="hero-title" class="display">${c.t.cinema.lead} <em>${c.t.cinema.accent}</em></h1>
+      <h1 id="hero-title" class="display">${c.t.cinema.opening} <em>${c.t.cinema.signature}</em></h1>
       <p class="lede">${c.t.cinema.intro}</p>
       <div class="cta-row">
         <a class="btn btn-accent" href="${href(c, "/register?role=business")}">${c.t.cinema.business} ${icon.arrow}</a>
@@ -61,10 +61,13 @@ export function homePage(c: PageCtx, d: HomeData): string {
         ${vision ? html`<a class="btn-text btn-text-light" href="${href(c, "/mission#vision")}" data-open-film>${icon.play}<span>${t.heroVision}</span></a>` : ""}
       </div>
     </div>
+    <nav class="film-index" aria-label="${c.t.nav.stories}">
+      ${[["still-potter-hands",c.t.nav.businesses,"business"],["still-photographer",c.t.nav.creators,"creators"],["still-lens",c.t.nav.studio,"studio"]].map(([id,title,target],i)=>html`<a href="#${target}">${picture(id!,{altOverride:""})}<span>0${i+1}</span><b>${title}</b></a>`)}
+    </nav>
     <div class="hero-foot wrap">
       <a class="film-entry" href="${href(c,"/studio")}">${c.t.cinema.studio} ${icon.arrow}</a>
       <button type="button" class="vid-toggle" data-video-toggle aria-pressed="false" aria-label="${c.t.common.pause}" data-label-pause="${c.t.common.pause}" data-label-play="${c.t.common.play}">${icon.pause}${icon.play}</button>
-      <p class="credit">${c.t.common.licensedFootage}</p>
+      <progress class="reel-progress" hidden aria-label="${t.heroVision}"></progress><p class="credit">${c.t.common.licensedFootage}</p>
     </div>
   </section>`;
 
@@ -216,7 +219,7 @@ export function homePage(c: PageCtx, d: HomeData): string {
 
   const film = vision ? html`<dialog class="film" id="vision-film" aria-label="${t.heroVision}">
     <form method="dialog"><button class="film-close" aria-label="${c.t.nav.close}">×</button></form>
-    <video controls playsinline preload="none" poster="${vision.files.posterWebp || ""}" width="1280" height="720">
+    <video controls muted playsinline preload="none" poster="${vision.files.posterWebp || ""}" width="1280" height="720">
       ${vision.files.webm ? html`<source src="${vision.files.webm}" type="video/webm">` : ""}<source src="${vision.files.mp4 || ""}" type="video/mp4">
       ${(["en", "tr", "ar", "fr"] as const).map((l) => html`<track kind="captions" srclang="${l}" label="${l.toUpperCase()}" src="${`/media/vision-film.${l}.vtt`}"${l === c.locale ? raw(" default") : ""}>`)}
     </video>

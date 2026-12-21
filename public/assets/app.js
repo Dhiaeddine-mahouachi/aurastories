@@ -23,6 +23,19 @@
   d.addEventListener("click", (e) => d.querySelectorAll(".site-header details[open]").forEach((el) => { if (!el.contains(e.target)) el.removeAttribute("open"); }));
   d.addEventListener("keydown", (e) => { if (e.key === "Escape") d.querySelectorAll(".site-header details[open]").forEach((el) => { el.removeAttribute("open"); el.querySelector("summary")?.focus(); }); });
 
+  // Keep only the non-sensitive registration role when switching language.
+  const role = new URLSearchParams(location.search).get("role");
+  if (location.pathname.endsWith("/register") && ["creator","business"].includes(role)) {
+    d.querySelectorAll(".lang a[hreflang]").forEach(a => {a.search = "?role=" + role;});
+  }
+  const menu = header?.querySelector(".mobile-menu");
+  menu?.addEventListener("keydown", e => {
+    if (!menu.open || e.key !== "Tab") return;
+    const links = menu.querySelectorAll("summary,a");
+    const first = links[0], last = links[links.length-1];
+    if (e.shiftKey && d.activeElement===first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && d.activeElement===last) { e.preventDefault(); first.focus(); }
+  });
   // Hero video: autoplay muted only when motion is allowed and data saving is off.
   const hero = d.querySelector(".hero");
   const heroVideo = d.querySelector('video[data-autoplay="hero"]');
@@ -31,6 +44,16 @@
   if (hero) requestAnimationFrame(() => hero.classList.add("hero-in"));
   if (heroVideo) {
     if (matchMedia("(orientation: portrait) and (max-width: 900px)").matches && heroVideo.dataset.posterPortrait) heroVideo.poster = heroVideo.dataset.posterPortrait;
+    const bar = hero.querySelector("progress");
+    function syncProgress() {
+      if (!bar) return;
+      bar.hidden = !(Number.isFinite(heroVideo.duration) && heroVideo.duration > 0);
+      if (!bar.hidden) { bar.max = heroVideo.duration; bar.value = heroVideo.currentTime; }
+    }
+    ["durationchange","timeupdate","seeked"].forEach(event => heroVideo.addEventListener(event,syncProgress));
+    syncProgress();
+    heroVideo.addEventListener("play",()=>setToggle(false));
+    heroVideo.addEventListener("pause",()=>setToggle(true));
     const allowed = !reduced.matches && !saveData && localStorage.getItem("as:video") !== "paused";
     if (allowed) heroVideo.play().then(() => setToggle(false)).catch(() => setToggle(true)); else { heroVideo.removeAttribute("autoplay"); setToggle(true); }
     toggle?.addEventListener("click", () => {
@@ -62,12 +85,17 @@
   } else reveals.forEach((el) => el.classList.add("is-in"));
 
   // Vision film dialog.
+  let resumeHero=false, opener;
   const film = d.getElementById("vision-film");
   d.querySelectorAll("[data-open-film]").forEach((a) => a.addEventListener("click", (e) => {
     if (!film || typeof film.showModal !== "function") return;
-    e.preventDefault(); film.showModal(); film.querySelector("video")?.play().catch(() => {});
+    e.preventDefault(); opener=a; resumeHero=!!heroVideo && !heroVideo.paused; heroVideo?.pause(); film.showModal(); film.querySelector("video")?.play().catch(() => {});
   }));
-  film?.addEventListener("close", () => film.querySelector("video")?.pause());
+  film?.addEventListener("close", () => {
+    film.querySelector("video")?.pause();
+    opener?.focus({preventScroll:true});
+    if (resumeHero && !reduced.matches && !d.hidden) heroVideo?.play().catch(()=>setToggle(true));
+  });
   film?.addEventListener("click", (e) => { if (e.target === film) film.close(); });
 
   // Accessible tabs (Creator Kit showcase). Re-bindable after Studio re-renders.

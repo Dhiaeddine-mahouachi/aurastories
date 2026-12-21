@@ -32,3 +32,8 @@ Verified the staging AI binding, cloudflare provider, disabled generation and he
 On Workers Free, dashboard reported 0/10k neurons before testing. One synthetic business registered through the app and received scoped staging DB approval for this check. Workers AI produced an Istanbul cafe story with three hooks, four timed scenes, a CTA and four ordered shots with framing, props, location, audio and filming instructions. D1 recorded 186 input and 464 output tokens. Edit, export, close and logout passed. The test account was suspended.
 Cloudflare rejected a sixth cron trigger (10072). No existing schedules changed. R6 staging uses background delivery on marketplace activity with atomic leases and retries on later activity. Account email is immediately requested. Both use the single configured staging recipient. Resend previously confirmed one direct test. No additional real email sent. AS-15 needs authorized end-to-end delivery checks.
 R6 type check, 59 unit/database tests, 23 HTTP/browser tests and separate marketplace journey passed. Production settings remain disabled. Next owner admin onboarding, live transactional email acceptance, launch review and a consented pilot.
+
+## R9 preview
+
+Local Chromium captures at 1440×900 and 390×844 with reduced motion, plus overflow checks on six routes from 320px through 2560px. No production accounts used. Typecheck, 62 unit tests, 24 browser/API checks and production dry run passed. No deployment or migration. See BACKLOG.md for deferred work.
+The isolated marketplace journey passed, including approvals, participant isolation, delivery and logout.
