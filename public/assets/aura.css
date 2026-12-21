@@ -734,3 +734,38 @@ body.plan-print{background:#fff;color:#171411;font:400 15px/1.6 var(--f-ui)}
 .compare-picker label{display:flex!important;flex-direction:row;align-items:center;gap:8px}.compare-picker input[type=checkbox]{width:20px;height:20px;min-width:20px}
 @media(max-width:1000px){.discovery-grid,.comparison-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.discovery form.discovery-filter{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.discovery-grid,.comparison-grid,.discovery form.discovery-filter{grid-template-columns:1fr}.collection-row{display:block}}
+
+/* R14 – the account entrance and personal profile chapters */
+.auth-form{align-self:center;min-width:0}
+.auth-form h2{font-size:clamp(24px,3vw,40px);margin:0 0 .4em}
+.role-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.role-choice{position:relative;min-height:105px;aspect-ratio:1.6;overflow:hidden;border:1px solid var(--line);display:flex;align-items:flex-end;padding:12px;color:white;text-decoration:none;background:#242822}
+.role-choice picture,.role-choice img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.role-choice:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent,#101411e0)}
+.role-choice span{position:relative;z-index:1;font-weight:700}
+.role-choice[aria-current=page]{outline:2px solid var(--aura);outline-offset:-2px}
+.market .onboarding-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(18px,4vw,70px);align-items:start;margin-block:24px 48px}
+.market [data-onboarding]{margin:0;padding:clamp(15px,3.4vw,42px);gap:16px}
+.market [data-chapter]{padding:0;border:0;background:none}
+.market [data-chapter]>h3{margin-block:0 16px;font-size:clamp(21px,2.4vw,32px)}
+.market [data-chapter]>label{margin-block:12px;display:grid;gap:8px}
+.chapter-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;list-style:none;margin:10px 0}
+.chapter-progress li{font-size:.9rem;border-block-end:2px solid var(--line);padding-block:10px;overflow-wrap:anywhere}
+.chapter-progress li[aria-current=step]{border-color:var(--aura);color:var(--aura)}
+.chapter-progress li span{font-variant-numeric:tabular-nums}
+.onboarding-actions{display:flex;gap:10px;flex-wrap:wrap}
+.onboarding-actions button{flex:1 1 150px;min-height:44px;white-space:normal}
+.market [data-onboarding] [hidden]{display:none!important}
+.onboarding-preview{min-width:0;position:sticky;top:90px;border:1px solid var(--line);padding:clamp(14px,2vw,25px);background:var(--forest-deep);overflow-wrap:anywhere}
+.preview-film{aspect-ratio:16/9;overflow:hidden;background:var(--film)}
+.preview-film picture,.preview-film img{display:block;width:100%;height:100%;object-fit:cover}
+.onboarding-preview h2{font-size:clamp(25px,4vw,46px);line-height:1.05;margin-block:16px}
+.onboarding-preview [data-preview]{white-space:pre-wrap}
+.market .portfolio-desk{margin-block:36px;padding:clamp(15px,3vw,40px)}
+.portfolio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:16px;margin-block-start:18px}
+.portfolio-grid figure{margin:0;min-width:0}
+.portfolio-grid img,.private-review-still{width:100%;height:auto;max-height:260px;object-fit:contain;background:#101411}
+.private-review-still{max-width:240px}
+.market .approval-welcome{margin-block:20px;padding:24px;background:linear-gradient(120deg,#252f21,#141a15);border:1px solid var(--aura)}
+.market .approval-welcome form{padding:0;border:0;background:transparent}
+@media(max-width:800px){.market .onboarding-layout{grid-template-columns:1fr}.onboarding-preview{position:static}.auth-form{padding:18px!important}.role-choice{min-height:88px}}

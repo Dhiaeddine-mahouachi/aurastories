@@ -4,9 +4,10 @@ import { BUILD } from "./build";
 import { processMarketMail } from "./mail";
 import { issue, redeem, mailEnabled, readiness } from "./account";
 import { storyAction } from "./story";
+import { currentMember,memberToken } from "./member-session";
+import { onboardingView,storeProfile } from "./onboarding";
 import { SCENE_FIELDS } from "./domain/studio-plan";
-import { optionalCreatorProfile } from "./domain/discovery";
-import { creatorDiscovery, creatorDetailsForm, directoryAction } from "./directory";
+import { creatorDiscovery, directoryAction } from "./directory";
 import type { Env } from "./env";
 import { html, type SafeHtml } from "./lib/html";
 import { ctx, layout } from "./views/layout";
@@ -96,14 +97,14 @@ export async function marketplace(
     nonce,
     env.APP_ENV,
   );
-  const t = c.t.market;
+  const t = c.t.market, o = c.t.onboarding;
   let cover = "still-filmmaker";
   const page = (title: string, content: SafeHtml, status = 200) =>
     new Response(
       layout(c, {
         title,
         noindex: true,
-        scripts: ["/assets/workbench.js"],
+        scripts: ["/assets/workbench.js","/assets/onboarding.js"],
         body: html`<section class="${auth ? "market wrap access" : "market wrap desk"}">
           <header class="market-cover">
             ${picture(path === "/login" ? "still-editor" : path === "/register" && url.searchParams.get("role") === "business" ? "still-potter-hands" : cover, { eager: true, altOverride: "" })}
@@ -128,11 +129,7 @@ export async function marketplace(
   const account = path === "/forgot-password" || path === "/verify-email";
   const auth = account || path === "/register" || path === "/login",
     signup = path === "/register";
-  const token = await sha256Hex(
-    req.headers
-      .get("cookie")
-      ?.match(/(?:^|;\s*)__Host-member=([a-f0-9]{64})(?:;|$)/)?.[1] || "",
-  );
+  const token = await memberToken(req);
   try {
     const f = new FormData();
     if (post) {
@@ -159,16 +156,15 @@ export async function marketplace(
     if (account) {
       const reset = path === "/forgot-password",
         purpose = reset ? "reset" : "verify";
-      const title = reset ? "Reset password" : "Verify email";
+      const title = reset ? o.passwordReset : o.verifyTitle;
       if (!mailEnabled(env))
         return page(
           title,
           html`<p>
-              Email delivery is currently disabled. Contact the team for
-              assistance.
+              ${o.emailDisabled}
             </p>
-            <a href="${local("/contact")}">Contact support</a> ·
-            <a href="${local("/login")}">Sign in</a>`,
+            <a href="${local("/contact")}">${o.support}</a> ·
+            <a href="${local("/login")}">${t.signin}</a>`,
         );
       if (post) {
         const email = field(f, "email", 254).toLowerCase();
@@ -193,50 +189,35 @@ export async function marketplace(
         return page(
           title,
           html`<p role="status">
-              ${reset ? "Password updated. Sign in again." : "Email confirmed. Profile approval is separate."}
+              ${reset ? o.resetDone : o.verifyDone}
             </p>
-            <a href="${local(reset ? "/login" : "/dashboard")}">Continue</a>`,
+            <a href="${local(reset ? "/login" : "/dashboard")}">${o.next}</a>`,
         );
       }
-      const emailInput = input("email", "Account email", "", "email", 254);
+      const emailInput = html`<label>${o.accountEmail}<input required name="email" type="email" autocomplete="email" maxlength="254"></label>`;
       return page(
         title,
-        html`${url.searchParams.has("requested") ? html`<p role="status">If eligible, you will receive a code. It expires in 15 minutes. Wait a minute before requesting another.</p>` : ""}
+        html`${url.searchParams.has("requested") ? html`<p role="status">${o.requested}</p>` : ""}
           <form method="post">
-            ${emailInput}${button("request", "Email me a code")}
+            ${emailInput}${button("request", o.sendCode)}
           </form>
           <form method="post">
-            ${emailInput}${input("code", "Single-use code", "", "text", 32)}${reset ? input("password", "New password · 12 or more characters", "", "password", 128) : ""}${button("confirm", title)}
+            ${emailInput}${html`<label>${o.code}<input required type="text" autocomplete="one-time-code" name="code" minlength="32" maxlength="32"></label>`}${reset ? html`<label>${o.newPassword}<input required type="password" name="password" autocomplete="new-password" minlength="12" maxlength="128"></label>` : ""}${button("confirm", title)}
           </form>
-          <a href="${local("/login")}">Sign in</a>`,
+          <a href="${local("/login")}">${t.signin}</a>`,
       );
     }
     if (auth) {
-      if (!post)
-        return page(
-          signup ? t.join : t.welcome,
-          html`<form method="post">
-            ${
-              signup
-                ? html`<label
-                    >${t.role}<select name="role">
-                      <option value="business">${t.company}</option>
-                      <option
-                        value="creator"
-                        ${url.searchParams.get("role") === "creator" ? "selected" : ""}
-                      >
-                        ${t.creator}
-                      </option>
-                    </select></label
-                  >`
-                : ""
-            }${input("email", t.email, "", "email", 254)}${input("password", t.password, "", "password", 128)}${button("auth", signup ? t.signup : t.signin)}<a
-              href="${local(signup ? "/login" : "/register")}"
-              >${signup ? t.registered : t.signup}</a
-            >
-            ${!signup ? html`<a href="${local("/forgot-password")}">${t.forgot}</a><a href="/admin">${t.admin}</a>` : ""}
-          </form>`,
-        );
+      const authForm = (error="",email="",status=401) => page(signup ? t.join : t.welcome,html`<form method="post" class="auth-form">
+        <h2>${signup?t.join:o.memberLogin}</h2>${error?html`<p role="alert">${error}</p><a href="${local("/contact")}">${o.support}</a>`:""}
+        ${signup?html`<div class="role-choices"><a class="role-choice" href="${local("/register?role=business")}" aria-current="${url.searchParams.get("role")!=="creator"?"page":"false"}">${picture("still-potter-hands",{altOverride:""})}<span>${t.company}</span></a><a class="role-choice" href="${local("/register?role=creator")}" aria-current="${url.searchParams.get("role")==="creator"?"page":"false"}">${picture("still-filmmaker",{altOverride:""})}<span>${t.creator}</span></a></div><label>${t.role}<select name="role"><option value="business">${t.company}</option><option value="creator" ${url.searchParams.get("role")==="creator"?"selected":""}>${t.creator}</option></select></label>`:""}
+        <label>${t.email}<input required name="email" type="email" maxlength="254" autocomplete="email" value="${email}"></label>
+        <label>${t.password}<input required name="password" type="password" minlength="12" maxlength="128" autocomplete="${signup?"new-password":"current-password"}"></label>
+        ${button("auth",signup?t.signup:t.signin)}
+        <a href="${local(signup?"/login":"/register")}">${signup?t.registered:t.signup}</a>
+        ${signup?html`<a href="${local("/partners")}">${o.partner}</a>`:html`<a href="${local("/forgot-password")}">${t.forgot}</a><a href="/admin">${t.admin}</a>`}
+      </form>`,error?status:200);
+      if(!post)return authForm();
       const email = field(f, "email", 254).toLowerCase(),
         pw = String(f.get("password") || "");
       if (
@@ -253,7 +234,7 @@ export async function marketplace(
         const role = field(f, "role");
         if (!["creator", "business"].includes(role)) fail();
         batch.push(
-          db.prepare("INSERT INTO users(id,email) VALUES(?,?)").bind(id, email),
+          db.prepare("INSERT INTO users(id,email,locale) VALUES(?,?,?)").bind(id, email,locale),
           db
             .prepare("INSERT INTO members(id,role,digest) VALUES(?,?,?)")
             .bind(id, role, await hashPassword(pw)),
@@ -261,16 +242,14 @@ export async function marketplace(
       } else {
         const row = await db
           .prepare(
-            "SELECT m.* FROM members m JOIN users u USING(id) WHERE u.email=? AND u.status='active' AND review NOT IN ('suspended','rejected')",
+            "SELECT m.* FROM members m JOIN users u USING(id) WHERE u.email=? AND u.status='active'",
           )
           .bind(email)
           .first<Row>();
         if (!row) await hashPassword(pw);
         if (!row || !(await verifyPassword(pw, row.digest!)))
-          fail(
-            401,
-            "Sign-in failed. Check your email and password. A campaign application does not create a workspace account.",
-          );
+          return authForm(o.signinFailed,email);
+        if(row.review==="suspended"||row.review==="rejected")return authForm(o.accountRestricted,email,403);
         id = row.id!;
       }
       const session = randomToken();
@@ -286,7 +265,7 @@ export async function marketplace(
           fail(409, "Could not register. Try signing in.");
         throw e;
       }
-      return go("/dashboard", session);
+      return go(signup?"/onboarding":"/dashboard", session);
     }
     if (admin) {
       const a = post
@@ -303,12 +282,7 @@ export async function marketplace(
         html`${readiness(env)}${await board(env, { id: a.email, role: "admin" }, url, a.csrf)}`,
       );
     }
-    const m = await db
-      .prepare(
-        "SELECT m.id,m.role,m.profile,m.review,u.email_verified_at FROM member_sessions s JOIN members m ON m.id=s.member JOIN users u ON u.id=m.id WHERE s.token=? AND s.expires>unixepoch() AND u.status='active' AND review NOT IN ('suspended','rejected')",
-      )
-      .bind(token)
-      .first<Row>();
+    const m = await currentMember(env,token);
     if (!m) {
       if (post) fail(401);
       return go("/login");
@@ -324,9 +298,6 @@ export async function marketplace(
     }
     const creator = m.role === "creator";
     if (!creator) cover = "still-glass";
-    const fields = creator
-      ? ["name", "city", "niche", "bio", "portfolio", "social"]
-      : ["name", "city", "category", "contact"];
     if (post) {
       const op = field(f, "op");
       if (op === "logout") {
@@ -336,21 +307,22 @@ export async function marketplace(
           .run();
         return go("/login", "");
       }
-      if (op === "profile") {
-        const profile = Object.fromEntries(
-          fields.map((k) => [k, field(f, k, 500)]),
-        );
-        if (creator) {
-          link(profile.portfolio!);
-          link(profile.social!);
-          Object.assign(profile,optionalCreatorProfile(f));
+      if(op==="welcome"){
+        if(m.review!=="approved")fail();
+        await db.prepare("UPDATE members SET welcomed=1 WHERE id=? AND review='approved'").bind(m.id).run();
+        return go("/dashboard");
+      }
+      if (op === "profile" || op === "saveProfileDraft") {
+        const complete=op==="profile", jsonDraft=!complete&&req.headers.get("accept")==="application/json";
+        try{
+          const rev=await storeProfile(env,m,f,complete);
+          if(jsonDraft)return Response.json({ok:true,revision:rev},{headers:{"cache-control":"no-store"}});
+        }catch(e){
+          if(!(e instanceof ApiError))throw e;
+          if(jsonDraft)return Response.json({ok:false,error:e.message},{status:e.status,headers:{"cache-control":"no-store"}});
+          return page(o.heading,await onboardingView(env,m,locale,{submitted:f,error:e.message}),e.status);
         }
-        await db
-          .prepare(
-            "UPDATE members SET profile=?,review='pending' WHERE id=? AND review IN ('pending','approved')",
-          )
-          .bind(JSON.stringify(profile), m.id)
-          .run();
+        if(!complete)return go("/onboarding?draft=1");
       } else {
         if (m.review !== "approved") fail();
         if (["generate", "saveStory", "export", "restore", "savePlan", "exportPlan", "printPlan", "regenerateScene", "acceptScene", "discardScene", "importPreview"].includes(op)) {
@@ -379,7 +351,8 @@ export async function marketplace(
           ><a href="${local("/onboarding")}">${t.edit}</a
           >${button("logout", t.logout)}
         </form>
-        ${m.email_verified_at ? html`<p>Email verified</p>` : mailEnabled(env) ? html`<a href="${local("/verify-email")}">Verify email for notifications</a>` : ""}
+        ${m.email_verified_at ? html`<p>${o.emailVerified}</p>` : html`<p>${o.emailPending} ${mailEnabled(env)?html`<a href="${local("/verify-email")}">${o.verifyEmail}</a>`:""}</p>`}
+        ${m.review==="approved"&&Number(m.welcomed)===0&&path==="/dashboard"?html`<section class="approval-welcome"><h2>${o.approved}</h2><form method="post">${button("welcome",o.continueWorkspace)}</form></section>`:""}
         ${
           applications.length
             ? html`<section>
@@ -391,17 +364,7 @@ export async function marketplace(
         ${url.searchParams.has("saved") ? html`<p role="status">${t.saved}</p>` : ""}
         ${
           !m.profile || path === "/onboarding"
-            ? html`<form method="post">
-                <h2>${creator ? "Your portfolio" : "Your company"}</h2>
-                <p>
-                  Saving sends your profile for manual verification. Marketplace
-                  access pauses during review.
-                </p>
-                ${fields.map((k) => input(k, k === "name" && !creator ? "Company name" : k[0]!.toUpperCase() + k.slice(1), profile[k], ["portfolio", "social"].includes(k) ? "url" : k === "bio" ? "area" : "text", 500))}${creator?creatorDetailsForm(profile):""}${button("profile", "Save profile")}<a
-                  href="${local("/dashboard")}"
-                  >Workspace</a
-                >
-              </form>`
+            ? await onboardingView(env,m,locale,{draftSaved:url.searchParams.has("draft"),mediaSaved:url.searchParams.has("media")})
             : m.review === "approved"
               ? await board(env, m, url, "")
               : html`<p>${t.wait}</p>`

@@ -35,9 +35,10 @@ const account = async (role, n) => {
   await p.goto("/register?role=" + role);
   await fill(p, { email: n + "@example.test", password });
   await click(p, "auth");
+  await fill(p, {name:n,city:"Istanbul"});
+  assert.equal(await p.locator('[data-preview="name"]').innerText(),n);
+  await p.click("[data-next]");
   await fill(p, {
-    name: n,
-    city: "Istanbul",
     ...(role === "creator"
       ? {
           bio: "video",
@@ -47,6 +48,19 @@ const account = async (role, n) => {
         }
       : { category: "food", contact: "private contact" }),
   });
+  if(n==="owner"){
+    await p.click('button[value=saveProfileDraft]');
+    await p.waitForFunction(()=>document.querySelector('[name=draft_revision]').value==="1");
+    await p.reload();
+    assert.equal(await p.inputValue("[name=contact]"),"private contact");
+    assert.equal(await p.locator('[data-chapter-dot="2"]').getAttribute("aria-current"),"step");
+    assert.equal(await post(p,{op:"saveProfileDraft",profile_revision:"0",draft_revision:"0",name:"stale",city:"wrong",step:"1"},"/onboarding"),409);
+    assert.equal(await p.inputValue("[name=name]"),n);
+    await p.click("[data-prev]");
+    assert.equal(await p.inputValue("[name=name]"),n);
+    await p.click("[data-next]");
+  }
+  await p.click("[data-next]");
   await click(p, "profile");
   return p;
 };
@@ -128,6 +142,26 @@ try {
     await click(a, "approved");
   }
   await b.goto("/dashboard");
+  assert.equal(await b.locator(".approval-welcome").count(),1);
+  await click(b,"welcome");
+  await b.reload();
+  assert.equal(await b.locator(".approval-welcome").count(),0);
+  // Private portfolio upload: approved creator, real PNG, no cross-account or anonymous access.
+  await c.goto("/onboarding");
+  const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aVQAAAABJRU5ErkJggg==","base64");
+  await c.locator('[name=image]').setInputFiles({name:"still.png",mimeType:"image/png",buffer:png});
+  await c.locator('form[enctype="multipart/form-data"] button').click();
+  await c.waitForURL(/media=1/);
+  const privateUrl=await c.locator(".portfolio-grid img").getAttribute("src");
+  assert.equal((await c.request.get(privateUrl)).status(),200);
+  assert.equal((await a.request.get(privateUrl)).status(),200);
+  assert.equal((await d.request.get(privateUrl)).status(),404);
+  assert.equal((await landing.request.get(privateUrl)).status(),404);
+  assert.equal(await post(d,{op:"remove",id:new URL(privateUrl,base).searchParams.get("id")},"/portfolio-media"),404);
+  assert.equal((await c.request.post("/portfolio-media",{multipart:{op:"upload",image:{name:"bad.svg",mimeType:"image/svg+xml",buffer:Buffer.from("<svg/>")}},headers:{origin:base},maxRedirects:0})).status(),422);
+  await c.locator(".portfolio-grid button").click();
+  await c.waitForURL(/media=1/);
+  assert.equal((await c.request.get(privateUrl)).status(),404);
   await b.locator(".market summary").click();
   await fill(b, {
     title: "Launch",

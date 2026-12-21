@@ -213,6 +213,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
         "SELECT id,email,role,review,profile FROM members JOIN users USING(id) ORDER BY created_at DESC",
       )
     : [];
+  const privateStills = admin ? await rows("SELECT id,member,width,height FROM portfolio_stills ORDER BY created_at,id") : [];
   const filter = (url.searchParams.get("filter") || "")
     .trim()
     .slice(0, 100)
@@ -461,6 +462,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
                     ${u.profile ? u.review : "Incomplete profile"}
                   </summary>
                   ${profile(u.profile!)}
+                  ${privateStills.filter(still=>still.member===u.id).map(still=>html`<a href="/portfolio-media?id=${still.id}" target="_blank" rel="noreferrer"><img class="private-review-still" src="/portfolio-media?id=${still.id}" width="${still.width}" height="${still.height}" loading="lazy" alt="Private verification image"></a>`)}
                   <form method="post">
                     ${keys(u.id!)}${u.profile ? button("approved", "Verify and approve") : ""}${button("rejected", "Reject")}${button("suspended", "Suspend")}
                   </form>
