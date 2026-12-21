@@ -25,7 +25,7 @@ async function startServer() {
   const persist = ".wrangler/e2e";
   rmSync(persist, { recursive: true, force: true });
   execFileSync("npx", ["wrangler", "d1", "migrations", "apply", "aurastories-db", "--local", "--persist-to", persist], { stdio: "ignore", env: { ...process.env, CI: "1" } });
-  server = spawn("npx", ["wrangler", "dev", "--local", "--port", "8788", "--persist-to", persist, "--var", "APP_ENV:test"], { stdio: ["ignore", "pipe", "pipe"], detached: true });
+  server = spawn("npx", ["wrangler", "dev", "--local", "--port", "8788", "--persist-to", persist, "--var", "APP_ENV:test", "--var", "ADMIN_EMAIL:"+ADMIN_EMAIL, "--var", "ADMIN_PASSWORD_HASH:"+execFileSync(process.execPath, ["scripts/hash-password.mjs", ADMIN_PASSWORD], {encoding:"utf8"}).trim()], { stdio: ["ignore", "pipe", "pipe"], detached: true });
   let log = ""; server.stdout.on("data", (d) => (log += d)); server.stderr.on("data", (d) => (log += d));
   BASE = "http://localhost:8788";
   for (let i = 0; i < 120; i++) {
@@ -97,6 +97,18 @@ await test("campaign stats are real (zero before any published story)", async ()
   eq(j.progress?.published, 0, "published"); eq(j.paidCollaborations, 0, "paid");
 });
 
+await test("archive search preserves filters and never invents results", async () => {
+  for (const lang of ["", "/ar", "/tr", "/fr"]) {
+    const r = await fetch(BASE + lang + "/explore?q=not-a-published-story&city=missing&page=99");
+    eq(r.status, 200, "archive status");
+    const body = await r.text();
+    assert(body.includes('class="archive-search"'), "search form");
+    assert(body.includes('value="not-a-published-story"'), "query retained");
+    assert(body.includes('value="missing" selected'), "city retained");
+    assert(!body.includes('class="archive-grid"'), "no synthetic stories");
+  }
+});
+
 console.log("\nApplications API");
 let createdRef;
 await test("valid business application is stored (201 + ref)", async () => {
@@ -142,7 +154,7 @@ await test("wrong password is rejected", async () => {
   assert(!(r.headers.get("set-cookie") || "").includes("__Host-as_admin=") || r.status >= 400, "session issued for wrong password");
 });
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
 const consoleErrors = [];
 const watch = (p, label) => { p.on("pageerror", (e) => consoleErrors.push(`${label}: ${e.message}`)); p.on("console", (m) => { if (m.type() === "error") consoleErrors.push(`${label}: ${m.text()}`); }); };
 
@@ -168,6 +180,13 @@ await test("admin login → review application → status change is audited; CSR
   await p.screenshot({ path: `${SHOTS}/admin-application-detail.png`, fullPage: true });
   await p.goto(BASE + "/admin/audit");
   assert((await p.textContent("body")).includes("application.status"), "audit entry");
+  for (const route of ["businesses","creators","collaborations","stories","media","ai","payments","analytics","moderation","settings"]) {
+    const path = "/admin/"+route;
+    const response = await p.goto(BASE+path);
+    eq(response.status(),200,path);
+    assert(await p.locator(".ops-table").count(), "real operational view "+route);
+    eq((await fetch(BASE+path)).status,401,"unauthenticated "+route);
+  }
   await ctx.close();
 });
 
@@ -177,9 +196,26 @@ await test("homepage desktop: 12 chapters, hero video, no console errors", async
   const p = await ctx.newPage(); watch(p, "home");
   await p.goto(BASE + "/", { waitUntil: "networkidle" });
   eq(await p.locator("main [data-chapter]").count(), 12, "chapters");
+  assert(await p.locator(".premiere .film-entry").count() === 1, "Studio route");
   assert(await p.locator(".hero video").count() >= 1, "hero video");
   await p.screenshot({ path: `${SHOTS}/home-desktop-hero.png` });
   await ctx.close();
+});
+await test("R9 film overlay, locale links and mobile navigation", async () => {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  await p.goto(BASE + "/");
+  const box = await p.locator(".hero-media").boundingBox();
+  assert(box.width === 390 && box.height >= 844,"edge-to-edge hero");
+  await p.locator("[data-open-film]").click();
+  assert(await p.locator("#vision-film").isVisible(),"film opened");
+  await p.keyboard.press("Escape");
+  await p.waitForSelector("#vision-film",{state:"hidden"});
+  await p.goto(BASE+"/register?role=creator");
+  assert((await p.locator('.lang a[hreflang=ar]').getAttribute("href")).endsWith("?role=creator"),"role retained");
+  await p.locator(".mobile-menu summary").click();
+  await p.keyboard.press("Escape");
+  eq(await p.locator(".mobile-menu[open]").count(),0,"menu closed");
+  await p.close();
 });
 await test("creator applies through the browser form (mobile)", async () => {
   const ctx = await browser.newContext({ ...devices["iPhone 13"] });
@@ -207,7 +243,7 @@ await test("Arabic homepage renders RTL (mobile)", async () => {
 await test("no horizontal overflow on mobile for key pages", async () => {
   const ctx = await browser.newContext({ ...devices["iPhone SE"] || devices["iPhone 13"] });
   const p = await ctx.newPage(); watch(p, "overflow");
-  for (const path of ["/", "/studio", "/apply/business", "/studio/filming", "/campaigns/100-stories", "/tr", "/fr/creators"]) {
+  for (const path of ["/", "/explore", "/register", "/studio", "/apply/business", "/studio/filming", "/campaigns/100-stories", "/tr", "/fr/creators"]) {
     await p.goto(BASE + path, { waitUntil: "load" });
     const o = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert(o <= 1, `${path} overflows by ${o}px`);
@@ -218,6 +254,8 @@ await test("Studio demo generates a kit in the browser", async () => {
   const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 } });
   const p = await ctx.newPage(); watch(p, "studio");
   await p.goto(BASE + "/studio");
+  assert(await p.locator(".studio-opening a[href*=dashboard]").count() === 1, "AI entry");
+  assert(await p.locator(".shot-roll img").count() === 3, "Studio frames");
   const form = p.locator("#studio-form");
   assert(await form.count() === 1, "studio form");
   await form.locator('[name="businessName"]').fill("Sample Barber (fictional)");
@@ -239,6 +277,46 @@ await test("filming mode: progress persists and teleprompter opens (mobile)", as
   assert(await p.locator("[data-prompter-view]").isVisible(), "teleprompter visible");
   await p.screenshot({ path: `${SHOTS}/filming-teleprompter-mobile.png` });
   await ctx.close();
+});
+await test("mobile quick navigation, safe focus, and localized 404",async()=>{
+  const ctx=await browser.newContext({viewport:{width:320,height:780},reducedMotion:"reduce"});
+  const p=await ctx.newPage();watch(p,"r16");
+  for(const width of [320,390,430]){
+    await p.setViewportSize({width,height:780});
+    for(const path of ["/","/ar/register?role=creator","/login","/studio","/explore"]){
+      await p.goto(BASE+path);
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"overflow "+path+" "+width);
+      assert(await p.locator(".quick-nav").isVisible(),"quick navigation "+path);
+      eq(await p.locator(".quick-nav [aria-current=page]").count(),1,"active item");
+    }
+  }
+  await p.goto(BASE+"/login");
+  await p.locator('[name=email]').focus();
+  assert(!(await p.locator(".quick-nav").isVisible()),"navigation hides while editing");
+  await p.locator('[name=email]').blur();
+  assert(await p.locator(".quick-nav").isVisible(),"navigation restores");
+  await p.setViewportSize({width:780,height:390});
+  assert(!(await p.locator(".quick-nav").isVisible()),"landscape navigation");
+  // A deliberate HTTP 404 is logged by Chromium as a resource error; monitor its actual subresources instead.
+  const missing=await ctx.newPage();
+  missing.on("pageerror",e=>consoleErrors.push("missing page: "+e.message));
+  missing.on("response",r=>{if(r.status()>=400&&r.request().resourceType()!=="document")consoleErrors.push("missing page subresource: "+r.status()+" "+r.url());});
+  for(const [locale,heading] of [["en","This story has not been published here."],["ar","هذه الحكاية غير منشورة هنا."],["fr","Cette histoire n’est pas publiée ici."],["tr","Bu hikâye burada yayınlanmadı."]]){
+    const response=await missing.goto(BASE+(locale==="en"?"":"/"+locale)+"/dashboard/not-a-real-route");
+    eq(response.status(),404,"missing route "+locale);
+    eq(await missing.locator("h1").innerText(),heading,"localized missing page");
+  }
+  await ctx.close();
+});
+await test("reduced motion keeps ambient media poster-first",async()=>{
+ const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:"reduce"});
+ const p=await ctx.newPage();watch(p,"poster-first");
+ await p.goto(BASE+"/");
+ eq(await p.locator("video[data-autoplay] source[src]").count(),0,"ambient video sources not requested");
+ await p.locator("[data-video-toggle]").click();
+ await p.waitForFunction(()=>document.querySelector('video[data-autoplay="hero"] source[src]'));
+ assert(await p.locator('video[data-autoplay="hero"] source[src]').count()>0,"explicit play loads sources");
+ await ctx.close();
 });
 await test("no browser console errors across journeys", async () => {
   assert(consoleErrors.length === 0, consoleErrors.join("\n"));

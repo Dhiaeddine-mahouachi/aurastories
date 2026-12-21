@@ -1,3 +1,6 @@
+import { deliverMail } from "./mail";
+import { marketplace } from "./market";
+import { portfolioMedia } from "./portfolio";
 // AuraStories Worker entry. Independent product: it does not depend on the
 // AuraDigital site being online (only outbound links to it).
 import type { Env } from "./env";
@@ -7,7 +10,7 @@ import { splitLocale, localePath } from "./i18n";
 import { ctx, type PageCtx } from "./views/layout";
 import { homePage, studioShowcase, type HomeData } from "./views/home";
 import * as P from "./views/pages";
-import { campaignStats, listCampaigns, publishedStories, storyBySlug } from "./repo";
+import { campaignStats, listCampaigns, publishedStories, storyBySlug, searchStories } from "./repo";
 import { submitApplication } from "./api/applications";
 import { demoKit } from "./api/studio";
 import { handleAdmin } from "./api/admin";
@@ -38,7 +41,7 @@ async function publicPage(req: Request, env: Env, c: PageCtx): Promise<Response 
     case "/partners": return htmlResponse(P.partnersPage(c));
     case "/campaigns": return htmlResponse(P.campaignsPage(c, await listCampaigns(env)));
     case "/campaigns/100-stories": return htmlResponse(P.campaignDetailPage(c, await homeData(env)));
-    case "/explore": return htmlResponse(P.explorePage(c, await publishedStories(env, 48)));
+    case "/explore": return htmlResponse(P.explorePage(c, await searchStories(env, url.searchParams)));
     case "/about": return htmlResponse(P.aboutPage(c));
     case "/contact": return htmlResponse(P.contactPage(c));
     case "/privacy": return htmlResponse(P.legalPage(c, "privacy"));
@@ -47,10 +50,8 @@ async function publicPage(req: Request, env: Env, c: PageCtx): Promise<Response 
     case "/apply/creator": return htmlResponse(P.applyPage(c, "creator"));
     case "/apply/partner": return htmlResponse(P.partnersPage(c));
     case "/apply/thanks": return htmlResponse(P.thanksPage(c, url.searchParams.get("ref") || ""));
-    case "/login": case "/register": case "/verify-email": case "/forgot-password": case "/onboarding":
-      return htmlResponse(P.accountsPlannedPage(c, "Sign in"));
+
   }
-  if (p === "/dashboard" || p.startsWith("/dashboard/")) return htmlResponse(P.accountsPlannedPage(c, "Dashboard"));
   const story = p.match(/^\/stories\/([a-z0-9-]{1,120})$/);
   if (story) {
     const s = await storyBySlug(env, story[1]!);
@@ -72,15 +73,18 @@ async function sitemap(env: Env): Promise<Response> {
   return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls}</urlset>`, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }
 
-async function route(req: Request, env: Env, nonce: string): Promise<Response> {
+async function route(req: Request, env: Env, nonce: string, execution: ExecutionContext): Promise<Response> {
   const url = new URL(req.url);
   const path = url.pathname;
   const flags = flagsFrom(env.FEATURE_FLAGS);
+  const marketPath = splitLocale(path).path.replace(/\/+$/, "");
+  if (marketPath==="/portfolio-media")return portfolioMedia(req,env,nonce);
+  if (["/forgot-password","/verify-email","/dashboard", "/login", "/register", "/onboarding", "/creator-discovery", "/admin/market"].includes(marketPath)) return marketplace(req, env, nonce, marketPath, execution);
 
   // --- API ---
   if (path.startsWith("/api/")) {
     if (path === "/api/health") {
-      const db = await env.DB.prepare("SELECT COUNT(*) AS n FROM campaigns").first<{ n: number }>().then(() => "ok", () => "error");
+      const db = await env.DB.prepare("SELECT c.id,m.review,p.revision,n.kind,d.creator,i.brief,v.revision,sp.plan_json,sc.scene_json,cc.id,ci.creator,pd.revision,ps.id FROM campaigns c LEFT JOIN members m ON 0 LEFT JOIN story_previews p ON 0 LEFT JOIN project_notes n ON 0 LEFT JOIN creator_directory d ON 0 LEFT JOIN invitations i ON 0 LEFT JOIN story_versions v ON 0 LEFT JOIN studio_plans sp ON 0 LEFT JOIN scene_previews sc ON 0 LEFT JOIN creator_collections cc ON 0 LEFT JOIN creator_collection_items ci ON 0 LEFT JOIN profile_drafts pd ON 0 LEFT JOIN portfolio_stills ps ON 0 LIMIT 1").first().then(row => row ? "ok" : "error", () => "error");
       return json({ ok: db === "ok", service: "aurastories", env: env.APP_ENV, build: BUILD, db }, db === "ok" ? 200 : 503);
     }
     if (path === "/api/campaigns/100-stories/stats" && req.method === "GET") {
@@ -122,15 +126,16 @@ async function route(req: Request, env: Env, nonce: string): Promise<Response> {
   // Static assets that fell through `run_worker_first`.
   const asset = await env.ASSETS.fetch(req);
   if (asset.status !== 404) return asset;
-  return htmlResponse(P.messagePage(c, 404, "This story hasn't been written yet.", "The page you are looking for doesn't exist. Let's get you back to the stories that do."), 404);
+  return htmlResponse(P.missingPage(c), 404);
 }
 
 export default {
-  async fetch(req: Request, env: Env): Promise<Response> {
+  async scheduled(_event: ScheduledController, env: Env) { await deliverMail(env); },
+  async fetch(req: Request, env: Env, execution: ExecutionContext): Promise<Response> {
     const nonce = makeNonce();
     let res: Response;
     try {
-      res = await route(req, env, nonce);
+      res = await route(req, env, nonce, execution);
     } catch (e) {
       const accept = req.headers.get("accept") || "";
       if (accept.includes("text/html") && !new URL(req.url).pathname.startsWith("/api/") && e instanceof ApiError) {

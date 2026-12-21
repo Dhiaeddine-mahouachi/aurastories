@@ -14,12 +14,13 @@
     "run_worker_first": ["/*", "!/assets/*", "!/fonts/*", "!/media/*", "!/favicon.svg", "!/og.jpg"],
     "not_found_handling": "none"
   },
+  "ai": { "binding": "AI" },
   "vars": {
     "APP_ENV": "production",
     "PUBLIC_ORIGIN": "https://aurastories.work",
     "PARENT_ORIGIN": "https://auradigitalworks.com",
     "FEATURE_FLAGS": "applications,studio_demo",
-    "NOTIFY_EMAIL_ENABLED": "false"
+    "STORY_PROVIDER": "cloudflare", "STORY_AI": "enabled", "NOTIFY_EMAIL_ENABLED": "true"
   },
   // Production D1 created 2026-12-10 with owner approval (EEUR), migrations 0001–0002 applied.
   "d1_databases": [
@@ -30,13 +31,15 @@
   "env": {
     "staging": {
       "name": "aurastories-staging",
+      "ai": { "binding": "AI" },
       "workers_dev": true,
       "vars": {
         "APP_ENV": "staging",
-        "PUBLIC_ORIGIN": "https://aurastories-staging.workers.dev",
+        "STORY_PROVIDER": "cloudflare",
+        "PUBLIC_ORIGIN": "https://aurastories-staging.dhiamahouachi2025.workers.dev",
         "PARENT_ORIGIN": "https://auradigitalworks.com",
         "FEATURE_FLAGS": "applications,studio_demo",
-        "NOTIFY_EMAIL_ENABLED": "false"
+        "STORY_AI": "enabled", "NOTIFY_EMAIL_ENABLED": "true"
       },
       "d1_databases": [
         { "binding": "DB", "database_name": "aurastories-staging-db", "database_id": "2986485f-85bb-4e1d-9af6-54caa169e147", "migrations_dir": "migrations" }

@@ -16,12 +16,14 @@
     "deploy:staging": "wrangler deploy --env staging",
     "backlog": "node scripts/generate-backlog.mjs",
     "admin:hash": "node scripts/hash-password.mjs",
-    "check": "npm run typecheck && npm test && npm run deploy:check"
+    "check": "npm run typecheck && npm test && npm run deploy:check",
+    "test:market": "bash scripts/test-market.sh"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261208.1",
     "@fontsource/inter": "^5.3.1",
     "@fontsource/manrope": "^5.3.2",
+    "playwright": "^1.66.1",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.172.1"

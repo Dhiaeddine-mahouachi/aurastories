@@ -1,20 +1,16 @@
+import { BUILD } from "../build";
 import type { Env } from "../env";
 import { ApiError } from "../lib/http";
 import { currentAdmin, login, logout, requireAdminWrite, type AdminSession } from "./admin-auth";
 import * as V from "../views/admin";
+import { operations } from "./operations";
 import { APPLICATION_STATUSES, APPLICATION_TYPES, canMoveApplication, type ApplicationStatus } from "../domain/applications";
 import { audit } from "../lib/audit";
 import { cleanText } from "../lib/validate";
 
 const page = (body: string, status = 200, headers: Record<string, string> = {}) =>
-  new Response(body.replaceAll("__BUILD__", "admin"), { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...headers } });
+  new Response(body.replaceAll("__BUILD__", BUILD), { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...headers } });
 const redirect = (to: string, headers: Record<string, string> = {}) => new Response(null, { status: 303, headers: { location: to, ...headers } });
-
-const PLANNED: Record<string, string> = {
-  "/admin/businesses": "Businesses", "/admin/creators": "Creators", "/admin/collaborations": "Collaborations", "/admin/stories": "Stories",
-  "/admin/media": "Media & rights", "/admin/ai": "Auri & AI costs", "/admin/payments": "Payments", "/admin/analytics": "Analytics",
-  "/admin/moderation": "Moderation", "/admin/settings": "Settings",
-};
 
 const PAGE_SIZE = 25;
 
@@ -35,9 +31,9 @@ function filters(url: URL) {
   return { type, status, q, page, sql: where.length ? `WHERE ${where.join(" AND ")}` : "", binds };
 }
 
-const csvCell = (v: unknown) => {
+export const csvCell = (v: unknown) => {
   let s = String(v ?? "");
-  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // spreadsheet formula injection guard
+  if (/^(?:[\t\r\n]|\s*[=+\-@])/.test(s)) s = "'" + s; // spreadsheet formula injection guard
   return `"${s.replace(/"/g, '""')}"`;
 };
 
@@ -70,11 +66,12 @@ export async function handleAdmin(req: Request, env: Env, nonce: string): Promis
       const reason = cleanText(String(form.get("reason") || "")).slice(0, 500);
       const row = await env.DB.prepare("SELECT status FROM applications WHERE id = ?").bind(id).first<{ status: ApplicationStatus }>();
       if (!row) throw new ApiError(404, "Application not found.");
+      if (String(form.get("expected_status")||"")!==row.status) throw new ApiError(409,"Application changed. Reload before making a decision.");
       if (!(APPLICATION_STATUSES as readonly string[]).includes(to) || !canMoveApplication(row.status, to)) throw new ApiError(409, `Cannot move from ${row.status} to ${to}.`);
       // Optimistic concurrency: only update if nobody changed the status meanwhile.
       const res = await env.DB.batch([
         env.DB.prepare("UPDATE applications SET status = ?, reviewed_by = ?, reviewed_at = datetime('now'), updated_at = datetime('now') WHERE id = ? AND status = ?").bind(to, s.email, id, row.status),
-        audit(env, s.email, "application.status", "application", id, { from: row.status, to, reason }),
+        env.DB.prepare("INSERT INTO audit_log(actor,action,entity_type,entity_id,detail_json) SELECT ?,'application.status','application',?,? WHERE changes()>0").bind(s.email,id,JSON.stringify({from:row.status,to,reason})),
       ]);
       if (!res[0]!.meta.changes) throw new ApiError(409, "The application changed while you were viewing it. Reload and try again.");
       return redirect(`/admin/applications/${id}?flash=status`);
@@ -97,16 +94,29 @@ export async function handleAdmin(req: Request, env: Env, nonce: string): Promis
   if (req.method !== "GET") throw new ApiError(405, "Method not allowed.");
 
   if (path === "/admin") {
-    const [camp, pub, apps, recent, pipe, ai] = await env.DB.batch([
+    const [camp, pub, apps, recent, pipe, ai, queue] = await env.DB.batch([
       env.DB.prepare("SELECT name, status, target_stories FROM campaigns WHERE id = '100-stories'"),
       env.DB.prepare("SELECT COUNT(*) AS n FROM stories WHERE campaign_id = '100-stories' AND status = 'published' AND rights_approved = 1 AND consent_complete = 1"),
       env.DB.prepare("SELECT type, status, COUNT(*) AS n FROM applications GROUP BY type, status"),
       env.DB.prepare("SELECT * FROM applications ORDER BY created_at DESC LIMIT 8"),
       env.DB.prepare("SELECT state, COUNT(*) AS n FROM collaborations WHERE campaign_id = '100-stories' GROUP BY state"),
-      env.DB.prepare("SELECT COUNT(*) AS calls, COALESCE(SUM(usd_estimate),0) AS usd FROM ai_usage WHERE at > datetime('now','-30 days')"),
+      env.DB.prepare("SELECT COUNT(*) AS calls, COALESCE(SUM(input_tokens+output_tokens),0) AS tokens, COUNT(CASE WHEN outcome='ok' THEN 1 END) AS successful FROM ai_usage WHERE at > datetime('now','-30 days')"),
+      env.DB.prepare(`SELECT
+        (SELECT count(*) FROM members WHERE review='pending' AND profile IS NOT NULL) profiles,
+        (SELECT count(*) FROM members WHERE review='pending' AND profile IS NULL) incomplete,
+        (SELECT count(*) FROM briefs WHERE status='pending') campaigns,
+        (SELECT count(*) FROM bids WHERE result='submitted') proposals,
+        (SELECT count(*) FROM market_mail WHERE sent IS NOT NULL) sent,
+        (SELECT count(*) FROM market_mail WHERE sent IS NULL AND attempts>=4 AND available<=unixepoch()) failed,
+        (SELECT count(*) FROM members WHERE role='business') businesses,
+        (SELECT count(*) FROM members WHERE role='creator') creators,
+        (SELECT count(*) FROM briefs WHERE status='completed') completed,
+        (SELECT count(*) FROM briefs WHERE status='completed' AND payment='paid' AND length(trim(coalesce(receipt,'')))>0) paid,
+        (SELECT coalesce(sum(a.quote),0) FROM briefs b JOIN bids a ON b.id=a.brief AND a.result='accepted' WHERE b.status='completed' AND b.payment='paid' AND length(trim(coalesce(b.receipt,'')))>0) paidQuote`),
     ]);
     const c = camp!.results[0] as { name: string; status: string; target_stories: number };
     return page(V.controlCenter(a, {
+      queue: queue!.results[0] as V.ControlData["queue"],
       campaign: { name: c.name, status: c.status, target: c.target_stories },
       published: (pub!.results[0] as { n: number }).n,
       apps: apps!.results as V.ControlData["apps"],
@@ -160,6 +170,16 @@ export async function handleAdmin(req: Request, env: Env, nonce: string): Promis
     return page(V.auditView(a, rows, p));
   }
 
-  if (PLANNED[path]) return page(V.plannedAdmin(a, PLANNED[path]!));
+  const exp=path.match(/^\/admin\/(businesses|creators)\/export\.csv$/);
+  if(exp){
+    const report=await operations(env,"/admin/"+exp[1],url.searchParams,true);
+    const t=report?.tables[1];
+    if(!t)throw new ApiError(404,"Report unavailable.");
+    await audit(env,s.email,"market.accounts_export","market",null,{role:exp[1],count:t.rows.length,review:report.filter?.review,verification:report.filter?.verification}).run();
+    const csv=[t.columns.map(csvCell).join(","),...t.rows.map(row=>row.map(csvCell).join(","))].join("\r\n");
+    return new Response(csv,{headers:{"content-type":"text/csv; charset=utf-8","content-disposition":'attachment; filename="aurastories-'+exp[1]+'.csv"',"cache-control":"private,no-store"}});
+  }
+  const operational = await operations(env, path,url.searchParams);
+  if (operational) return page(V.operationsView(a, operational));
   throw new ApiError(404, "Not found.");
 }

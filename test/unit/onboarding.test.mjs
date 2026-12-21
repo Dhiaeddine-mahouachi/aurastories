@@ -1,0 +1,37 @@
+import {DatabaseSync} from "node:sqlite";
+import {readFileSync,readdirSync} from "node:fs";
+import {expect,it} from "vitest";
+import {storeProfile,draftRow} from "../../src/onboarding";
+import {profileForm,stillInfo} from "../../src/domain/onboarding";
+const form=o=>{const f=new FormData();for(const [k,v] of Object.entries(o))f.set(k,v);return f;};
+it("drafts stay private and concurrent tabs cannot replace another draft or submitted profile",async()=>{
+ const db=new DatabaseSync(":memory:");
+ for(const f of readdirSync("migrations").filter(f=>f.endsWith(".sql")).sort())db.exec(readFileSync("migrations/"+f,"utf8"));
+ db.exec(`INSERT INTO users(id,email) VALUES ('b','b@example.test'),('c','c@example.test');
+ INSERT INTO members(id,digest,role,review,profile) VALUES ('b','h','business','approved','{"name":"Existing"}'),('c','h','creator','pending',NULL);`);
+ const env={DB:{prepare(sql){const st=db.prepare(sql);return {bind(...args){return {first:()=>st.get(...args),all:()=>({results:st.all(...args)}),run:()=>({meta:st.run(...args)})}}}}}};
+ const b={id:"b",role:"business"},c={id:"c",role:"creator"};
+ const input={name:"New business",city:"Istanbul",category:"Cafe",contact:"private",profile_revision:"0",draft_revision:"0",step:"2"};
+ expect(await storeProfile(env,b,form(input),false)).toBe(1);
+ expect(db.prepare("SELECT profile,review FROM members WHERE id='b'").get()).toMatchObject({profile:'{"name":"Existing"}',review:"approved"});
+ expect(await draftRow(env,"c")).toBeFalsy();
+ expect(await draftRow(env,"b")).toMatchObject({step:2,revision:1});
+ await expect(storeProfile(env,b,form(input),false)).rejects.toMatchObject({status:409});
+ await expect(storeProfile(env,b,form(input),true)).rejects.toMatchObject({status:409});
+ expect(await storeProfile(env,b,form({...input,draft_revision:"1",name:"Revised"}),false)).toBe(2);
+ await storeProfile(env,b,form({...input,draft_revision:"2",name:"Revised"}),true);
+ expect(await draftRow(env,"b")).toBeFalsy();
+ expect(db.prepare("SELECT profile,review,profile_revision FROM members WHERE id='b'").get()).toMatchObject({review:"pending",profile_revision:1});
+ await expect(storeProfile(env,b,form(input),false)).rejects.toMatchObject({status:409});
+ await expect(storeProfile(env,c,form({...input,portfolio:"javascript:evil",social:"https://example.com",bio:"bio",niche:"n"}),true)).rejects.toMatchObject({status:422});
+ expect(()=>profileForm(form({name:"a"}),"creator",true)).toThrow();
+ db.close();
+});
+it("checks private still size, MIME and raster dimensions",()=>{
+ const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aVQAAAABJRU5ErkJggg==","base64");
+ expect(stillInfo(png,"image/png")).toEqual({width:1,height:1});
+ expect(()=>stillInfo(png,"image/svg+xml")).toThrow();
+ expect(()=>stillInfo(new Uint8Array(262145),"image/png")).toThrow();
+ const bad=Buffer.from(png);bad.writeUInt32BE(100000,16);
+ expect(()=>stillInfo(bad,"image/png")).toThrow();
+});
