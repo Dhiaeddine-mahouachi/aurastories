@@ -3,6 +3,7 @@ import type { Env } from "../env";
 import { ApiError } from "../lib/http";
 import { currentAdmin, login, logout, requireAdminWrite, type AdminSession } from "./admin-auth";
 import * as V from "../views/admin";
+import { operations } from "./operations";
 import { APPLICATION_STATUSES, APPLICATION_TYPES, canMoveApplication, type ApplicationStatus } from "../domain/applications";
 import { audit } from "../lib/audit";
 import { cleanText } from "../lib/validate";
@@ -10,12 +11,6 @@ import { cleanText } from "../lib/validate";
 const page = (body: string, status = 200, headers: Record<string, string> = {}) =>
   new Response(body.replaceAll("__BUILD__", BUILD), { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...headers } });
 const redirect = (to: string, headers: Record<string, string> = {}) => new Response(null, { status: 303, headers: { location: to, ...headers } });
-
-const PLANNED: Record<string, string> = {
-  "/admin/businesses": "Businesses", "/admin/creators": "Creators", "/admin/collaborations": "Collaborations", "/admin/stories": "Stories",
-  "/admin/media": "Media & rights", "/admin/ai": "Auri & AI costs", "/admin/payments": "Payments", "/admin/analytics": "Analytics",
-  "/admin/moderation": "Moderation", "/admin/settings": "Settings",
-};
 
 const PAGE_SIZE = 25;
 
@@ -172,6 +167,7 @@ export async function handleAdmin(req: Request, env: Env, nonce: string): Promis
     return page(V.auditView(a, rows, p));
   }
 
-  if (PLANNED[path]) return page(V.plannedAdmin(a, PLANNED[path]!));
+  const operational = await operations(env, path);
+  if (operational) return page(V.operationsView(a, operational));
   throw new ApiError(404, "Not found.");
 }

@@ -180,6 +180,13 @@ await test("admin login → review application → status change is audited; CSR
   await p.screenshot({ path: `${SHOTS}/admin-application-detail.png`, fullPage: true });
   await p.goto(BASE + "/admin/audit");
   assert((await p.textContent("body")).includes("application.status"), "audit entry");
+  for (const route of ["businesses","creators","collaborations","stories","media","ai","payments","analytics","moderation","settings"]) {
+    const path = "/admin/"+route;
+    const response = await p.goto(BASE+path);
+    eq(response.status(),200,path);
+    assert(await p.locator(".ops-table").count(), "real operational view "+route);
+    eq((await fetch(BASE+path)).status,401,"unauthenticated "+route);
+  }
   await ctx.close();
 });
 

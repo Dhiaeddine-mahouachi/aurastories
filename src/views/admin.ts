@@ -1,14 +1,15 @@
 import { html, raw, type SafeHtml } from "../lib/html";
 import { LOGO } from "./layout";
+import type { OperationView } from "../api/operations";
 import { APPLICATION_STATUSES, APPLICATION_TYPES, applicationNext, type ApplicationStatus } from "../domain/applications";
 
 export interface AdminCtx { email: string; csrf: string; path: string; nonce: string }
 
 const NAV: [string, string, boolean][] = [
   ["/admin", "Control center", true], ["/admin/applications", "Applications", true], ["/admin/campaigns", "Campaigns", true], ["/admin/market", "Marketplace", true], ["/admin/audit", "Audit log", true],
-  ["/admin/businesses", "Businesses", false], ["/admin/creators", "Creators", false], ["/admin/collaborations", "Collaborations", false], ["/admin/stories", "Stories", false],
-  ["/admin/media", "Media & rights", false], ["/admin/ai", "Auri & AI costs", false], ["/admin/payments", "Payments", false], ["/admin/analytics", "Analytics", false],
-  ["/admin/moderation", "Moderation", false], ["/admin/settings", "Settings", false],
+  ["/admin/businesses", "Businesses", true], ["/admin/creators", "Creators", true], ["/admin/collaborations", "Collaborations", true], ["/admin/stories", "Stories", true],
+  ["/admin/media", "Media & rights", true], ["/admin/ai", "Auri & AI monitoring", true], ["/admin/payments", "Payments", true], ["/admin/analytics", "Analytics", true],
+  ["/admin/moderation", "Moderation", true], ["/admin/settings", "Platform health", true],
 ];
 
 export function adminShell(a: AdminCtx | null, title: string, body: SafeHtml): string {
@@ -142,6 +143,7 @@ export function auditView(a: AdminCtx, rows: { at: string; actor: string; action
   </tbody></table></div><nav class="pager">${page > 1 ? html`<a href="${`?page=${page - 1}`}">← Newer</a>` : ""}${rows.length === 100 ? html`<a href="${`?page=${page + 1}`}">Older →</a>` : ""}</nav>`);
 }
 
-export function plannedAdmin(a: AdminCtx, title: string): string {
-  return adminShell(a, title, html`<header class="adm-head"><h1>${title}</h1><p>${pill("planned")}</p></header><section class="panel"><p>This module is scheduled for a later release (see the master backlog). The database schema for collaborations, Creator Kits, media rights and AI usage already exists; the interface ships with the pilot.</p></section>`);
+export function operationsView(a: AdminCtx, data: OperationView): string {
+  return adminShell(a, data.title, html`<header class="adm-head ops-head"><h1>${data.title}</h1><p>${data.description}</p>${data.links.length?html`<nav aria-label="Management links">${data.links.map(link=>html`<a href="${link.href}">${link.label}</a>`)}</nav>`:""}</header>
+  ${data.tables.map(t=>html`<section class="panel ops-table"><h2>${t.title}</h2>${t.detail?html`<p class="muted">${t.detail}</p>`:""}${!t.rows.length?html`<p class="empty">No records in this view.</p>`:html`<div class="table-wrap" tabindex="0" role="region" aria-label="${t.title}"><table><thead><tr>${t.columns.map(c=>html`<th scope="col">${c}</th>`)}</tr></thead><tbody>${t.rows.map(row=>html`<tr>${row.map(value=>html`<td>${value===null||value===undefined?"—":String(value)}</td>`)}</tr>`)}</tbody></table></div>`}</section>`)}`);
 }
