@@ -14,12 +14,13 @@
     "run_worker_first": ["/*", "!/assets/*", "!/fonts/*", "!/media/*", "!/favicon.svg", "!/og.jpg"],
     "not_found_handling": "none"
   },
+  "ai": { "binding": "AI" },
   "vars": {
     "APP_ENV": "production",
     "PUBLIC_ORIGIN": "https://aurastories.work",
     "PARENT_ORIGIN": "https://auradigitalworks.com",
     "FEATURE_FLAGS": "applications,studio_demo",
-    "STORY_AI": "disabled", "NOTIFY_EMAIL_ENABLED": "false"
+    "STORY_PROVIDER": "cloudflare", "STORY_AI": "enabled", "NOTIFY_EMAIL_ENABLED": "true"
   },
   // Production D1 created 2026-12-10 with owner approval (EEUR), migrations 0001–0002 applied.
   "d1_databases": [

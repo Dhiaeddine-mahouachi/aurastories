@@ -90,18 +90,82 @@ it("rejects expired codes and replay, changes the password and revokes sessions 
   ).toBe(true);
 });
 
-import { processStagingMail } from "../../src/mail";
+import { processMarketMail } from "../../src/mail";
 it("dispatches eligible staging mail in the background and suppresses repeat sends", async () => {
   const { env, sent, db } = fixture();
   db.exec("UPDATE users SET email_verified_at=datetime('now')");
   const waits = [];
   const ctx = { waitUntil: (r) => waits.push(r) };
-  processStagingMail({ ...env, APP_ENV: "production" }, ctx);
-  processStagingMail({ ...env, STAGING_EMAIL_TO: "" }, ctx);
+  processMarketMail({ ...env, APP_ENV: "development" }, ctx);
+  processMarketMail({ ...env, STAGING_EMAIL_TO: "" }, ctx);
   expect(waits).toHaveLength(0);
-  processStagingMail(env, ctx);
-  processStagingMail(env, ctx);
+  processMarketMail(env, ctx);
+  processMarketMail(env, ctx);
   await Promise.all(waits);
   expect(sent).toHaveLength(1);
   expect(sent[0].to).toEqual([email]);
+});
+it("drains production notices without a cron slot", async () => {
+  const { env, sent, db } = fixture();
+  db.exec("UPDATE users SET email_verified_at=datetime('now')");
+  const waits = [];
+  processMarketMail(
+    { ...env, APP_ENV: "production" },
+    { waitUntil: (p) => waits.push(p) },
+  );
+  await Promise.all(waits);
+  expect(sent.length).toBeGreaterThan(0);
+});
+
+import { storyAction } from "../../src/story";
+it("keeps a generated Arabic preview private until its owner approves it", async () => {
+  const { env, db } = fixture();
+  const body = "Concept Hooks Scenes Shots حكاية";
+  const run = vi.fn(async () => ({ response: body }));
+  Object.assign(env, {
+    STORY_PROVIDER: "cloudflare",
+    STORY_AI: "enabled",
+    AI: { run },
+  });
+  const f = new FormData();
+  for (const [k, v] of Object.entries({
+    id: "job",
+    revision: "0",
+    tone: "warm",
+    objective: "launch",
+    platform: "Reels",
+    audience: "locals",
+    language: "Arabic",
+  }))
+    f.set(k, v);
+  const owner = { role: "business", id: "b" };
+  await storyAction(env, owner, f, "generate");
+  expect(run.mock.calls[0][1].messages[0].content).toContain("Arabic");
+  expect(db.prepare("SELECT story FROM briefs").get().story).toBeNull();
+  expect(db.prepare("SELECT body FROM story_previews").get().body).toBe(body);
+  await expect(
+    storyAction(env, { role: "creator", id: "u" }, f, "generate"),
+  ).rejects.toMatchObject({ status: 403 });
+  f.set("story", body);
+  await storyAction(env, owner, f, "saveStory");
+  expect(db.prepare("SELECT story FROM briefs").get().story).toBe(body);
+  await expect(storyAction(env, owner, f, "generate")).rejects.toMatchObject({
+    status: 409,
+  });
+  expect(run).toHaveBeenCalledTimes(1);
+});
+
+import { applicationHistory } from "../../src/market";
+it("shows only verified matching role and email application status", async () => {
+  const { env, db } = fixture();
+  const member = { id: "u", role: "creator" };
+  db.exec(`INSERT INTO applications(id,ref,type,campaign_id,display_name,contact_name,email,payload_json,consent_data,consent_version)
+    VALUES ('1','mine','creator','100-stories','a','a','ME@example.org','{}',1,'1'),
+    ('2','other','creator','100-stories','b','b','b@example.org','{}',1,'1'),
+    ('3','business','business','100-stories','a','a','me@example.org','{}',1,'1')`);
+  expect(await applicationHistory(env.DB, member)).toEqual([]);
+  db.exec("UPDATE users SET email_verified_at=datetime('now') WHERE id='u'");
+  expect(
+    (await applicationHistory(env.DB, member)).map((row) => row.ref),
+  ).toEqual(["mine"]);
 });

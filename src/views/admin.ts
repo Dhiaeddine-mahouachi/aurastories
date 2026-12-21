@@ -15,7 +15,7 @@ export function adminShell(a: AdminCtx | null, title: string, body: SafeHtml): s
   return "<!doctype html>" + html`<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
 <title>${title} — AuraStories Admin</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/assets/admin.css?v=__BUILD__"></head>
 <body class="adm">${a ? html`<aside class="adm-side"><a class="adm-brand" href="/admin">${LOGO}<span>AuraStories <i>Admin</i></span></a>
-<nav aria-label="Admin">${NAV.map(([p, l, live]) => html`<a href="${p}" class="${live ? "" : "soon"}"${a.path === p || (p !== "/admin" && a.path.startsWith(p)) ? raw(' aria-current="page"') : ""}>${l}${live ? "" : html`<small>R1+</small>`}</a>`)}</nav>
+<nav aria-label="Admin">${NAV.filter(([, , live]) => live).map(([p, l, live]) => html`<a href="${p}" class="${live ? "" : "soon"}"${a.path === p || (p !== "/admin" && a.path.startsWith(p)) ? raw(' aria-current="page"') : ""}>${l}${live ? "" : html`<small>R1+</small>`}</a>`)}</nav>
 <form method="post" action="/admin/logout" class="adm-out"><input type="hidden" name="csrf" value="${a.csrf}"><span>${a.email}</span><button type="submit">Sign out</button></form></aside>` : ""}
 <main class="${a ? "adm-main" : "adm-login"}" id="main">${body}</main></body></html>`.value;
 }
@@ -23,7 +23,7 @@ export function adminShell(a: AdminCtx | null, title: string, body: SafeHtml): s
 export function loginView(error = "", configured = true): string {
   return adminShell(null, "Sign in", html`<form class="login-card" method="post" action="/admin/login">
     <p class="adm-brand">${LOGO}<span>AuraStories <i>Admin</i></span></p>
-    <h1>Sign in</h1>
+    <h1>Administrator sign in</h1><a href="/login">Business or creator sign in</a>
     ${!configured ? html`<p class="alert">Admin access is not configured for this environment. Set ADMIN_EMAIL and ADMIN_PASSWORD_HASH as secrets.</p>` : ""}
     ${error ? html`<p class="alert" role="alert">${error}</p>` : ""}
     <label>Email<input type="email" name="email" autocomplete="username" required maxlength="254"></label>
@@ -34,12 +34,13 @@ export function loginView(error = "", configured = true): string {
 }
 
 export interface ControlData {
+  queue: { profiles:number; incomplete:number; campaigns:number; proposals:number; sent:number; failed:number; businesses:number; creators:number; completed:number };
   campaign: { name: string; status: string; target: number };
   published: number;
   apps: { type: string; status: string; n: number }[];
   recent: AppRow[];
   pipeline: { state: string; n: number }[];
-  ai: { calls: number; usd: number };
+  ai: { calls: number; tokens: number; successful: number };
 }
 
 export interface AppRow { id: string; ref: string; type: string; status: string; display_name: string; contact_name: string; email: string; city: string | null; category: string | null; locale: string; created_at: string; updated_at: string; payload_json?: string; consent_contact?: number; consent_version?: string; reviewed_by?: string | null; reviewed_at?: string | null }
@@ -51,12 +52,19 @@ export function controlCenter(a: AdminCtx, d: ControlData): string {
   const stages = ["matching", "creator_invited", "accepted", "agreement_confirmed", "brief_approved", "kit_ready", "production_scheduled", "filming", "editing", "submitted_for_review", "revision_requested", "final_approved", "published"];
   const pipe = new Map(d.pipeline.map((p) => [p.state, p.n]));
   return adminShell(a, "Control center", html`<header class="adm-head"><h1>${d.campaign.name}</h1><p>Campaign control center · status ${pill(d.campaign.status)}</p></header>
+  <section class="queue"><h2>Marketplace requests</h2>
+  <a href="/admin/market#verification">${d.queue.profiles} profiles awaiting review</a>
+  <a href="/admin/market#campaigns">${d.queue.campaigns} campaigns awaiting review</a>
+  <p>${d.queue.incomplete} unfinished profiles · ${d.queue.proposals} proposals awaiting a business decision</p>
+  <p>${d.queue.businesses} business accounts · ${d.queue.creators} creator accounts · ${d.queue.completed} completed campaigns</p>
+  <p>Proposal notices · ${d.queue.sent} accepted by provider · ${d.queue.failed} exhausted retries</p></section>
+  <h2><a href="/admin/applications">100 Stories applications</a></h2>
   <section class="kpis">
     <div><b>${d.published}</b><span>Published (counts toward ${d.campaign.target})</span></div>
     <div><b>${count(d.apps, "business")}</b><span>Business applications</span><small>${count(d.apps, "business", ["approved"])} approved · ${count(d.apps, "business", ["new"])} new</small></div>
     <div><b>${count(d.apps, "creator")}</b><span>Creator applications</span><small>${count(d.apps, "creator", ["approved"])} approved · ${count(d.apps, "creator", ["new"])} new</small></div>
     <div><b>${count(d.apps, "partner")}</b><span>Partner inquiries</span></div>
-    <div><b>${d.ai.calls}</b><span>AI calls (30 days)</span><small>$${d.ai.usd.toFixed(2)} estimated</small></div>
+    <div><b>${d.ai.calls}</b><span>AI calls (30 days)</span><small>${d.ai.successful} successful · ${d.ai.tokens} reported tokens</small></div>
   </section>
   <section class="panel"><h2>Production pipeline</h2><p class="muted">From collaboration records. Collaborations open in R1; all stages are empty until then.</p>
     <ol class="pipeline">${stages.map((s) => html`<li><b>${pipe.get(s) ?? 0}</b><span>${s.replace(/_/g, " ")}</span></li>`)}</ol></section>

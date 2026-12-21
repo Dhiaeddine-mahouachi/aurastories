@@ -131,3 +131,17 @@ AS-11–13 use the native Cloudflare Workers AI binding on staging. External API
 
 ### R6 • current staging status
 15 of 20 pilot tasks verified for review. AS-11–13 passed one live Workers AI generation plus editing and export. AS-15 stays In progress until real notification delivery from a marketplace event is verified. Retry depends on subsequent authenticated activity. AS-17–20 remain outstanding. Prior provider notes above are historical.
+
+## 2026-12-21 · Owner master backlog reconciliation
+
+P0 · FIX-01–10 in review. Production r6 matches this branch's build identifier. All five original migrations recorded. Marketplace profile submissions, editorial applications and proposals are separate records. Added queue links, distinct sign-in routes, configuration trimming and activity-based notices because production has no cron. No live account reset, payment, delivery or AI calls. Recheck sender and admin settings in staging. Use npm run test:all and npm run test:market with isolated D1.
+
+P1 · MKT-05/06/07/09 and AI-05 in review. Migration 0006 adds project messages, revisions, delivery records and previous story versions. Local marketplace journey passed, including participant isolation and restoring a previous version. Attachments, invitations, negotiation and disputes remain open.
+
+P2 · UX-01/04/06/07/08 in review. Approved stills, private workspace covers, account controls, typography, mobile metrics and contextual admin links. Fixed a collision between account navigation and the public progress bar. English, Arabic, French and Turkish account entry now retain locale. Authentication entry and Arabic direction tested at 360px. Further localization needed in project workflows and admin.
+
+P3 · AI-01/03/04/05/06 in review. Workers AI preview storage, language choice, explicit sharing, and stale-version handling tested with simulated output. Live generation remains off. Migration 0007 also adds opt-in profiles and campaign invitations (MKT-03). Browser journey verified invitation visibility.
+
+P4 · DATA-02/03/06/07 in review. Dashboard shows counts by role, completed work, proposal notification outcomes and token usage. Removed misleading zero-dollar AI estimates. Recent campaign status is scoped to verified email and matching application type.
+
+P5 · GO-01–08 open for launch review. No billing, ads, outreach or public deployment enabled by this work. See docs/R7_REVIEW.md for staging checks and gaps. All 53 supplied items are mapped into M0–M5 by the roadmap generator. Status remains open until merged and verified.

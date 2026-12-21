@@ -453,16 +453,118 @@ const EPICS = [
     "R0 go/no-go checklist sign-off",
     "R1 planning",
   ]],
+  // Owner marketplace scope. Preserve historical epic IDs and release priorities.
+  [
+    "M0",
+    "Stabilization",
+    "R0",
+    "SEC",
+    [
+      "~ FIX-01 Audit repository, branches, deployment SHA, dependencies, routes, migrations and existing tests; reconcile this backlog with evidence.",
+      "~ FIX-02 Reproduce and fix business and creator registration, login, logout, verification and recovery.",
+      "~ FIX-03 Fix admin bootstrap, password hash verification and role authorization; never log credentials.",
+      "~ FIX-04 Validate Cloudflare build, bindings, environment secrets, deployment permissions and rollback.",
+      "~ FIX-05 Trace missing requests from form to API, database, tenant-scoped query and dashboard rendering.",
+      "~ FIX-06 Validate session persistence, expiration, CSRF, rate limits and tenant isolation.",
+      "~ FIX-07 Reconcile production migrations with staging; back up before migration.",
+      "~ FIX-08 Verify Resend sender domain, delivery, retries and verification/reset links.",
+      "~ FIX-09 Repair broken routes, forms, buttons, mobile workflows, loading and error states.",
+      "~ FIX-10 Add structured logs, health checks, correlation IDs and end-to-end regression tests."
+    ]
+  ],
+  [
+    "M1",
+    "Marketplace",
+    "R1",
+    "BE",
+    [
+      "~ MKT-01 Business onboarding: brand, industry, location, goals, budget, audience, languages, assets.",
+      "~ MKT-02 Creator onboarding: portfolio, showreel, niches, equipment, rates, availability, languages, social accounts and consent.",
+      "~ MKT-03 Search, filter, sort, shortlist, invite and match creators; explain match scores.",
+      "~ MKT-04 Campaign creation, briefs, draft autosave, publishing, editing and archiving.",
+      "~ MKT-05 Requests, proposals, negotiation, acceptance, rejection and cancellation with status history.",
+      "~ MKT-06 Project workspace: milestones, deadlines, tasks, files, deliverables, revisions and approvals.",
+      "~ MKT-07 Authorized messaging, attachments, unread counts and notification preferences.",
+      "MKT-08 Reviews, disputes, reports, moderation and blocking.",
+      "~ MKT-09 Role-specific dashboards with real counts, next actions and empty states."
+    ]
+  ],
+  [
+    "M2",
+    "Cinematic experience",
+    "R2",
+    "DS",
+    [
+      "~ UX-01 Audit current brand and define tokens, typography, spacing, accessible colors and reusable components. Proposed palette: cinema black #101010, charcoal #242321, ivory #F5F0E8, amber #E6A45C, stone #A49D93; preserve approved brand assets.",
+      "~ UX-02 Landing: cinematic hero, featured stories, creator reels, process, trust and separate role CTAs.",
+      "~ UX-03 Creator discovery: editorial portfolio cards, reels, filters and public profiles.",
+      "~ UX-04 Business and creator dashboards: personalized overview, timelines, action queue, real metrics.",
+      "~ UX-05 Story Studio: moodboard, storyboard, script editor, shot list, scene cards and export.",
+      "~ UX-06 Project workspace, inbox, notifications, settings, admin and authentication screens.",
+      "~ UX-07 Mobile-first layouts, keyboard navigation, WCAG AA, reduced motion, skeletons, empty/error states.",
+      "~ UX-08 EN/AR/TR/FR translations, Arabic RTL, locale-aware currency/date formatting.",
+      "~ UX-09 Optimize responsive media, lazy loading, posters, video playback and Core Web Vitals."
+    ]
+  ],
+  [
+    "M3",
+    "AI Story Studio",
+    "R3",
+    "AI",
+    [
+      "~ AI-01 Verify Cloudflare Workers AI binding, supported model, quotas and costs; use server-side provider abstraction and optional development Ollama.",
+      "~ AI-02 Structured brief intake and brand knowledge with consent.",
+      "~ AI-03 Generate concepts, hooks, scripts, scenes, shot lists, lighting, camera direction, captions and CTAs.",
+      "~ AI-04 Generate platform-specific variants for Reels, TikTok, Shorts and ads; multilingual output.",
+      "~ AI-05 Editable versioned outputs, regenerate individual scenes, approve, export PDF/text and attach to projects.",
+      "~ AI-06 Validate structured outputs; handle timeouts, retries, quotas, prompt injection and moderation; no automatic publication.",
+      "~ AI-07 Log model, token usage, cost estimate, latency, status and user feedback without sensitive prompt leakage.",
+      "AI-08 Curate 100 original story templates by industry, objective, format and production complexity; clearly label examples."
+    ]
+  ],
+  [
+    "M4",
+    "Data and admin",
+    "R4",
+    "BE",
+    [
+      "~ DATA-01 Define schema, foreign keys, indexes, ownership, timestamps, status transitions and retention.",
+      "~ DATA-02 Entities: users, roles, sessions, businesses, creators, portfolios, social accounts, availability, campaigns, briefs, requests, proposals, projects, milestones, messages, attachments, deliverables, revisions, approvals, reviews, notifications, story templates, AI generations, payments, invoices, disputes, events, audit logs and consent records.",
+      "~ DATA-03 Admin overview: users by role, active accounts, signups, requests, conversion, projects, revenue, AI usage, errors and email delivery; define each metric and time range.",
+      "~ DATA-04 Admin searchable tables, filters, pagination, detail views, CSV exports and permission-scoped access.",
+      "~ DATA-05 Admin moderation, account suspension, disputes, template management, feature flags and audit trails.",
+      "~ DATA-06 Business metrics: campaigns, proposals, spend, deadlines, approvals and performance from verified sources.",
+      "~ DATA-07 Creator metrics: profile views, requests, acceptance, completion, ratings and earnings.",
+      "DATA-08 Event taxonomy: signup, onboarding_completed, campaign_created, request_sent, proposal_accepted, project_completed, story_generated, payment_confirmed. Deduplicate and distinguish test data.",
+      "~ DATA-09 Privacy: consent, data export/deletion, retention, signed media URLs, access logs and backup restore test."
+    ]
+  ],
+  [
+    "M5",
+    "Commercial launch",
+    "R5",
+    "PM",
+    [
+      "GO-01 Define pricing and commission; do not implement live charges until approved.",
+      "GO-02 Payment provider eligibility, invoices, refunds, webhook signature verification and idempotency.",
+      "~ GO-03 Email lifecycle: welcome, verification, request, proposal, milestone, delivery, reminders and unsubscribe where applicable.",
+      "~ GO-04 SEO, sitemap, metadata, public profiles, social sharing, landing conversion tracking with consent.",
+      "GO-05 Ads account setup, conversion event verification and test campaign; no spend without approval.",
+      "~ GO-06 Seed demo accounts and examples in isolated environment; never mix with live analytics.",
+      "~ GO-07 Legal pages, creator rights, licensing, privacy, terms, support and reporting.",
+      "GO-08 Pilot with real businesses and creators; collect feedback, fix blockers, document operations and launch checklist."
+    ]
+  ],
 ];
 
-const PRIORITY = { R0: "P0", R1: "P1", R2: "P2", R3: "P3", R4: "P3" };
+const PRIORITY = { R0: "P0", R1: "P1", R2: "P2", R3: "P3", R4: "P3", R5: "P5" };
 const rows = [];
 for (const [eid, ename, release, role, tasks] of EPICS) {
   tasks.forEach((raw, i) => {
     const mark = raw.slice(0, 2);
     const status = mark === "✓ " ? "done" : mark === "~ " ? "in_progress" : mark === "! " ? "blocked" : "todo";
     const title = status === "todo" ? raw : raw.slice(2);
-    rows.push({ id: `${eid}-${String(i + 1).padStart(2, "0")}`, epic: eid, epicName: ename, title, status, release, priority: PRIORITY[release], owner: ROLES[role] });
+    rows.push({ id: `${eid}-${String(i + 1).padStart(2, "0")}`, epic: eid, epicName: ename, title, status, release, priority: eid.startsWith("M") ? "P"+eid.slice(1) : PRIORITY[release], owner: ROLES[role] });
   });
 }
 
@@ -471,7 +573,7 @@ const summary = {
   generatedAt: new Date().toISOString().slice(0, 10),
   total: rows.length,
   byStatus: Object.fromEntries(["done", "in_progress", "blocked", "todo"].map((s) => [s, count((r) => r.status === s)])),
-  byRelease: Object.fromEntries(["R0", "R1", "R2", "R3", "R4"].map((r) => [r, { total: count((x) => x.release === r), done: count((x) => x.release === r && x.status === "done") }])),
+  byRelease: Object.fromEntries(["R0", "R1", "R2", "R3", "R4", "R5"].map((r) => [r, { total: count((x) => x.release === r), done: count((x) => x.release === r && x.status === "done") }])),
 };
 
 writeFileSync("AURASTORIES_MASTER_BACKLOG.json", JSON.stringify({ summary, epics: EPICS.map(([id, name, release, role]) => ({ id, name, release, owner: ROLES[role] })), tasks: rows }, null, 2) + "\n");
@@ -488,5 +590,5 @@ for (const [eid, ename, release, role] of EPICS) {
   md += `## ${eid} · ${ename}\n_${release} · ${ROLES[role]} · ${t.filter((x) => x.status === "done").length}/${t.length} done_\n\n`;
   md += t.map((r) => `- ${icon[r.status]} \`${r.id}\` ${r.title}`).join("\n") + "\n\n";
 }
-writeFileSync("AURASTORIES_MASTER_BACKLOG.md", md);
+writeFileSync("AURASTORIES_MASTER_BACKLOG.md", md.trimEnd()+"\n");
 console.log(JSON.stringify(summary));

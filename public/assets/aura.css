@@ -459,3 +459,28 @@ body:has(.market){background:#111511}
 .market :focus-visible{outline:3px solid #e1e100;outline-offset:3px}
 .market form:not(:has(button)){display:none}
 .market .eyebrow{color:var(--sage)}
+
+/* Workspace cover uses approved editorial stills. Keep type clear of the focal point. */
+.market{max-width:1040px;padding-block:clamp(90px,12vh,146px)}
+.market-cover{display:grid;isolation:isolate;position:relative;min-height:clamp(210px,28vw,330px);align-items:end;overflow:hidden;border-radius:24px;padding:clamp(20px,4vw,48px);background:var(--forest-deep)}
+.market-cover picture,.market-cover:after{position:absolute;inset:0;z-index:-2}
+.market-cover img{height:100%;width:100%;object-fit:cover;object-position:50% 42%}
+.market-cover:after{content:"";z-index:-1;background:linear-gradient(0deg,rgba(8,17,12,.97),rgba(8,17,12,.55) 68%,rgba(8,17,12,.15))}
+.market-cover h1{font-family:var(--f-display);margin:10px 0;color:var(--ivory)}
+.market-cover .eyebrow{color:var(--aura)}
+.market-cover p{margin:0;white-space:normal}
+.market-pitch{font:italic 400 clamp(1.4rem,2vw,2rem)/1.2 var(--f-serif)}
+.market:has(input[type=password]){max-width:690px}
+.market .account-row{padding:16px 20px;background:transparent}
+.account-row span{margin-inline-end:auto;color:var(--sage)}
+.market .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-block:24px}
+.market .stats>div{background:var(--forest-deep);padding:clamp(10px,2vw,24px);color:var(--sage);font-size:var(--t-sm);border-radius:14px}
+.market .stats b{display:block;font:700 var(--t-lg)/1.25 var(--f-display);color:var(--ivory);font-variant-numeric:tabular-nums}
+.market summary{padding-block:8px;text-decoration:none;font-weight:600}
+.market .discussion>div{border-inline-start:2px solid var(--sage);padding-inline-start:14px}
+.market .discussion small{color:var(--sage)}
+.market textarea[name=story]{min-height:45vh;line-height:1.65;resize:vertical}
+.market :is(label,form,section,article,details,.market-cover>div){min-width:0}
+.market [id]{scroll-margin-top:110px}
+[dir=rtl] .market :is(h1,.market-pitch){font-family:var(--f-ui);font-style:normal;letter-spacing:normal;line-height:1.45}
+@media(max-width:520px){.market .stats{grid-template-columns:1fr}.market .stats>div{display:flex;gap:14px;align-items:center}.market .btn{width:100%}}

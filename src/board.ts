@@ -133,6 +133,38 @@ export async function change(env: Env, f: FormData, m: Row) {
         uid,
       );
   }
+  if (op === "message" || (op === "revision" && m.role === "business")) {
+    stmt = q(
+      `INSERT INTO project_notes(brief,author,kind,body)
+      SELECT b.id,?,?,? FROM briefs b JOIN bids a ON a.brief=b.id AND a.result='accepted'
+      WHERE b.id=? AND ? IN (b.owner,a.creator) AND b.status IN ('selected','agreed','delivered')
+      AND (?='message' OR (b.owner=? AND b.status='delivered'))
+      AND b.owner IN (${active}) AND a.creator IN (${active})`,
+      uid,
+      op,
+      field(f, "body", 2000),
+      id,
+      uid,
+      op,
+      uid,
+    );
+  }
+  if (m.role === "creator" && id === uid && op === "listCreator")
+    stmt = q("INSERT OR IGNORE INTO creator_directory(creator) VALUES(?)", uid);
+  if (m.role === "creator" && id === uid && op === "unlistCreator")
+    stmt = q("DELETE FROM creator_directory WHERE creator=?", uid);
+  if (m.role === "business" && op === "invite")
+    stmt = q(
+      `INSERT INTO invitations(brief,creator)
+      SELECT b.id,d.creator FROM briefs b CROSS JOIN creator_directory d
+      WHERE b.id=? AND b.owner=? AND b.status='published' AND b.due>date('now')
+      AND d.creator=? AND d.creator IN (${active})
+      AND NOT EXISTS(SELECT 1 FROM bids WHERE brief=b.id AND creator=d.creator)
+      ON CONFLICT DO NOTHING`,
+      id,
+      uid,
+      field(f, "recipient", 64),
+    );
   if (!stmt) fail();
   const [result] = await env.DB.batch([
     stmt,
@@ -192,6 +224,42 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
     `SELECT b.*,m.profile,m.review FROM bids b JOIN members m ON m.id=b.creator JOIN briefs c ON b.brief=c.id WHERE ${admin ? "1" : owner ? "owner=?" : "creator=?"}`,
     ...(admin ? [] : [uid]),
   );
+  const notes = admin
+    ? []
+    : await rows(
+        `SELECT n.*,m.role FROM project_notes n
+    JOIN members m ON n.author=m.id JOIN briefs b ON b.id=n.brief
+    JOIN bids a ON a.brief=b.id AND a.result='accepted'
+    WHERE ? IN (b.owner,a.creator) ORDER BY n.id`,
+        uid,
+      );
+  const history = owner
+    ? await rows(
+        `SELECT v.brief,v.revision,v.archived FROM story_versions v
+    JOIN briefs b ON b.id=v.brief WHERE b.owner=? ORDER BY v.revision DESC`,
+        uid,
+      )
+    : [];
+  const previews = owner
+    ? await rows(
+        `SELECT p.brief,p.body FROM story_previews p JOIN briefs b ON b.id=p.brief
+    WHERE b.owner=? AND b.revision=p.revision`,
+        uid,
+      )
+    : [];
+  const directory = owner
+    ? await rows(`SELECT m.id,m.profile FROM members m JOIN creator_directory d ON d.creator=m.id
+    WHERE m.role='creator' AND m.id IN (${active}) ORDER BY json_extract(m.profile,'$.name')`)
+    : creator
+      ? await rows("SELECT creator FROM creator_directory WHERE creator=?", uid)
+      : [];
+  const invites = admin
+    ? []
+    : await rows(
+        `SELECT i.brief,i.creator FROM invitations i JOIN briefs b ON b.id=i.brief
+    WHERE ${owner ? "b.owner" : "i.creator"}=?`,
+        uid,
+      );
   const cards = briefs
     .map((b) => {
       const d = JSON.parse(b.details!) as Row,
@@ -208,10 +276,61 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
       return html`<article>
         <p class="eyebrow">${b.company} / ${s}</p>
         <h2>${d.title}</h2>
+        ${creator && invites.some((i) => i.brief === id) ? html`<p>Invited by ${b.company}</p>` : ""}
+        ${
+          owner &&
+          s === "published" &&
+          b.due! > new Date().toISOString().slice(0, 10)
+            ? html`<details>
+                <summary>Find creators · ${directory.length}</summary>
+                ${
+                  !directory.length
+                    ? html`<p>No approved creators have opted in yet.</p>`
+                    : directory.map((person) => {
+                        const p = JSON.parse(person.profile!) as Row;
+                        const matched = ["city", "niche"].filter(
+                          (k) => d[k]?.toLowerCase() === p[k]?.toLowerCase(),
+                        );
+                        return html`<section>
+                          <h3>${p.name}</h3>
+                          <p>${p.city} · ${p.niche}</p>
+                          <p>${p.bio}</p>
+                          <a
+                            href="${p.portfolio}"
+                            target="_blank"
+                            rel="noreferrer"
+                            >Portfolio</a
+                          >
+                          ${matched.length ? html`<p>Matches your ${matched.join(" and ")}</p>` : ""}
+                          ${
+                            apps.some((a) => a.creator === person.id)
+                              ? "Applied"
+                              : invites.some(
+                                    (i) =>
+                                      i.brief === id && i.creator === person.id,
+                                  )
+                                ? "Invited"
+                                : html`<form method="post">
+                                    ${keys(id)}${hidden("recipient", person.id!)}${button("invite", "Invite to apply")}
+                                  </form>`
+                          }
+                        </section>`;
+                      })
+                }
+              </details>`
+            : ""
+        }
         <p>${d.niche} · ${d.city} · ${d.budget} TRY · Due ${d.due}</p>
         <p>${d.brief}</p>
         <p>Deliverables · ${d.deliverables}</p>
-        ${studio(b, owner, creator && winner, env)}
+        ${studio(
+          b,
+          owner,
+          creator && winner,
+          env,
+          history.filter((v) => v.brief === id),
+          previews.find((v) => v.brief === id)?.body,
+        )}
         <p>Rights · ${d.rights}</p>
         ${owner && ["draft", "rejected"].includes(s) && !apps.length ? edit(d, id) : ""}
         <form method="post">
@@ -244,8 +363,35 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
                   ${creator && s === "agreed" ? html`${input("delivery", "Delivery link", "", "url", 500)}${button("deliver", "Submit delivery")}` : ""}
                   ${owner && s === "delivered" ? button("complete", "Approve and complete") : ""}
                   ${admin && s === "completed" && b.payment === "unpaid" ? html`${input("receipt", "Verified payment evidence reference")}${button("paid", "Record confirmed payment")}` : ""}
-                  ${admin ? b.receipt : ""}
-                </form>`
+                </form>
+                ${
+                  !admin
+                    ? html`<section class="discussion">
+                        <h3>Project conversation</h3>
+                        ${notes
+                          .filter((n) => n.brief === id)
+                          .map(
+                            (n) =>
+                              html`<div>
+                                <small
+                                  >${n.author === uid ? "You" : n.role} ·
+                                  ${n.created} UTC · ${n.kind}</small
+                                >
+                                <p dir="auto">${n.body}</p>
+                              </div>`,
+                          )}
+                        ${
+                          s !== "completed"
+                            ? html`<form method="post">
+                                ${keys(id)}${input("body", "Message or feedback", "", "area", 2000)}
+                                ${button("message", "Send message")}${owner && s === "delivered" ? button("revision", "Request revision") : ""}
+                              </form>`
+                            : ""
+                        }
+                      </section>`
+                    : ""
+                }
+                ${admin ? b.receipt : ""} `
             : ""
         }
       </article>`;
@@ -259,17 +405,51 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
               ${bids.length} proposals ·
               ${briefs.filter((b) => b.status === "completed").length} completed
             </p>
-            <h2>Verification</h2>
+            <h2 id="verification">Verification</h2>
             ${members.map(
               (u) =>
                 html`<details>
-                  <summary>${u.email} · ${u.role} · ${u.review}</summary>
+                  <summary>
+                    ${u.email} · ${u.role} ·
+                    ${u.profile ? u.review : "Incomplete profile"}
+                  </summary>
                   ${profile(u.profile!)}
                   <form method="post">
                     ${keys(u.id!)}${u.profile ? button("approved", "Verify and approve") : ""}${button("rejected", "Reject")}${button("suspended", "Suspend")}
                   </form>
                 </details>`,
             )}`
+        : ""
+    }
+    ${
+      !admin
+        ? html`<div class="stats">
+            <div>
+              <b>${briefs.length}</b
+              >${creator ? "Available or applied" : "Campaigns"}
+            </div>
+            <div>
+              <b>${bids.filter((a) => a.result === "submitted").length}</b>Open
+              proposals
+            </div>
+            <div>
+              <b
+                >${briefs.filter((b) => b.status === "completed" && bids.some((a) => a.brief === b.id && a.result === "accepted")).length}</b
+              >Completed
+            </div>
+          </div>`
+        : ""
+    }
+    ${
+      creator
+        ? html`<form method="post">
+            ${keys(uid)}
+            <p>
+              Let approved businesses see your name, city, niche, bio and
+              portfolio to invite you to published campaigns.
+            </p>
+            ${directory.length ? button("unlistCreator", "Leave creator directory") : button("listCreator", "Join creator directory")}
+          </form>`
         : ""
     }
     ${owner ? edit() : ""}${
@@ -281,6 +461,6 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
           </form>`
         : ""
     }
-    <h2>Campaigns</h2>
+    <h2 id="campaigns">Campaigns</h2>
     ${cards.length ? cards : html`<p>No campaigns to show yet.</p>`}`;
 }

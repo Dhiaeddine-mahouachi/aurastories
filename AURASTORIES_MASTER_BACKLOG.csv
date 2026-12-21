@@ -344,3 +344,56 @@ E50-01,E50,Release management,Changelog,done,R0,P0,Product
 E50-02,E50,Release management,Progress report,done,R0,P0,Product
 E50-03,E50,Release management,R0 go/no-go checklist sign-off,todo,R0,P0,Product
 E50-04,E50,Release management,R1 planning,todo,R0,P0,Product
+M0-01,M0,Stabilization,"FIX-01 Audit repository, branches, deployment SHA, dependencies, routes, migrations and existing tests; reconcile this backlog with evidence.",in_progress,R0,P0,Security
+M0-02,M0,Stabilization,"FIX-02 Reproduce and fix business and creator registration, login, logout, verification and recovery.",in_progress,R0,P0,Security
+M0-03,M0,Stabilization,"FIX-03 Fix admin bootstrap, password hash verification and role authorization; never log credentials.",in_progress,R0,P0,Security
+M0-04,M0,Stabilization,"FIX-04 Validate Cloudflare build, bindings, environment secrets, deployment permissions and rollback.",in_progress,R0,P0,Security
+M0-05,M0,Stabilization,"FIX-05 Trace missing requests from form to API, database, tenant-scoped query and dashboard rendering.",in_progress,R0,P0,Security
+M0-06,M0,Stabilization,"FIX-06 Validate session persistence, expiration, CSRF, rate limits and tenant isolation.",in_progress,R0,P0,Security
+M0-07,M0,Stabilization,FIX-07 Reconcile production migrations with staging; back up before migration.,in_progress,R0,P0,Security
+M0-08,M0,Stabilization,"FIX-08 Verify Resend sender domain, delivery, retries and verification/reset links.",in_progress,R0,P0,Security
+M0-09,M0,Stabilization,"FIX-09 Repair broken routes, forms, buttons, mobile workflows, loading and error states.",in_progress,R0,P0,Security
+M0-10,M0,Stabilization,"FIX-10 Add structured logs, health checks, correlation IDs and end-to-end regression tests.",in_progress,R0,P0,Security
+M1-01,M1,Marketplace,"MKT-01 Business onboarding: brand, industry, location, goals, budget, audience, languages, assets.",in_progress,R1,P1,Backend
+M1-02,M1,Marketplace,"MKT-02 Creator onboarding: portfolio, showreel, niches, equipment, rates, availability, languages, social accounts and consent.",in_progress,R1,P1,Backend
+M1-03,M1,Marketplace,"MKT-03 Search, filter, sort, shortlist, invite and match creators; explain match scores.",in_progress,R1,P1,Backend
+M1-04,M1,Marketplace,"MKT-04 Campaign creation, briefs, draft autosave, publishing, editing and archiving.",in_progress,R1,P1,Backend
+M1-05,M1,Marketplace,"MKT-05 Requests, proposals, negotiation, acceptance, rejection and cancellation with status history.",in_progress,R1,P1,Backend
+M1-06,M1,Marketplace,"MKT-06 Project workspace: milestones, deadlines, tasks, files, deliverables, revisions and approvals.",in_progress,R1,P1,Backend
+M1-07,M1,Marketplace,"MKT-07 Authorized messaging, attachments, unread counts and notification preferences.",in_progress,R1,P1,Backend
+M1-08,M1,Marketplace,"MKT-08 Reviews, disputes, reports, moderation and blocking.",todo,R1,P1,Backend
+M1-09,M1,Marketplace,"MKT-09 Role-specific dashboards with real counts, next actions and empty states.",in_progress,R1,P1,Backend
+M2-01,M2,Cinematic experience,"UX-01 Audit current brand and define tokens, typography, spacing, accessible colors and reusable components. Proposed palette: cinema black #101010, charcoal #242321, ivory #F5F0E8, amber #E6A45C, stone #A49D93; preserve approved brand assets.",in_progress,R2,P2,Design
+M2-02,M2,Cinematic experience,"UX-02 Landing: cinematic hero, featured stories, creator reels, process, trust and separate role CTAs.",in_progress,R2,P2,Design
+M2-03,M2,Cinematic experience,"UX-03 Creator discovery: editorial portfolio cards, reels, filters and public profiles.",in_progress,R2,P2,Design
+M2-04,M2,Cinematic experience,"UX-04 Business and creator dashboards: personalized overview, timelines, action queue, real metrics.",in_progress,R2,P2,Design
+M2-05,M2,Cinematic experience,"UX-05 Story Studio: moodboard, storyboard, script editor, shot list, scene cards and export.",in_progress,R2,P2,Design
+M2-06,M2,Cinematic experience,"UX-06 Project workspace, inbox, notifications, settings, admin and authentication screens.",in_progress,R2,P2,Design
+M2-07,M2,Cinematic experience,"UX-07 Mobile-first layouts, keyboard navigation, WCAG AA, reduced motion, skeletons, empty/error states.",in_progress,R2,P2,Design
+M2-08,M2,Cinematic experience,"UX-08 EN/AR/TR/FR translations, Arabic RTL, locale-aware currency/date formatting.",in_progress,R2,P2,Design
+M2-09,M2,Cinematic experience,"UX-09 Optimize responsive media, lazy loading, posters, video playback and Core Web Vitals.",in_progress,R2,P2,Design
+M3-01,M3,AI Story Studio,"AI-01 Verify Cloudflare Workers AI binding, supported model, quotas and costs; use server-side provider abstraction and optional development Ollama.",in_progress,R3,P3,AI
+M3-02,M3,AI Story Studio,AI-02 Structured brief intake and brand knowledge with consent.,in_progress,R3,P3,AI
+M3-03,M3,AI Story Studio,"AI-03 Generate concepts, hooks, scripts, scenes, shot lists, lighting, camera direction, captions and CTAs.",in_progress,R3,P3,AI
+M3-04,M3,AI Story Studio,"AI-04 Generate platform-specific variants for Reels, TikTok, Shorts and ads; multilingual output.",in_progress,R3,P3,AI
+M3-05,M3,AI Story Studio,"AI-05 Editable versioned outputs, regenerate individual scenes, approve, export PDF/text and attach to projects.",in_progress,R3,P3,AI
+M3-06,M3,AI Story Studio,"AI-06 Validate structured outputs; handle timeouts, retries, quotas, prompt injection and moderation; no automatic publication.",in_progress,R3,P3,AI
+M3-07,M3,AI Story Studio,"AI-07 Log model, token usage, cost estimate, latency, status and user feedback without sensitive prompt leakage.",in_progress,R3,P3,AI
+M3-08,M3,AI Story Studio,"AI-08 Curate 100 original story templates by industry, objective, format and production complexity; clearly label examples.",todo,R3,P3,AI
+M4-01,M4,Data and admin,"DATA-01 Define schema, foreign keys, indexes, ownership, timestamps, status transitions and retention.",in_progress,R4,P4,Backend
+M4-02,M4,Data and admin,"DATA-02 Entities: users, roles, sessions, businesses, creators, portfolios, social accounts, availability, campaigns, briefs, requests, proposals, projects, milestones, messages, attachments, deliverables, revisions, approvals, reviews, notifications, story templates, AI generations, payments, invoices, disputes, events, audit logs and consent records.",in_progress,R4,P4,Backend
+M4-03,M4,Data and admin,"DATA-03 Admin overview: users by role, active accounts, signups, requests, conversion, projects, revenue, AI usage, errors and email delivery; define each metric and time range.",in_progress,R4,P4,Backend
+M4-04,M4,Data and admin,"DATA-04 Admin searchable tables, filters, pagination, detail views, CSV exports and permission-scoped access.",in_progress,R4,P4,Backend
+M4-05,M4,Data and admin,"DATA-05 Admin moderation, account suspension, disputes, template management, feature flags and audit trails.",in_progress,R4,P4,Backend
+M4-06,M4,Data and admin,"DATA-06 Business metrics: campaigns, proposals, spend, deadlines, approvals and performance from verified sources.",in_progress,R4,P4,Backend
+M4-07,M4,Data and admin,"DATA-07 Creator metrics: profile views, requests, acceptance, completion, ratings and earnings.",in_progress,R4,P4,Backend
+M4-08,M4,Data and admin,"DATA-08 Event taxonomy: signup, onboarding_completed, campaign_created, request_sent, proposal_accepted, project_completed, story_generated, payment_confirmed. Deduplicate and distinguish test data.",todo,R4,P4,Backend
+M4-09,M4,Data and admin,"DATA-09 Privacy: consent, data export/deletion, retention, signed media URLs, access logs and backup restore test.",in_progress,R4,P4,Backend
+M5-01,M5,Commercial launch,GO-01 Define pricing and commission; do not implement live charges until approved.,todo,R5,P5,Product
+M5-02,M5,Commercial launch,"GO-02 Payment provider eligibility, invoices, refunds, webhook signature verification and idempotency.",todo,R5,P5,Product
+M5-03,M5,Commercial launch,"GO-03 Email lifecycle: welcome, verification, request, proposal, milestone, delivery, reminders and unsubscribe where applicable.",in_progress,R5,P5,Product
+M5-04,M5,Commercial launch,"GO-04 SEO, sitemap, metadata, public profiles, social sharing, landing conversion tracking with consent.",in_progress,R5,P5,Product
+M5-05,M5,Commercial launch,"GO-05 Ads account setup, conversion event verification and test campaign; no spend without approval.",todo,R5,P5,Product
+M5-06,M5,Commercial launch,GO-06 Seed demo accounts and examples in isolated environment; never mix with live analytics.,in_progress,R5,P5,Product
+M5-07,M5,Commercial launch,"GO-07 Legal pages, creator rights, licensing, privacy, terms, support and reporting.",in_progress,R5,P5,Product
+M5-08,M5,Commercial launch,"GO-08 Pilot with real businesses and creators; collect feedback, fix blockers, document operations and launch checklist.",todo,R5,P5,Product

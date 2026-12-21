@@ -1,4 +1,7 @@
-import { processStagingMail } from "./mail";
+import { localePath, splitLocale } from "./i18n";
+import { picture } from "./media";
+import { BUILD } from "./build";
+import { processMarketMail } from "./mail";
 import { issue, redeem, mailEnabled, readiness } from "./account";
 import { storyAction } from "./story";
 import type { Env } from "./env";
@@ -61,7 +64,7 @@ const cookie = (token: string) =>
   token +
   "; Path=/; Secure; SameSite=Lax; HttpOnly; Max-Age=" +
   (token ? 43200 : 0);
-function go(path = "/dashboard", session?: string) {
+function redirectTo(path = "/dashboard", session?: string) {
   const headers = new Headers({ location: path, "cache-control": "no-store" });
   if (session !== undefined) headers.set("set-cookie", cookie(session));
   return new Response(null, { status: 303, headers });
@@ -78,25 +81,36 @@ export async function marketplace(
     admin = path === "/admin/market",
     post = req.method === "POST";
   if (!post && !["GET", "HEAD"].includes(req.method)) fail(405);
+  const locale = splitLocale(url.pathname).locale;
+  const local = (p: string) =>
+    p.startsWith("/admin") ? p : localePath(locale, p);
+  const go = (p: string, session?: string) => redirectTo(local(p), session);
   const c = ctx(
-    "en",
+    locale,
     path,
     env.PUBLIC_ORIGIN,
     env.PARENT_ORIGIN,
     nonce,
     env.APP_ENV,
   );
+  const t = c.t.market;
   const page = (title: string, content: SafeHtml, status = 200) =>
     new Response(
       layout(c, {
         title,
         noindex: true,
         body: html`<section class="market wrap">
-          <p class="eyebrow">AuraStories / Workspace</p>
-          <h1>${title}</h1>
+          <header class="market-cover">
+            ${picture(path === "/login" ? "still-editor" : path === "/register" && url.searchParams.get("role") === "business" ? "still-potter-hands" : "still-filmmaker", { eager: true, altOverride: "" })}
+            <div>
+              <p class="eyebrow">AuraStories / ${t.workspace}</p>
+              <h1>${title}</h1>
+              ${auth ? html`<p class="market-pitch">${t.pitch}</p>` : ""}
+            </div>
+          </header>
           ${content}
         </section>`,
-      }).replaceAll("__BUILD__", "market3"),
+      }).replaceAll("__BUILD__", BUILD),
       {
         status,
         headers: {
@@ -145,8 +159,8 @@ export async function marketplace(
               Email delivery is currently disabled. Contact the team for
               assistance.
             </p>
-            <a href="/contact">Contact support</a> ·
-            <a href="/login">Sign in</a>`,
+            <a href="${local("/contact")}">Contact support</a> ·
+            <a href="${local("/login")}">Sign in</a>`,
         );
       if (post) {
         const email = field(f, "email", 254).toLowerCase();
@@ -173,7 +187,7 @@ export async function marketplace(
           html`<p role="status">
               ${reset ? "Password updated. Sign in again." : "Email confirmed. Profile approval is separate."}
             </p>
-            <a href="${reset ? "/login" : "/dashboard"}">Continue</a>`,
+            <a href="${local(reset ? "/login" : "/dashboard")}">Continue</a>`,
         );
       }
       const emailInput = input("email", "Account email", "", "email", 254);
@@ -186,33 +200,33 @@ export async function marketplace(
           <form method="post">
             ${emailInput}${input("code", "Single-use code", "", "text", 32)}${reset ? input("password", "New password · 12 or more characters", "", "password", 128) : ""}${button("confirm", title)}
           </form>
-          <a href="/login">Sign in</a>`,
+          <a href="${local("/login")}">Sign in</a>`,
       );
     }
     if (auth) {
       if (!post)
         return page(
-          signup ? "Join AuraStories" : "Welcome back",
+          signup ? t.join : t.welcome,
           html`<form method="post">
             ${
               signup
                 ? html`<label
-                    >Account<select name="role">
-                      <option value="business">Business</option>
+                    >${t.role}<select name="role">
+                      <option value="business">${t.company}</option>
                       <option
                         value="creator"
                         ${url.searchParams.get("role") === "creator" ? "selected" : ""}
                       >
-                        Creator
+                        ${t.creator}
                       </option>
                     </select></label
                   >`
                 : ""
-            }${input("email", "Email", "", "email", 254)}${input("password", "Password · 12 or more characters", "", "password", 128)}${button("auth", signup ? "Create account" : "Sign in")}<a
-              href="${signup ? "/login" : "/register"}"
-              >${signup ? "Already registered? Sign in" : "Create an account"}</a
+            }${input("email", t.email, "", "email", 254)}${input("password", t.password, "", "password", 128)}${button("auth", signup ? t.signup : t.signin)}<a
+              href="${local(signup ? "/login" : "/register")}"
+              >${signup ? t.registered : t.signup}</a
             >
-            ${!signup ? html`<a href="/forgot-password">Forgot password?</a>` : ""}
+            ${!signup ? html`<a href="${local("/forgot-password")}">${t.forgot}</a><a href="/admin">${t.admin}</a>` : ""}
           </form>`,
         );
       const email = field(f, "email", 254).toLowerCase(),
@@ -245,7 +259,10 @@ export async function marketplace(
           .first<Row>();
         if (!row) await hashPassword(pw);
         if (!row || !(await verifyPassword(pw, row.digest!)))
-          fail(401, "Check your credentials or contact support.");
+          fail(
+            401,
+            "Sign-in failed. Check your email and password. A campaign application does not create a workspace account.",
+          );
         id = row.id!;
       }
       const session = randomToken();
@@ -270,7 +287,7 @@ export async function marketplace(
       if (!a) return go("/admin");
       if (post) {
         await change(env, f, { id: a.email, role: "admin" });
-        processStagingMail(env, execution);
+        processMarketMail(env, execution);
         return go(path);
       }
       return page(
@@ -317,25 +334,38 @@ export async function marketplace(
           .run();
       } else {
         if (m.review !== "approved") fail();
-        if (["generate", "saveStory", "export"].includes(op)) {
+        if (["generate", "saveStory", "export", "restore"].includes(op)) {
           const file = await storyAction(env, m, f, op);
           if (file) return file;
         } else await change(env, f, m);
       }
-      processStagingMail(env, execution);
+      processMarketMail(env, execution);
       return go("/dashboard?saved=1");
     }
     if (m.review === "approved" && path === "/dashboard")
-      processStagingMail(env, execution);
+      processMarketMail(env, execution);
+    const applications =
+      m.email_verified_at && path === "/dashboard"
+        ? await applicationHistory(db, m)
+        : [];
     const profile = JSON.parse(m.profile || "{}");
     return page(
-      creator ? "Creator workspace" : "Business workspace",
-      html`<form method="post" class="bar">
+      creator ? t.creatorTitle : t.businessTitle,
+      html`<form method="post" class="account-row">
           <span>Account · ${m.review}</span
-          ><a href="/onboarding">Edit profile</a>${button("logout", "Sign out")}
+          ><a href="${local("/onboarding")}">${t.edit}</a
+          >${button("logout", t.logout)}
         </form>
-        ${m.email_verified_at ? html`<p>Email verified</p>` : mailEnabled(env) ? html`<a href="/verify-email">Verify email for notifications</a>` : ""}
-        ${url.searchParams.has("saved") ? html`<p role="status">Changes saved.</p>` : ""}
+        ${m.email_verified_at ? html`<p>Email verified</p>` : mailEnabled(env) ? html`<a href="${local("/verify-email")}">Verify email for notifications</a>` : ""}
+        ${
+          applications.length
+            ? html`<section>
+                <h2>100 Stories applications</h2>
+                ${applications.map((a) => html`<p>${a.ref} · ${a.status} · ${a.created_at} UTC</p>`)}
+              </section>`
+            : ""
+        }
+        ${url.searchParams.has("saved") ? html`<p role="status">${t.saved}</p>` : ""}
         ${
           !m.profile || path === "/onboarding"
             ? html`<form method="post">
@@ -345,16 +375,13 @@ export async function marketplace(
                   access pauses during review.
                 </p>
                 ${fields.map((k) => input(k, k === "name" && !creator ? "Company name" : k[0]!.toUpperCase() + k.slice(1), profile[k], ["portfolio", "social"].includes(k) ? "url" : k === "bio" ? "area" : "text", 500))}${button("profile", "Save profile")}<a
-                  href="/dashboard"
+                  href="${local("/dashboard")}"
                   >Workspace</a
                 >
               </form>`
             : m.review === "approved"
               ? await board(env, m, url, "")
-              : html`<p>
-                  Your profile is awaiting verification. Return here after admin
-                  review.
-                </p>`
+              : html`<p>${t.wait}</p>`
         }`,
     );
   } catch (e) {
@@ -362,9 +389,24 @@ export async function marketplace(
       return page(
         "Please check",
         html`<p role="alert">${e.message}</p>
-          <a href="${path}">Try again</a>`,
+          <a href="${local(path)}">Try again</a>
+          ${path === "/login" ? html`<p><a href="${local("/forgot-password")}">Reset password</a> · <a href="${local("/register")}">Create account</a> · <a href="/admin">${t.admin}</a></p>` : ""}`,
         e.status,
       );
     throw e;
   }
+}
+
+export async function applicationHistory(db: D1Database, m: Row) {
+  return (
+    await db
+      .prepare(
+        `SELECT a.ref,a.status,a.created_at FROM applications a
+           JOIN users u ON a.email=u.email COLLATE NOCASE
+           WHERE u.id=? AND u.email_verified_at IS NOT NULL AND a.type=? AND a.campaign_id='100-stories'
+           ORDER BY a.created_at DESC LIMIT 10`,
+      )
+      .bind(m.id, m.role)
+      .all<Row>()
+  ).results;
 }

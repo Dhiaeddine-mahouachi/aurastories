@@ -56,6 +56,24 @@ const post = async (p, form, path = "/dashboard", origin = base) =>
   ).status();
 try {
   const landing = await page(360);
+  for (const [lang, title] of [
+    ["ar", "أهلًا بعودتك"],
+    ["fr", "Bon retour"],
+    ["tr", "Tekrar hoş geldin"],
+  ]) {
+    await landing.goto("/" + lang + "/dashboard");
+    assert.equal(new URL(landing.url()).pathname, "/" + lang + "/login");
+    assert.equal(
+      await landing.locator("html").getAttribute("dir"),
+      lang === "ar" ? "rtl" : "ltr",
+    );
+    assert.equal(await landing.locator("h1").innerText(), title);
+    assert.ok(
+      await landing.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
   for (const path of ["/forgot-password", "/verify-email"]) {
     await landing.goto(path);
     assert.match(
@@ -91,7 +109,12 @@ try {
   await a.goto("/admin");
   await fill(a, { email: "admin@aurastories.test", password });
   await a.click("button[type=submit]");
-  await a.goto("/admin/market");
+  assert.match(
+    await a.innerText("body"),
+    /2 business accounts · 2 creator accounts/,
+  );
+  await a.getByText("4 profiles awaiting review").click();
+  assert.equal(new URL(a.url()).pathname, "/admin/market");
   assert.equal(
     await post(a, { op: "approved", id: "bad" }, "/admin/market"),
     403,
@@ -143,9 +166,24 @@ try {
     }),
     409,
   );
+  await b.getByText("Story studio").click();
+  await b.fill("[name=story]", "Alternate cut");
+  await click(b, "saveStory");
+  await b.getByText("Story studio").click();
+  await click(b, "restore");
+  assert.equal(await b.locator("[name=story]").inputValue(), "Private concept");
   await click(b, "publish");
   await a.reload();
   await click(a, "published");
+  await c.goto("/dashboard");
+  await click(c, "listCreator");
+  await b.reload();
+  await b.getByText("Find creators · 1").click();
+  await click(b, "invite");
+  await c.reload();
+  assert.match(await c.innerText("body"), /Invited by/);
+  await d.goto("/dashboard");
+  assert.doesNotMatch(await d.innerText("body"), /Invited by/);
   for (const p of [c, d]) {
     await p.goto("/dashboard?filter=food");
     assert.ok(!(await p.innerText("body")).includes("private contact"));
@@ -184,8 +222,24 @@ try {
   assert.equal(await post(loser, { id, op: "agree" }), 409);
   assert.ok((await winner.content()).includes("Private concept"));
   assert.ok(!(await loser.content()).includes("Private concept"));
+  assert.equal(
+    await post(loser, { id, op: "message", body: "uninvited" }),
+    409,
+  );
+  await fill(winner, { body: "Private production note" });
+  await click(winner, "message");
+  await loser.reload();
+  assert.ok(!(await loser.content()).includes("Private production note"));
   await click(winner, "agree");
   await fill(winner, { delivery: "https://example.org/work" });
+  await click(winner, "deliver");
+  await b.reload();
+  assert.match(await b.innerText("body"), /Private production note/);
+  await fill(b, { body: "Please adjust the closing shot" });
+  await click(b, "revision");
+  await winner.reload();
+  assert.match(await winner.innerText("body"), /adjust the closing shot/);
+  await fill(winner, { delivery: "https://example.org/final" });
   await click(winner, "deliver");
   await b.reload();
   await click(b, "complete");

@@ -1,3 +1,4 @@
+import { BUILD } from "../build";
 import type { Env } from "../env";
 import { ApiError } from "../lib/http";
 import { currentAdmin, login, logout, requireAdminWrite, type AdminSession } from "./admin-auth";
@@ -7,7 +8,7 @@ import { audit } from "../lib/audit";
 import { cleanText } from "../lib/validate";
 
 const page = (body: string, status = 200, headers: Record<string, string> = {}) =>
-  new Response(body.replaceAll("__BUILD__", "admin"), { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...headers } });
+  new Response(body.replaceAll("__BUILD__", BUILD), { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...headers } });
 const redirect = (to: string, headers: Record<string, string> = {}) => new Response(null, { status: 303, headers: { location: to, ...headers } });
 
 const PLANNED: Record<string, string> = {
@@ -97,16 +98,27 @@ export async function handleAdmin(req: Request, env: Env, nonce: string): Promis
   if (req.method !== "GET") throw new ApiError(405, "Method not allowed.");
 
   if (path === "/admin") {
-    const [camp, pub, apps, recent, pipe, ai] = await env.DB.batch([
+    const [camp, pub, apps, recent, pipe, ai, queue] = await env.DB.batch([
       env.DB.prepare("SELECT name, status, target_stories FROM campaigns WHERE id = '100-stories'"),
       env.DB.prepare("SELECT COUNT(*) AS n FROM stories WHERE campaign_id = '100-stories' AND status = 'published' AND rights_approved = 1 AND consent_complete = 1"),
       env.DB.prepare("SELECT type, status, COUNT(*) AS n FROM applications GROUP BY type, status"),
       env.DB.prepare("SELECT * FROM applications ORDER BY created_at DESC LIMIT 8"),
       env.DB.prepare("SELECT state, COUNT(*) AS n FROM collaborations WHERE campaign_id = '100-stories' GROUP BY state"),
-      env.DB.prepare("SELECT COUNT(*) AS calls, COALESCE(SUM(usd_estimate),0) AS usd FROM ai_usage WHERE at > datetime('now','-30 days')"),
+      env.DB.prepare("SELECT COUNT(*) AS calls, COALESCE(SUM(input_tokens+output_tokens),0) AS tokens, COUNT(CASE WHEN outcome='ok' THEN 1 END) AS successful FROM ai_usage WHERE at > datetime('now','-30 days')"),
+      env.DB.prepare(`SELECT
+        (SELECT count(*) FROM members WHERE review='pending' AND profile IS NOT NULL) profiles,
+        (SELECT count(*) FROM members WHERE review='pending' AND profile IS NULL) incomplete,
+        (SELECT count(*) FROM briefs WHERE status='pending') campaigns,
+        (SELECT count(*) FROM bids WHERE result='submitted') proposals,
+        (SELECT count(*) FROM market_mail WHERE sent IS NOT NULL) sent,
+        (SELECT count(*) FROM market_mail WHERE sent IS NULL AND attempts>=4 AND available<=unixepoch()) failed,
+        (SELECT count(*) FROM members WHERE role='business') businesses,
+        (SELECT count(*) FROM members WHERE role='creator') creators,
+        (SELECT count(*) FROM briefs WHERE status='completed') completed`),
     ]);
     const c = camp!.results[0] as { name: string; status: string; target_stories: number };
     return page(V.controlCenter(a, {
+      queue: queue!.results[0] as V.ControlData["queue"],
       campaign: { name: c.name, status: c.status, target: c.target_stories },
       published: (pub!.results[0] as { n: number }).n,
       apps: apps!.results as V.ControlData["apps"],

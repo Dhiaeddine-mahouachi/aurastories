@@ -35,12 +35,12 @@ function header(c: PageCtx, variant: "dark" | "light"): SafeHtml {
     <div class="hdr-end">
       ${langSwitch(c)}
       ${ecosystem(c)}
-      <a class="btn btn-accent btn-sm hdr-cta" href="${href(c, "/dashboard")}">${"Workspace"}</a>
+      <a class="btn btn-accent btn-sm hdr-cta" href="${href(c, "/dashboard")}">${c.t.market.workspace}</a>
       <details class="mobile-menu">
         <summary aria-label="${t.menu}">${icon.menu}</summary>
         <div class="mobile-sheet">
           <nav aria-label="Mobile">${navLinks}<a href="${href(c, "/academy")}">${t.academy}</a><a href="${href(c, "/partners")}">${t.partners}</a></nav>
-          <a class="btn btn-accent" href="/dashboard">Workspace</a>
+          <a class="btn btn-accent" href="${href(c, "/dashboard")}">${c.t.market.workspace}</a>
           <a class="btn btn-accent" href="${href(c, "/apply/business")}">${t.apply}</a>
           <a class="btn btn-ghost-light" href="${href(c, "/apply/creator")}">${c.t.home.heroSecondary}</a>
           <a class="back-parent" href="${c.parent}" rel="noopener">${icon.back} ${t.backToParent}</a>

@@ -1,6 +1,28 @@
 import type { DeepPartial } from "./index";
 import type { Dict } from "./en";
 export const fr: DeepPartial<Dict> = {
+  market: {
+    "workspace": "Espace de travail",
+    "welcome": "Bon retour",
+    "join": "Rejoindre AuraStories",
+    "role": "Type de compte",
+    "company": "Entreprise",
+    "creator": "Créateur",
+    "email": "E-mail",
+    "password": "Mot de passe · 12 caractères minimum",
+    "signin": "Connexion",
+    "signup": "Créer un compte",
+    "forgot": "Mot de passe oublié ?",
+    "admin": "Accès administrateur",
+    "registered": "Déjà inscrit ? Se connecter",
+    "businessTitle": "Espace entreprise",
+    "creatorTitle": "Espace créateur",
+    "edit": "Modifier le profil",
+    "logout": "Déconnexion",
+    "wait": "Votre profil est en attente de validation. Revenez après approbation.",
+    "saved": "Modifications enregistrées.",
+    "pitch": "Chaque histoire commence par une conversation."
+},
   meta: {
     defaultTitle: "AuraStories — Rendre visible l'invisible",
     defaultDescription: "AuraStories relie les petites entreprises aux créateurs émergents et leur offre un studio professionnel assisté par l'IA pour raconter des histoires qui comptent. Première campagne : 100 Entreprises. 100 Histoires. À partir d'Istanbul.",

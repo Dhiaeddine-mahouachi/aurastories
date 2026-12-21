@@ -1,6 +1,28 @@
 import type { DeepPartial } from "./index";
 import type { Dict } from "./en";
 export const ar: DeepPartial<Dict> = {
+  market: {
+    "workspace": "مساحة العمل",
+    "welcome": "أهلًا بعودتك",
+    "join": "انضم إلى AuraStories",
+    "role": "نوع الحساب",
+    "company": "مشروع",
+    "creator": "صانع محتوى",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور · 12 حرفًا على الأقل",
+    "signin": "تسجيل الدخول",
+    "signup": "إنشاء حساب",
+    "forgot": "نسيت كلمة المرور؟",
+    "admin": "دخول المسؤول",
+    "registered": "لديك حساب؟ سجّل الدخول",
+    "businessTitle": "مساحة المشروع",
+    "creatorTitle": "مساحة صانع المحتوى",
+    "edit": "تعديل الملف",
+    "logout": "تسجيل الخروج",
+    "wait": "ملفك قيد المراجعة. عد بعد موافقة المسؤول.",
+    "saved": "تم حفظ التغييرات.",
+    "pitch": "كل حكاية تبدأ بحوار."
+},
   meta: {
     defaultTitle: "AuraStories — لنجعل غير المرئي مرئيًا",
     defaultDescription: "تربط AuraStories المشاريع الصغيرة بصنّاع المحتوى الصاعدين، وتمنحهم استوديو احترافيًا مدعومًا بالذكاء الاصطناعي لرواية قصص تستحق أن تُروى. الحملة الأولى: 100 مشروع. 100 قصة. البداية من إسطنبول.",

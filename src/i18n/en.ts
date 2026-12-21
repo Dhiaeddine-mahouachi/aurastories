@@ -1,5 +1,27 @@
 // English source strings. Every other locale has the same shape (missing keys fall back to English).
 export const en = {
+  market: {
+    "workspace": "Workspace",
+    "welcome": "Welcome back",
+    "join": "Join AuraStories",
+    "role": "Account type",
+    "company": "Business",
+    "creator": "Creator",
+    "email": "Email",
+    "password": "Password · 12 or more characters",
+    "signin": "Sign in",
+    "signup": "Create account",
+    "forgot": "Forgot password?",
+    "admin": "Administrator sign in",
+    "registered": "Already registered? Sign in",
+    "businessTitle": "Business workspace",
+    "creatorTitle": "Creator workspace",
+    "edit": "Edit profile",
+    "logout": "Sign out",
+    "wait": "Your profile is awaiting verification. Return here after admin review.",
+    "saved": "Changes saved.",
+    "pitch": "Every story begins with a conversation."
+},
   meta: {
     siteName: "AuraStories",
     defaultTitle: "AuraStories — Make the unseen seen",

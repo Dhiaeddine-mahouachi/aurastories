@@ -28,8 +28,8 @@ export async function login(req: Request, env: Env): Promise<{ cookie: string } 
   const fd = await req.formData();
   const email = String(fd.get("email") || "").trim().toLowerCase().slice(0, 254);
   const password = String(fd.get("password") || "").slice(0, 512);
-  const emailOk = timingSafeEqual(new TextEncoder().encode(email.padEnd(254)), new TextEncoder().encode(env.ADMIN_EMAIL.toLowerCase().padEnd(254)));
-  const passOk = await verifyPassword(password, env.ADMIN_PASSWORD_HASH);
+  const emailOk = timingSafeEqual(new TextEncoder().encode(email.padEnd(254)), new TextEncoder().encode(env.ADMIN_EMAIL.trim().toLowerCase().padEnd(254)));
+  const passOk = await verifyPassword(password, env.ADMIN_PASSWORD_HASH.trim());
   if (!emailOk || !passOk) {
     await audit(env, "public", "admin.login_failed", "admin", null, {}, ih).run();
     return { error: "Email or password is incorrect." };
@@ -53,7 +53,7 @@ export async function currentAdmin(req: Request, env: Env): Promise<AdminSession
   const row = await env.DB.prepare("SELECT email, csrf_token, last_seen_at FROM admin_sessions WHERE token_hash = ? AND expires_at > ?").bind(tokenHash, t).first<{ email: string; csrf_token: string; last_seen_at: number }>();
   if (!row || t - row.last_seen_at > IDLE_TTL) return null;
   // The configured admin may have changed: sessions for other emails are invalid.
-  if (!env.ADMIN_EMAIL || row.email !== env.ADMIN_EMAIL.toLowerCase()) return null;
+  if (!env.ADMIN_EMAIL || row.email !== env.ADMIN_EMAIL.trim().toLowerCase()) return null;
   if (t - row.last_seen_at > 60) await env.DB.prepare("UPDATE admin_sessions SET last_seen_at = ? WHERE token_hash = ?").bind(t, tokenHash).run();
   return { email: row.email, csrf: row.csrf_token, tokenHash };
 }

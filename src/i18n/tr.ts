@@ -1,6 +1,28 @@
 import type { DeepPartial } from "./index";
 import type { Dict } from "./en";
 export const tr: DeepPartial<Dict> = {
+  market: {
+    "workspace": "Çalışma alanı",
+    "welcome": "Tekrar hoş geldin",
+    "join": "AuraStories’e katıl",
+    "role": "Hesap türü",
+    "company": "İşletme",
+    "creator": "İçerik üreticisi",
+    "email": "E-posta",
+    "password": "Şifre · En az 12 karakter",
+    "signin": "Giriş yap",
+    "signup": "Hesap oluştur",
+    "forgot": "Şifreni mi unuttun?",
+    "admin": "Yönetici girişi",
+    "registered": "Hesabın var mı? Giriş yap",
+    "businessTitle": "İşletme alanı",
+    "creatorTitle": "İçerik üreticisi alanı",
+    "edit": "Profili düzenle",
+    "logout": "Çıkış yap",
+    "wait": "Profilin incelemede. Yönetici onayından sonra tekrar gel.",
+    "saved": "Değişiklikler kaydedildi.",
+    "pitch": "Her hikâye bir sohbetle başlar."
+},
   meta: {
     defaultTitle: "AuraStories — Görünmeyeni görünür kıl",
     defaultDescription: "AuraStories küçük işletmeleri yükselen içerik üreticileriyle buluşturur ve anlamlı hikâyeler anlatmaları için profesyonel, yapay zekâ destekli bir stüdyo sunar. İlk kampanya: 100 İşletme. 100 Hikâye. İstanbul'da başlıyor.",
