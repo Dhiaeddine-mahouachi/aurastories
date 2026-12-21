@@ -1,0 +1,28 @@
+import { DatabaseSync } from "node:sqlite";
+import {readFileSync,readdirSync} from "node:fs";
+import {expect,it} from "vitest";
+import {creatorDiscovery,directoryAction} from "../../src/directory";
+import {optionalCreatorProfile} from "../../src/domain/discovery";
+it("restricts private discovery, collections and comparisons to eligible creators and their owner",async()=>{
+ const db=new DatabaseSync(":memory:");
+ for(const f of readdirSync("migrations").filter(f=>f.endsWith(".sql")).sort())db.exec(readFileSync("migrations/"+f,"utf8"));
+ db.exec(`INSERT INTO users(id,email) VALUES ('b','b@example.test'),('x','x@example.test'),('a','a@example.test'),('h','h@example.test');
+ INSERT INTO members(id,digest,role,review,profile) VALUES ('b','h','business','approved','{}'),('x','h','business','approved','{}'),('a','h','creator','approved','{"name":"Visible creator","city":"Istanbul","language":"Arabic","rate":"300","portfolio":"https://example.test"}'),('h','h','creator','approved','{"name":"Hidden creator","city":"Izmir","language":"Arabic","rate":"100"}');
+ INSERT INTO creator_directory(creator) VALUES ('a');`);
+ const env={DB:{prepare(sql){const st=db.prepare(sql);return {bind(...args){return {first:()=>st.get(...args),all:()=>({results:st.all(...args)}),run:()=>({meta:st.run(...args)})}}}},async batch(stmts){return stmts.map(s=>s.run())}}};
+ const view=async(uid,q="")=>(await creatorDiscovery(env,uid,new URL("https://example.test/creator-discovery?"+q))).value;
+ expect(await view("b","language=Arabic&maxRate=350&compare=h")).toContain("Visible creator");
+ expect(await view("b","language=Arabic&maxRate=350&compare=h")).not.toContain("Hidden creator");
+ expect(await view("b","maxRate=200")).not.toContain("Visible creator");
+ const form=(o)=>{const f=new FormData();for(const [k,v] of Object.entries(o))f.set(k,v);return f};
+ await directoryAction(env,"b",form({op:"createCollection",name:"My list"}));
+ const collection=db.prepare("SELECT id FROM creator_collections").get().id;
+ await directoryAction(env,"b",form({op:"saveCreator",collection,creator_id:"a"}));
+ expect(await view("b","collection="+collection)).toContain("Visible creator");
+ expect(await view("x","collection="+collection)).not.toContain("Visible creator");
+ await expect(directoryAction(env,"x",form({op:"removeCreator",collection,creator_id:"a"}))).rejects.toMatchObject({status:409});
+ db.exec("DELETE FROM creator_directory WHERE creator='a'");
+ expect(await view("b","collection="+collection+"&compare=a&profile=a")).not.toContain("Visible creator");
+ expect(()=>optionalCreatorProfile(form({rate:"-1"}))).toThrow();
+ db.close();
+});

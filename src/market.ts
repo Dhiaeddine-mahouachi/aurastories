@@ -5,6 +5,8 @@ import { processMarketMail } from "./mail";
 import { issue, redeem, mailEnabled, readiness } from "./account";
 import { storyAction } from "./story";
 import { SCENE_FIELDS } from "./domain/studio-plan";
+import { optionalCreatorProfile } from "./domain/discovery";
+import { creatorDiscovery, creatorDetailsForm, directoryAction } from "./directory";
 import type { Env } from "./env";
 import { html, type SafeHtml } from "./lib/html";
 import { ctx, layout } from "./views/layout";
@@ -311,6 +313,15 @@ export async function marketplace(
       if (post) fail(401);
       return go("/login");
     }
+    if(path==="/creator-discovery") {
+      if(m.role!=="business"||m.review!=="approved")fail(403,"Creator discovery is available only to approved businesses.");
+      if(post){
+        if(field(f,"op")==="invite") await change(env,f,m);
+        else await directoryAction(env,m.id!,f);
+        return go("/creator-discovery?saved=1");
+      }
+      return page("Creator discovery",html`${url.searchParams.has("saved")?html`<p role="status">${t.saved}</p>`:""}${await creatorDiscovery(env,m.id!,url)}`);
+    }
     const creator = m.role === "creator";
     if (!creator) cover = "still-glass";
     const fields = creator
@@ -332,6 +343,7 @@ export async function marketplace(
         if (creator) {
           link(profile.portfolio!);
           link(profile.social!);
+          Object.assign(profile,optionalCreatorProfile(f));
         }
         await db
           .prepare(
@@ -385,7 +397,7 @@ export async function marketplace(
                   Saving sends your profile for manual verification. Marketplace
                   access pauses during review.
                 </p>
-                ${fields.map((k) => input(k, k === "name" && !creator ? "Company name" : k[0]!.toUpperCase() + k.slice(1), profile[k], ["portfolio", "social"].includes(k) ? "url" : k === "bio" ? "area" : "text", 500))}${button("profile", "Save profile")}<a
+                ${fields.map((k) => input(k, k === "name" && !creator ? "Company name" : k[0]!.toUpperCase() + k.slice(1), profile[k], ["portfolio", "social"].includes(k) ? "url" : k === "bio" ? "area" : "text", 500))}${creator?creatorDetailsForm(profile):""}${button("profile", "Save profile")}<a
                   href="${local("/dashboard")}"
                   >Workspace</a
                 >

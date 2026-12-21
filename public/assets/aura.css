@@ -717,3 +717,20 @@ body.plan-print{background:#fff;color:#171411;font:400 15px/1.6 var(--f-ui)}
 .plan-print pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
 .plan-print :is(p,dd,h1,h2,h3){overflow-wrap:anywhere}
 @media print{.print-controls{display:none}.plan-print main{max-width:none;padding:0}.plan-print article{break-inside:avoid}.plan-print{font-size:11pt}.plan-print h1{font-size:28pt}}
+
+/* Private creator discovery workspace */
+.discovery .collection-desk{padding:24px 0;border-block:1px solid #67503a}
+.collection-row{display:flex;flex-wrap:wrap;gap:20px;align-items:center;border-bottom:1px solid #3d352d;padding:12px 0}
+.discovery form.discovery-filter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:end;max-width:none;padding:20px}
+.discovery-grid,.comparison-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.discovery-grid .discovery-card,.comparison-grid .discovery-card{min-width:0;margin:0}
+.discovery-card{display:flex!important;flex-direction:column;align-items:stretch!important;justify-content:space-between;background:#181512;border-top:1px solid var(--amber)!important;padding:22px!important;overflow-wrap:anywhere}
+.discovery-card header{min-height:170px;padding:22px;background:radial-gradient(ellipse at 10% 0%,#59432d,#1b1714 65%);border-radius:4px}
+.creator-monogram{display:grid;place-items:center;width:56px;height:56px;border:1px solid #dfad80;border-radius:50%;font:600 22px var(--f-display);color:#f9c892}
+.discovery-card h2{font-size:clamp(20px,2.4vw,34px);margin:16px 0 6px}
+.creator-facts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.creator-facts dt{color:#b9ada0;font-size:.78rem}.creator-facts dd{margin:2px 0;font-weight:600}
+.discovery .compare-picker{max-width:none}.compare-picker fieldset{border:0;display:flex;flex-wrap:wrap;gap:14px;padding:12px 0}
+.compare-picker label{display:flex!important;flex-direction:row;align-items:center;gap:8px}.compare-picker input[type=checkbox]{width:20px;height:20px;min-width:20px}
+@media(max-width:1000px){.discovery-grid,.comparison-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.discovery form.discovery-filter{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.discovery-grid,.comparison-grid,.discovery form.discovery-filter{grid-template-columns:1fr}.collection-row{display:block}}

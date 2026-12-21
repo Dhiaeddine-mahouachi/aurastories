@@ -440,7 +440,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
     ${admin ? html`<a href="#verification">Verification</a>` : ""}<a href="#campaigns">${ui.projects}</a>
     ${owner ? html`<a href="#directory">${ui.directory}</a>` : ""}<a href="#deadlines">${ui.deadlines}</a>
     ${!admin ? html`<a href="#activity">${ui.activity}</a>` : ""}</nav>${overview}
-    ${owner ? html`<section id="directory"><h2>${ui.directory}</h2>
+    ${owner ? html`<section id="directory"><h2>${ui.directory}</h2><a class="btn btn-accent" href="${localePath(locale,"/creator-discovery")}">${ui.directory} →</a>
       <form method="get" action="${dashboardPath}#directory"><label>${ui.creatorSearch}<input name="creatorQuery" maxlength="100" value="${creatorQuery}" /></label><button class="btn btn-accent">${ui.search}</button><a href="${dashboardPath}#directory">${ui.clear}</a></form>
       <p>${visibleDirectory.length.toLocaleString(locale)} / ${directory.length.toLocaleString(locale)}</p>
       <div class="creator-grid">${visibleDirectory.map(person=>{const p=JSON.parse(person.profile!) as Row;return html`<section><h3>${p.name}</h3><p>${p.city} · ${p.niche}</p><p>${p.bio}</p><a href="${p.portfolio}" target="_blank" rel="noreferrer">Portfolio</a></section>`})}</div>
@@ -493,7 +493,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
             ${keys(uid)}
             <p>
               Let approved businesses see your name, city, niche, bio and
-              portfolio to invite you to published campaigns.
+              portfolio and any optional discovery fields you choose to provide, to invite you to published campaigns.
             </p>
             ${directory.length ? button("unlistCreator", "Leave creator directory") : button("listCreator", "Join creator directory")}
           </form>`
