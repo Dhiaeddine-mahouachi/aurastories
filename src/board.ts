@@ -263,6 +263,24 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
       );
   const locale = splitLocale(url.pathname).locale;
   const copy = dict(locale).cinema;
+  const ui = dict(locale).archive;
+  const dashboardPath = localePath(locale, "/dashboard");
+  const creatorQuery = (url.searchParams.get("creatorQuery") || "").trim().slice(0,100);
+  const visibleDirectory = owner ? directory.filter(person => {
+    const p = JSON.parse(person.profile!) as Row;
+    return !creatorQuery || [p.name,p.city,p.niche].some(v=>v?.toLocaleLowerCase(locale).includes(creatorQuery.toLocaleLowerCase(locale)));
+  }) : [];
+  const agenda = briefs.filter(b => (owner || admin || bids.some(a=>a.brief===b.id && a.result==="accepted")) &&
+    ["draft","pending","published","selected","agreed","delivered"].includes(b.status!) && b.due! >= new Date().toISOString().slice(0,10))
+    .sort((a,b)=>a.due!.localeCompare(b.due!)).slice(0,8);
+  const date = (value: string) => new Intl.DateTimeFormat(locale,{dateStyle:"medium",timeZone:"UTC"}).format(new Date(value));
+  const recent = notes.slice(-5).reverse();
+  const jump = (id: string) => (admin ? "/admin/market" : dashboardPath) + "#brief-" + id;
+  const overview = html`<div class="workspace-overview"><section id="deadlines"><h2>${ui.deadlines}</h2>
+    ${agenda.length ? html`<ul>${agenda.map(b=>html`<li><a href="${jump(b.id!)}">${JSON.parse(b.details!).title}</a><time datetime="${b.due}">${date(b.due!)} · UTC</time></li>`)}</ul>` : html`<p>${ui.noDeadlines}</p>`}
+    </section>${!admin ? html`<section id="activity"><h2>${ui.activity}</h2>
+    ${recent.length ? html`<ul>${recent.map(n=>html`<li><a href="${jump(n.brief!)}">${JSON.parse(briefs.find(b=>b.id===n.brief)?.details || "{}").title || ui.projects}</a><small>${n.author===uid ? "You" : n.role} · ${n.created} UTC</small><p dir="auto">${n.body!.slice(0,180)}${n.body!.length>180?"…":""}</p></li>`)}</ul>` : html`<p>${ui.noActivity}</p>`}
+    </section>` : ""}</div>`;
   const steps = ["draft","pending","published","selected","agreed","delivered","completed"];
   const actions = briefs.map(b=>{
     const related=bids.filter(a=>a.brief===b.id);
@@ -299,9 +317,9 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
             ? html`<details>
                 <summary>Find creators · ${directory.length}</summary>
                 ${
-                  !directory.length
-                    ? html`<p>No approved creators have opted in yet.</p>`
-                    : directory.map((person) => {
+                  !visibleDirectory.length
+                    ? html`<p>${directory.length ? ui.noCreators : "No approved creators have opted in yet."}</p>`
+                    : visibleDirectory.map((person) => {
                         const p = JSON.parse(person.profile!) as Row;
                         const matched = ["city", "niche"].filter(
                           (k) => d[k]?.toLowerCase() === p[k]?.toLowerCase(),
@@ -412,8 +430,16 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
       </article>`;
     })
     .filter(Boolean);
-  return html`${
-      admin
+  return html`<nav class="workspace-nav" aria-label="${ui.projects}">
+    ${admin ? html`<a href="#verification">Verification</a>` : ""}<a href="#campaigns">${ui.projects}</a>
+    ${owner ? html`<a href="#directory">${ui.directory}</a>` : ""}<a href="#deadlines">${ui.deadlines}</a>
+    ${!admin ? html`<a href="#activity">${ui.activity}</a>` : ""}</nav>${overview}
+    ${owner ? html`<section id="directory"><h2>${ui.directory}</h2>
+      <form method="get" action="${dashboardPath}#directory"><label>${ui.creatorSearch}<input name="creatorQuery" maxlength="100" value="${creatorQuery}" /></label><button class="btn btn-accent">${ui.search}</button><a href="${dashboardPath}#directory">${ui.clear}</a></form>
+      <p>${visibleDirectory.length.toLocaleString(locale)} / ${directory.length.toLocaleString(locale)}</p>
+      <div class="creator-grid">${visibleDirectory.map(person=>{const p=JSON.parse(person.profile!) as Row;return html`<section><h3>${p.name}</h3><p>${p.city} · ${p.niche}</p><p>${p.bio}</p><a href="${p.portfolio}" target="_blank" rel="noreferrer">Portfolio</a></section>`})}</div>
+      ${!visibleDirectory.length ? html`<p>${ui.noCreators}</p>` : ""}</section>` : ""}
+    ${admin
         ? html`<a href="/admin">Control center</a>
             <p>
               ${members.length} accounts · ${briefs.length} campaigns ·

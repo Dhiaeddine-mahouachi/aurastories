@@ -97,6 +97,18 @@ await test("campaign stats are real (zero before any published story)", async ()
   eq(j.progress?.published, 0, "published"); eq(j.paidCollaborations, 0, "paid");
 });
 
+await test("archive search preserves filters and never invents results", async () => {
+  for (const lang of ["", "/ar", "/tr", "/fr"]) {
+    const r = await fetch(BASE + lang + "/explore?q=not-a-published-story&city=missing&page=99");
+    eq(r.status, 200, "archive status");
+    const body = await r.text();
+    assert(body.includes('class="archive-search"'), "search form");
+    assert(body.includes('value="not-a-published-story"'), "query retained");
+    assert(body.includes('value="missing" selected'), "city retained");
+    assert(!body.includes('class="archive-grid"'), "no synthetic stories");
+  }
+});
+
 console.log("\nApplications API");
 let createdRef;
 await test("valid business application is stored (201 + ref)", async () => {

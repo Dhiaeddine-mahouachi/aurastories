@@ -1,6 +1,7 @@
 import type { DeepPartial } from "./index";
 import type { Dict } from "./en";
 export const fr: DeepPartial<Dict> = {
+  archive: {"intro": "Découvrez les films réalisés avec de vraies entreprises et des créateurs.", "search": "Rechercher", "placeholder": "Titre, entreprise ou créateur", "city": "Ville", "category": "Catégorie", "all": "Tout", "clear": "Effacer les filtres", "results": "histoires publiées", "noMatch": "Aucune histoire publiée ne correspond à vos filtres.", "watch": "Voir le film", "previous": "Précédent", "next": "Suivant", "projects": "Projets", "directory": "Annuaire des créateurs", "deadlines": "Échéances à venir", "activity": "Activité", "creatorSearch": "Chercher par nom, ville ou spécialité", "noCreators": "Aucun créateur ne correspond.", "noDeadlines": "Aucune échéance à venir.", "noActivity": "Aucun message de projet."},
   cinema: {
     opening: "Révélez", signature: "l’invisible.",
     "lead": "Votre activité,",

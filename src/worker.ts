@@ -9,7 +9,7 @@ import { splitLocale, localePath } from "./i18n";
 import { ctx, type PageCtx } from "./views/layout";
 import { homePage, studioShowcase, type HomeData } from "./views/home";
 import * as P from "./views/pages";
-import { campaignStats, listCampaigns, publishedStories, storyBySlug } from "./repo";
+import { campaignStats, listCampaigns, publishedStories, storyBySlug, searchStories } from "./repo";
 import { submitApplication } from "./api/applications";
 import { demoKit } from "./api/studio";
 import { handleAdmin } from "./api/admin";
@@ -40,7 +40,7 @@ async function publicPage(req: Request, env: Env, c: PageCtx): Promise<Response 
     case "/partners": return htmlResponse(P.partnersPage(c));
     case "/campaigns": return htmlResponse(P.campaignsPage(c, await listCampaigns(env)));
     case "/campaigns/100-stories": return htmlResponse(P.campaignDetailPage(c, await homeData(env)));
-    case "/explore": return htmlResponse(P.explorePage(c, await publishedStories(env, 48)));
+    case "/explore": return htmlResponse(P.explorePage(c, await searchStories(env, url.searchParams)));
     case "/about": return htmlResponse(P.aboutPage(c));
     case "/contact": return htmlResponse(P.contactPage(c));
     case "/privacy": return htmlResponse(P.legalPage(c, "privacy"));

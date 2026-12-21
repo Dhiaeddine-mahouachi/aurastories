@@ -1,5 +1,6 @@
 // English source strings. Every other locale has the same shape (missing keys fall back to English).
 export const en = {
+  archive: {"intro": "Discover films made with real businesses and creators.", "search": "Search stories", "placeholder": "Title, business or creator", "city": "City", "category": "Category", "all": "All", "clear": "Clear filters", "results": "published stories", "noMatch": "No published stories match your filters.", "watch": "View story", "previous": "Previous", "next": "Next", "projects": "Projects", "directory": "Creator directory", "deadlines": "Upcoming deadlines", "activity": "Activity", "creatorSearch": "Find by name, city or niche", "noCreators": "No creators match your search.", "noDeadlines": "No upcoming deadlines.", "noActivity": "No project messages yet."},
   cinema: {
     opening: "Make the unseen", signature: "seen.",
     "lead": "Your business,",

@@ -3,7 +3,7 @@ import { href, icon, layout, type PageCtx } from "./layout";
 import { picture, ambientVideo, media } from "../media";
 import { generateKit } from "../domain/creator-kit";
 import { SAMPLE_BRIEF, studioShowcase, statusLabel, type HomeData } from "./home";
-import type { CampaignRow, StoryRow } from "../repo";
+import type { CampaignRow, StoryRow, ArchiveResults } from "../repo";
 import { OPTIONS, type ApplicationType } from "../domain/applications";
 
 const pageHead = (c: PageCtx, eyebrow: string, title: string, lede: string, media?: SafeHtml, dark = true): SafeHtml => html`
@@ -204,12 +204,23 @@ export function campaignDetailPage(c: PageCtx, d: HomeData): string {
   });
 }
 
-export function explorePage(c: PageCtx, stories: StoryRow[]): string {
+export function explorePage(c: PageCtx, r: ArchiveResults): string {
+  const t = c.t.archive;
+  const filtered = !!(r.q || r.city || r.category);
+  const pageUrl = (page: number) => href(c, "/explore") + "?" + new URLSearchParams({ q: r.q, city: r.city, category: r.category, page: String(page) });
+  const select = (name: string, label: string, values: string[], value: string) => html`<label>${label}<select name="${name}"><option value="">${t.all}</option>${[...new Set([...values, ...(value ? [value] : [])])].map(v => html`<option value="${v}"${v === value ? raw(" selected") : ""}>${v}</option>`)}</select></label>`;
   return layout(c, {
     title: c.t.nav.stories, description: c.t.home.storiesTitle,
-    body: html`<div class="archive">${pageHead(c, c.t.home.storiesEyebrow, stories.length ? c.t.home.storiesEyebrow : c.t.home.storiesTitle, stories.length ? "" : c.t.home.storiesEmpty, picture("still-interview"))}
-    ${section("ch-obsidian", stories.length ? html`<ul class="story-list" role="list">${stories.map((s) => html`<li><a href="${href(c, `/stories/${s.slug}`)}"><b>${s.title}</b><span>${[s.city, s.category, s.creator_credit].filter(Boolean).join(" · ")}</span></a></li>`)}</ul>`
-      : html`<div class="archive-paths">${[["still-potter",c.t.nav.businesses,"/businesses"],["still-filmmaker",c.t.nav.creators,"/creators"],["still-editor",c.t.nav.studio,"/studio"]].map(([img,label,target])=>html`<a href="${href(c,target!)}">${picture(img!,{altOverride:""})}<span>${label} ${icon.arrow}</span></a>`)}</div>${cta(c,"/apply/business",c.t.home.storiesCta)}`)}</div>`,
+    body: html`<div class="archive">${pageHead(c, c.t.home.storiesEyebrow, c.t.nav.stories, t.intro, picture("still-interview"))}
+    ${section("ch-obsidian", html`<form class="archive-search" method="get" action="${href(c,"/explore")}" role="search">
+      <label>${t.search}<input type="search" name="q" maxlength="100" value="${r.q}" placeholder="${t.placeholder}" /></label>
+      ${select("city", t.city, r.cities, r.city)}${select("category", t.category, r.categories, r.category)}
+      <button class="btn btn-accent">${t.search}</button><a href="${href(c,"/explore")}">${t.clear}</a>
+    </form><p class="archive-count" aria-live="polite">${r.total.toLocaleString(c.locale)} · ${t.results}</p>
+    ${r.stories.length ? html`<ul class="archive-grid" role="list">${r.stories.map(s => html`<li><a href="${href(c, `/stories/${s.slug}`)}"><div class="archive-meta">${[s.city, s.category].filter(Boolean).join(" · ")} ${s.duration_sec ? " / " + Math.floor(s.duration_sec / 60) + ":" + String(s.duration_sec % 60).padStart(2,"0") : ""}</div><h2>${s.title}</h2>${s.summary ? html`<p>${s.summary}</p>` : ""}<p>${[s.business_name,s.creator_credit].filter(Boolean).join(" · ")}</p><span>${t.watch} ${icon.arrow}</span></a></li>`)}</ul>
+    ${r.pages > 1 ? html`<nav class="archive-pagination" aria-label="${t.results}">${r.page > 1 ? html`<a class="btn btn-ghost-light" href="${pageUrl(r.page-1)}">${t.previous}</a>` : ""}<span>${r.page} / ${r.pages}</span>${r.page < r.pages ? html`<a class="btn btn-ghost-light" href="${pageUrl(r.page+1)}">${t.next}</a>` : ""}</nav>` : ""}`
+    : html`<p class="lede">${filtered ? t.noMatch : c.t.home.storiesEmpty}</p><div class="archive-paths">${[["still-potter",c.t.nav.businesses,"/businesses"],["still-filmmaker",c.t.nav.creators,"/creators"],["still-editor",c.t.nav.studio,"/studio"]].map(([img,label,target])=>html`<a href="${href(c,target!)}">${picture(img!,{altOverride:""})}<span>${label} ${icon.arrow}</span></a>`)}</div>${cta(c,"/apply/business",c.t.home.storiesCta)}`}`)}
+    </div>`,
   });
 }
 

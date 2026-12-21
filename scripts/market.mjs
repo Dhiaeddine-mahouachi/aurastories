@@ -180,6 +180,11 @@ try {
   await c.goto("/dashboard");
   await click(c, "listCreator");
   await b.reload();
+  await b.goto("/dashboard?creatorQuery=not-matching");
+  assert.equal(await b.locator("#directory .creator-grid section").count(), 0);
+  await b.goto("/dashboard?creatorQuery=Istanbul");
+  assert.equal(await b.locator("#directory .creator-grid section").count(), 1);
+  assert.ok(await b.locator("#deadlines a").count());
   await b.getByText("Find creators · 1").click();
   await click(b, "invite");
   await c.reload();

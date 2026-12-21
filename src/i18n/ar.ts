@@ -1,6 +1,7 @@
 import type { DeepPartial } from "./index";
 import type { Dict } from "./en";
 export const ar: DeepPartial<Dict> = {
+  archive: {"intro": "اكتشف أفلامًا عن مشاريع حقيقية وصناع محتوى.", "search": "ابحث عن قصص", "placeholder": "العنوان أو المشروع أو المبدع", "city": "المدينة", "category": "الفئة", "all": "الكل", "clear": "مسح الفلاتر", "results": "قصص منشورة", "noMatch": "لا توجد قصص منشورة تطابق بحثك.", "watch": "عرض القصة", "previous": "السابق", "next": "التالي", "projects": "المشاريع", "directory": "دليل المبدعين", "deadlines": "المواعيد القادمة", "activity": "النشاط", "creatorSearch": "ابحث بالاسم أو المدينة أو المجال", "noCreators": "لا يوجد مبدعون يطابقون البحث.", "noDeadlines": "لا توجد مواعيد قادمة.", "noActivity": "لا توجد رسائل مشاريع بعد."},
   cinema: {
     opening: "لنُظهر ما", signature: "لا يُرى.",
     "lead": "حكاية مشروعك",

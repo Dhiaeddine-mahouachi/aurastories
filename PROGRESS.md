@@ -37,3 +37,8 @@ R6 type check, 59 unit/database tests, 23 HTTP/browser tests and separate market
 
 Local Chromium captures at 1440×900 and 390×844 with reduced motion, plus overflow checks on six routes from 320px through 2560px. No production accounts used. Typecheck, 62 unit tests, 24 browser/API checks and production dry run passed. No deployment or migration. See BACKLOG.md for deferred work.
 The isolated marketplace journey passed, including approvals, participant isolation, delivery and logout.
+
+## R10 • archive and workspace increment
+
+R9 was deployed to staging and production (build mvp-20261221-r9). R10 introduces a searchable archive based on the published stories table, real city/category facets and pagination; scoped workspace deadlines, participant messages and approved opt-in creator search; a responsive private story editor. No remote D1 write or schema migration required. See docs/AuraStories-100-Tracker.csv; individual tickets remain in review or in progress pending full acceptance and merge. Search uses SQLite case folding (accent-sensitive).
+Verification: TypeScript passed; 63 unit/database tests; 25/25 HTTP/browser checks; isolated marketplace test passed profiles, moderation, ownership, applications, private story editing and logout; both Wrangler dry runs passed. No live email or AI request made.

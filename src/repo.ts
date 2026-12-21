@@ -40,3 +40,37 @@ export async function publishedStories(env: Env, limit = 24) {
 export async function storyBySlug(env: Env, slug: string) {
   return env.DB.prepare("SELECT * FROM stories WHERE slug = ? AND status = 'published' AND rights_approved = 1 AND consent_complete = 1").bind(slug).first<StoryRow>();
 }
+
+export const archivePageSize = 12;
+const publicStory = "status = 'published' AND rights_approved = 1 AND consent_complete = 1";
+export function archiveFilters(params: URLSearchParams) {
+  const string = (key: string) => (params.get(key) || "").trim().slice(0, 100);
+  const n = Number(params.get("page"));
+  return { q: string("q"), city: string("city"), category: string("category"), page: Number.isSafeInteger(n) && n > 0 ? Math.min(n, 10000) : 1 };
+}
+export async function searchStories(env: Env, params: URLSearchParams) {
+  const filters = archiveFilters(params);
+  const where = [publicStory];
+  const args: string[] = [];
+  if (filters.q) {
+    where.push("instr(lower(coalesce(title,'') || ' ' || coalesce(summary,'') || ' ' || coalesce(business_name,'') || ' ' || coalesce(creator_credit,'')), lower(?)) > 0");
+    args.push(filters.q);
+  }
+  for (const key of ["city", "category"] as const) if (filters[key]) {
+    where.push(key + " = ?"); args.push(filters[key]);
+  }
+  const clause = where.join(" AND ");
+  const [count, allCities, allCategories] = await env.DB.batch([
+    env.DB.prepare("SELECT count(*) AS n FROM stories WHERE " + clause).bind(...args),
+    env.DB.prepare("SELECT DISTINCT city AS value FROM stories WHERE " + publicStory + " AND city IS NOT NULL AND city <> '' ORDER BY city"),
+    env.DB.prepare("SELECT DISTINCT category AS value FROM stories WHERE " + publicStory + " AND category IS NOT NULL AND category <> '' ORDER BY category"),
+  ]);
+  const total = Number((count!.results[0] as {n: number}).n);
+  const pages = Math.max(1, Math.ceil(total / archivePageSize));
+  const page = Math.min(filters.page, pages);
+  const stories = (await env.DB.prepare("SELECT * FROM stories WHERE " + clause + " ORDER BY published_at DESC, id DESC LIMIT ? OFFSET ?")
+    .bind(...args, archivePageSize, (page - 1) * archivePageSize).all<StoryRow>()).results;
+  const values = (result: D1Result) => result.results.map(r => String((r as {value: string}).value));
+  return { ...filters, page, pages, total, stories, cities: values(allCities!), categories: values(allCategories!) };
+}
+export type ArchiveResults = Awaited<ReturnType<typeof searchStories>>;

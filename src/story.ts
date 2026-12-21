@@ -19,7 +19,7 @@ export function studio(
         </details>`
       : "";
   const keys = html`${hidden("id", b.id!)}${hidden("revision", String(b.revision))}`;
-  return html`<details>
+  return html`<details class="story-editor">
     <summary>Story studio</summary>
     <p>
       Version ${b.revision} · Saved stories are shared with the selected
@@ -44,14 +44,14 @@ export function studio(
         </form>`,
     )}
 
-    <form method="post">
+    <div class="story-workbench"><form class="story-script" method="post">
       ${keys}${input("story", "Concept, hook, scenes and shot list", b.story || "", "area", 10000)}${button("saveStory", "Save story")}${button("export", "Download text")}
     </form>
     ${
       env.STORY_AI === "enabled" && storyProvider(env)?.ready
-        ? html`<form method="post">
+        ? html`<form class="story-direction" method="post">
             ${keys}
-            <p>
+            <h3>Creative direction</h3><p>
               Generate replaces only your private preview. Your brief and
               direction will be sent to ${storyProvider(env)?.label}. Leave out
               personal details.
@@ -70,6 +70,7 @@ export function studio(
             AI generation is off. You can write and export a story here.
           </p>`
     }
+    </div>
   </details>`;
 }
 export function storyProvider(env: Env) {

@@ -1,6 +1,7 @@
 import type { DeepPartial } from "./index";
 import type { Dict } from "./en";
 export const tr: DeepPartial<Dict> = {
+  archive: {"intro": "Gerçek işletmeler ve üreticilerle çekilen filmleri keşfedin.", "search": "Hikâye ara", "placeholder": "Başlık, işletme veya üretici", "city": "Şehir", "category": "Kategori", "all": "Tümü", "clear": "Filtreleri temizle", "results": "yayımlanan hikâye", "noMatch": "Filtrelerinize uyan yayımlanmış hikâye yok.", "watch": "Hikâyeyi gör", "previous": "Önceki", "next": "Sonraki", "projects": "Projeler", "directory": "Üretici dizini", "deadlines": "Yaklaşan tarihler", "activity": "Etkinlik", "creatorSearch": "Ad, şehir veya alana göre ara", "noCreators": "Aramanıza uyan üretici yok.", "noDeadlines": "Yaklaşan teslim tarihi yok.", "noActivity": "Henüz proje mesajı yok."},
   cinema: {
     opening: "Görünmeyeni", signature: "görünür kıl.",
     "lead": "İşletmenizin hikâyesi",
