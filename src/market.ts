@@ -4,6 +4,7 @@ import { BUILD } from "./build";
 import { processMarketMail } from "./mail";
 import { issue, redeem, mailEnabled, readiness } from "./account";
 import { storyAction } from "./story";
+import { SCENE_FIELDS } from "./domain/studio-plan";
 import type { Env } from "./env";
 import { html, type SafeHtml } from "./lib/html";
 import { ctx, layout } from "./views/layout";
@@ -100,6 +101,7 @@ export async function marketplace(
       layout(c, {
         title,
         noindex: true,
+        scripts: ["/assets/workbench.js"],
         body: html`<section class="${auth ? "market wrap access" : "market wrap desk"}">
           <header class="market-cover">
             ${picture(path === "/login" ? "still-editor" : path === "/register" && url.searchParams.get("role") === "business" ? "still-potter-hands" : cover, { eager: true, altOverride: "" })}
@@ -141,9 +143,12 @@ export async function marketplace(
         fail(415);
       const size = Number(req.headers.get("content-length") ?? -1);
       if (size < 1 || size > 64000) fail(413);
-      for (const [k, v] of new URLSearchParams(await req.text())) {
-        if (f.has(k)) fail(400);
-        f.set(k, v);
+      const params = new URLSearchParams(await req.text());
+      const planForm = path === "/dashboard" && params.getAll("op").length === 1 && params.get("op") === "savePlan";
+      const sceneKeys = new Set<string>(SCENE_FIELDS.map(k=>"scene_"+k));
+      for (const [k,v] of params) {
+        if(f.has(k) && (!planForm || !sceneKeys.has(k) || f.getAll(k).length>=20)) fail(400);
+        f.append(k,v);
       }
       const key = auth ? "member.auth" : "member.write",
         ip = await enforceRate(env, req, key, auth ? 12 : 90, 300);
@@ -336,9 +341,13 @@ export async function marketplace(
           .run();
       } else {
         if (m.review !== "approved") fail();
-        if (["generate", "saveStory", "export", "restore"].includes(op)) {
+        if (["generate", "saveStory", "export", "restore", "savePlan", "exportPlan", "printPlan", "regenerateScene", "acceptScene", "discardScene", "importPreview"].includes(op)) {
           const file = await storyAction(env, m, f, op);
           if (file) return file;
+          if(["savePlan","regenerateScene","acceptScene","discardScene","importPreview"].includes(op)) {
+            const id=field(f,"id",64);
+            return go("/dashboard?saved=1&studio="+encodeURIComponent(id)+"#brief-"+encodeURIComponent(id));
+          }
         } else await change(env, f, m);
       }
       processMarketMail(env, execution);

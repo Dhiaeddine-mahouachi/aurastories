@@ -174,6 +174,27 @@ try {
   await b.getByText("Story studio").click();
   await click(b, "restore");
   assert.equal(await b.locator("[name=story]").inputValue(), "Private concept");
+  const wb=b.locator("[data-workbench]");
+  await b.locator(".story-editor").evaluate(el=>el.open=true);
+  await wb.locator("[name=scene_title]").first().fill("Opening");
+  await wb.locator("[name=scene_seconds]").first().fill("7");
+  await wb.locator("[name=scene_action]").first().fill("Show coffee");
+  await wb.locator("[data-add-scene]").click();
+  await wb.locator("[name=scene_title]").last().fill("Closing");
+  await wb.locator("[name=scene_seconds]").last().fill("5");
+  await wb.locator("[name=scene_action]").last().fill("Show product");
+  await wb.locator("[data-move='-1']").last().click();
+  assert.match(await wb.locator("[data-total]").innerText(),/0:12/);
+  assert.equal(await wb.locator("[name=scene_title]").first().inputValue(),"Closing");
+  await click(b,"savePlan");
+  assert.equal(await b.locator("[data-workbench] [name=scene_title]").first().inputValue(),"Closing");
+  assert.equal(await b.locator("[data-workbench] [name=plan_sourceText]").inputValue(),"Private concept");
+  const currentRevision=await b.locator("[data-workbench] [name=revision]").inputValue();
+  assert.equal(await post(x,{id,revision:currentRevision,op:"exportPlan"}),409);
+  const exportResponse=await b.request.post("/dashboard",{form:{id,revision:currentRevision,op:"printPlan"},headers:{origin:base}});
+  assert.equal(exportResponse.status(),200);
+  assert.match(await exportResponse.text(),/Closing/);
+
   await click(b, "publish");
   await a.reload();
   await click(a, "published");

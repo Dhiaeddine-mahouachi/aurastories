@@ -248,6 +248,8 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
         uid,
       )
     : [];
+  const plans = owner ? await rows("SELECT p.brief,p.plan_json FROM studio_plans p JOIN briefs b ON b.id=p.brief AND b.revision=p.revision WHERE b.owner=?",uid) : [];
+  const sceneAlternatives = owner ? await rows("SELECT p.brief,p.scene_json FROM scene_previews p JOIN briefs b ON b.id=p.brief AND b.revision=p.revision WHERE b.owner=?",uid) : [];
   const directory = owner
     ? await rows(`SELECT m.id,m.profile FROM members m JOIN creator_directory d ON d.creator=m.id
     WHERE m.role='creator' AND m.id IN (${active}) ORDER BY json_extract(m.profile,'$.name')`)
@@ -363,6 +365,10 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
           env,
           history.filter((v) => v.brief === id),
           previews.find((v) => v.brief === id)?.body,
+          plans.find(v=>v.brief===id)?.plan_json,
+          sceneAlternatives.filter(v=>v.brief===id).map(v=>v.scene_json!),
+          locale,
+          url.searchParams.get("studio")===id,
         )}
         <p>Rights · ${d.rights}</p>
         ${owner && ["draft", "rejected"].includes(s) && !apps.length ? edit(d, id) : ""}
