@@ -140,7 +140,7 @@ try {
   await a.goto("/admin/moderation");
   const record=a.locator(".ops-table").filter({hasText:"Profiles awaiting verification"}).getByRole("link",{name:"owner",exact:true});
   await record.click();
-  assert.match(await a.locator("details[open]").innerText(),/owner@example.test/);
+  assert.match(await a.locator("details[id^=member-][open]").innerText(),/owner@example.test/);
   await a.goto("/admin");
   await a.getByText("4 profiles awaiting review").click();
   assert.equal(new URL(a.url()).pathname, "/admin/market");
@@ -156,7 +156,7 @@ try {
       .locator("summary")
       .click();
     if(i===0){
-      const f=a.locator("details[open] form").first();
+      const f=a.locator("details[id^=member-][open] form").first();
       const original=await f.locator("input[type=hidden]").evaluateAll(ns=>Object.fromEntries(ns.map(n=>[n.name,n.value])));
       await click(a,"approved");
       assert.equal(await post(a,{...original,op:"approved"},"/admin/market"),409);
@@ -184,7 +184,7 @@ try {
   await c.locator(".portfolio-grid button").click();
   await c.waitForURL(/media=1/);
   assert.equal((await c.request.get(privateUrl)).status(),404);
-  await b.locator(".market summary").click();
+  await b.locator(".market .new-brief summary").click();
   await fill(b, {
     title: "Launch",
     city: "Istanbul",
@@ -331,12 +331,35 @@ try {
   );
   await fill(winner, { body: "Private production note" });
   await click(winner, "message");
+  await b.reload();
+  const thread=b.locator('[data-thread="'+id+'"]');
+  assert.match(await thread.innerText(), /1 unread/);
+  assert.match(await thread.innerText(), /Private production note/);
+  await thread.locator("a").click();
+  await b.waitForFunction(id=>document.activeElement.id==="brief-"+id+"-conversation",id);
+  const cursor=await b.locator('[name=through]').inputValue();
+  assert.equal(await post(loser,{id,op:"readConversation",through:cursor}),409);
+  assert.equal(await post(b,{id,op:"readConversation",through:"999999999"}),409);
+  await click(b,"readConversation");
+  await b.reload();
+  assert.match(await thread.innerText(), /Read/);
+  assert.equal(await b.locator('[value=readConversation]').count(),0);
+  await b.locator('[data-workspace-menu] summary').click();
+  await b.waitForFunction(()=>localStorage.getItem("aura.workspace.menu.v1")==="closed");
+  await b.reload();
+  assert.equal(await b.locator('[data-workspace-menu]').evaluate(e=>e.open),false);
+  await b.locator('[data-workspace-menu] summary').click();
   await loser.reload();
   assert.ok(!(await loser.content()).includes("Private production note"));
   await click(winner, "agree");
   await fill(winner, { delivery: "https://example.org/work" });
   await click(winner, "deliver");
   await b.reload();
+  assert.match(await thread.innerText(), /1 unread/);
+  // A stale read cursor must not acknowledge a newer delivery.
+  assert.equal(await post(b,{id,op:"readConversation",through:cursor}),303);
+  await b.reload();
+  assert.match(await thread.innerText(), /1 unread/);
   assert.match(await b.innerText("body"), /Private production note/);
   await fill(b, { body: "Please adjust the closing shot" });
   await click(b, "revision");
@@ -346,6 +369,14 @@ try {
   await click(winner, "deliver");
   await b.reload();
   await click(b, "complete");
+  const timeline=b.locator('#brief-'+id+' .production-timeline');
+  await timeline.locator('summary').click();
+  const milestones=await timeline.innerText();
+  assert.match(milestones,/Delivery submitted[\s\S]*Revision requested[\s\S]*Delivery submitted[\s\S]*Completed/);
+  assert.match(await b.locator('#workspace-metrics').innerText(),/Completed\s+1/);
+  await loser.reload();
+  assert.equal(await loser.locator('#brief-'+id+' .production-timeline').count(),0);
+  assert.equal(await loser.locator('[data-thread="'+id+'"]').count(),0);
   await a.reload();
   await fill(a, { receipt: "manual-test-reference" });
   await click(a, "paid");

@@ -134,6 +134,20 @@ export async function change(env: Env, f: FormData, m: Row) {
         uid,
       );
   }
+  if (op === "readConversation" && ["business","creator"].includes(m.role!)) {
+    const through=field(f,"through",16);
+    if(!/^[1-9]\d{0,14}$/.test(through))fail(422,"Invalid conversation cursor.");
+    // Authorize against the selected partnership and a real note in that conversation.
+    // The submitted high-water mark prevents a concurrent arrival being marked read.
+    const result=await q(`INSERT INTO project_reads(member,brief,last_note)
+      SELECT ?,b.id,n.id FROM briefs b JOIN bids a ON a.brief=b.id AND a.result='accepted'
+      JOIN project_notes n ON n.brief=b.id AND n.id=?
+      WHERE b.id=? AND ? IN (b.owner,a.creator)
+      ON CONFLICT(member,brief) DO UPDATE SET last_note=max(project_reads.last_note,excluded.last_note)`,
+      uid,Number(through),id,uid).run();
+    if(!result.meta.changes)fail(409,"Conversation unavailable.");
+    return;
+  }
   if (op === "message" || (op === "revision" && m.role === "business")) {
     stmt = q(
       `INSERT INTO project_notes(brief,author,kind,body)
@@ -237,6 +251,19 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
     WHERE ? IN (b.owner,a.creator) ORDER BY n.id`,
         uid,
       );
+  const readCursors = admin ? [] : await rows(
+    "SELECT brief,last_note FROM project_reads WHERE member=?",uid);
+  // Only milestones (never audit actor identities or payloads) are displayed.
+  const milestones=await rows(`SELECT brief,at,action,party FROM (
+    SELECT b.id brief,l.at,l.action,
+    CASE WHEN l.actor=b.owner THEN 'business' WHEN l.actor=a.creator THEN 'creator' ELSE 'admin' END party,
+    row_number() OVER(PARTITION BY b.id ORDER BY l.id DESC) position
+    FROM audit_log l JOIN briefs b ON b.id=l.entity_id
+    LEFT JOIN bids a ON a.brief=b.id AND a.result='accepted'
+    WHERE l.entity_type='market' AND l.action IN
+    ('market.create','market.edit','market.publish','market.published','market.reject','market.suspend','market.close','market.accept','market.agree','market.deliver','market.revision','market.complete','market.paid')
+    AND ${admin?"1":owner?"b.owner=?":"a.creator=? AND l.action IN ('market.accept','market.agree','market.deliver','market.revision','market.complete','market.paid')"}
+    ) WHERE position<=30 ORDER BY brief,position DESC`,...(admin?[]:[uid]));
   const history = owner
     ? await rows(
         `SELECT v.brief,v.revision,v.archived FROM story_versions v
@@ -275,17 +302,36 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
     const p = JSON.parse(person.profile!) as Row;
     return !creatorQuery || [p.name,p.city,p.niche].some(v=>v?.toLocaleLowerCase(locale).includes(creatorQuery.toLocaleLowerCase(locale)));
   }) : [];
-  const agenda = briefs.filter(b => (owner || admin || bids.some(a=>a.brief===b.id && a.result==="accepted")) &&
-    ["draft","pending","published","selected","agreed","delivered"].includes(b.status!) && b.due! >= new Date().toISOString().slice(0,10))
-    .sort((a,b)=>a.due!.localeCompare(b.due!)).slice(0,8);
+  const w = dict(locale).workspace;
+  const today = new Date().toISOString().slice(0,10);
+  const ownProjects=briefs.filter(b=>owner||admin||bids.some(a=>a.brief===b.id&&a.result==="accepted"));
+  const agenda=ownProjects.filter(b=>["draft","pending","published","selected","agreed","delivered"].includes(b.status!))
+    .sort((a,b)=>a.due!.localeCompare(b.due!));
   const date = (value: string) => new Intl.DateTimeFormat(locale,{dateStyle:"medium",timeZone:"UTC"}).format(new Date(value));
+  const timestamp = (value:string) => new Intl.DateTimeFormat(locale,{dateStyle:"medium",timeStyle:"short",timeZone:"UTC"}).format(new Date(value.replace(" ","T")+"Z"));
   const recent = notes.slice(-5).reverse();
   const jump = (id: string) => (admin ? "/admin/market" : dashboardPath) + "#brief-" + id;
-  const overview = html`<div class="workspace-overview"><section id="deadlines"><h2>${ui.deadlines}</h2>
-    ${agenda.length ? html`<ul>${agenda.map(b=>html`<li><a href="${jump(b.id!)}">${JSON.parse(b.details!).title}</a><time datetime="${b.due}">${date(b.due!)} · UTC</time></li>`)}</ul>` : html`<p>${ui.noDeadlines}</p>`}
-    </section>${!admin ? html`<section id="activity"><h2>${ui.activity}</h2>
-    ${recent.length ? html`<ul>${recent.map(n=>html`<li><a href="${jump(n.brief!)}">${JSON.parse(briefs.find(b=>b.id===n.brief)?.details || "{}").title || ui.projects}</a><small>${n.author===uid ? "You" : n.role} · ${n.created} UTC</small><p dir="auto">${n.body!.slice(0,180)}${n.body!.length>180?"…":""}</p></li>`)}</ul>` : html`<p>${ui.noActivity}</p>`}
-    </section>` : ""}</div>`;
+  const noteRead=(id:string)=>Number(readCursors.find(r=>r.brief===id)?.last_note||0);
+  const unread=(id:string)=>notes.filter(n=>n.brief===id&&n.author!==uid&&Number(n.id)>noteRead(id)).length;
+  const threads=ownProjects.filter(b=>!admin&&bids.some(a=>a.brief===b.id&&a.result==="accepted"))
+    .map(b=>({b,latest:notes.filter(n=>n.brief===b.id).at(-1),count:unread(b.id!)}))
+    .sort((a,b)=>Number(b.latest?.id||0)-Number(a.latest?.id||0));
+  const totalUnread=threads.reduce((sum,t)=>sum+t.count,0);
+  const overview = html`<div class="workspace-overview">
+    <section id="deadlines"><h2>${ui.deadlines}</h2>
+      ${agenda.length ? html`<ul>${agenda.map(b=>html`<li><a href="${jump(b.id!)}" dir="auto">${JSON.parse(b.details!).title}</a><time datetime="${b.due}">${date(b.due!)} · UTC</time>${b.due!<today?html` <strong class="overdue">${w.overdue}</strong>`:""}</li>`)}</ul>` : html`<p>${ui.noDeadlines}</p>`}
+    </section>
+    ${!admin ? html`<section id="activity"><h2>${ui.activity}</h2>
+    ${recent.length ? html`<ul>${recent.map(n=>html`<li><a href="${jump(n.brief!)}">${JSON.parse(briefs.find(b=>b.id===n.brief)?.details || "{}").title || ui.projects}</a><small>${n.author===uid ? w.you : n.role==="creator"?w.creator:w.business} · ${timestamp(n.created!)} UTC</small><p dir="auto">${n.body!.slice(0,180)}${n.body!.length>180?"…":""}</p></li>`)}</ul>` : html`<p>${ui.noActivity}</p>`}
+    </section>` : ""}
+    ${!admin?html`<section id="inbox"><h2>${w.inbox} · ${totalUnread.toLocaleString(locale)} ${w.unread}</h2>
+      ${threads.length?html`<ul>${threads.map(({b,latest,count})=>html`<li data-thread="${b.id}"><a href="#brief-${b.id}-conversation" dir="auto">${JSON.parse(b.details!).title}</a><small>${count?html`<strong class="unread-count">${count.toLocaleString(locale)} ${w.unread}</strong>`:w.read}</small><p dir="auto">${latest?latest.body!.slice(0,140)+(latest.body!.length>140?"…":""):w.noThread}</p></li>`)}</ul>`:html`<p>${w.noInbox}</p>`}</section>`:""}
+    <section id="workspace-metrics"><h2>${w.metrics}</h2><dl class="metric-grid">
+      ${[ [w.projects,ownProjects.length], [w.inProduction,ownProjects.filter(b=>["selected","agreed"].includes(b.status!)).length], [w.completed,ownProjects.filter(b=>b.status==="completed").length], [w.overdue,agenda.filter(b=>b.due!<today).length] ].map(([name,value])=>html`<div><dt>${name}</dt><dd>${Number(value).toLocaleString(locale)}</dd></div>`)}
+    </dl><p class="metric-note">${w.metricNote}</p></section>
+    </div>`;
+  const eventLabels:Record<string,string>={create:w.created,edit:w.edited,publish:w.submitted,published:w.approved,reject:w.rejected,suspend:w.suspended,close:w.closed,accept:w.selected,agree:w.agreed,deliver:w.delivered,revision:w.revision,complete:w.completed,paid:w.paid};
+  const timeline=(id:string)=>{const events=milestones.filter(e=>e.brief===id);return events.length?html`<details class="production-timeline"><summary>${w.timeline}</summary><ol>${events.map(e=>html`<li><strong>${eventLabels[e.action!.slice(7)]}</strong><small>${e.party==="business"?w.business:e.party==="creator"?w.creator:w.admin} · <time datetime="${e.at!.replace(" ","T")}Z">${timestamp(e.at!)} UTC</time></small></li>`)}</ol></details>`:"";};
   const steps = ["draft","pending","published","selected","agreed","delivered","completed"];
   const actions = briefs.map(b=>{
     const related=bids.filter(a=>a.brief===b.id);
@@ -314,6 +360,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
         <p class="eyebrow">${b.company} / ${s}</p>
         <h2>${d.title}</h2>
         ${steps.includes(s) ? html`<ol class="project-steps">${steps.map((step,n)=>html`<li class="${n<=steps.indexOf(s)?"reached":""}" aria-current="${step===s?"step":"false"}">${step}</li>`)}</ol>` : ""}
+        ${(admin||owner||winner)?timeline(id):""}
         ${creator && invites.some((i) => i.brief === id) ? html`<p>Invited by ${b.company}</p>` : ""}
         ${
           owner &&
@@ -408,15 +455,16 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
                 </form>
                 ${
                   !admin
-                    ? html`<section class="discussion">
-                        <h3>Project conversation</h3>
+                    ? html`<section class="discussion" id="brief-${id}-conversation" tabindex="-1">
+                        <h3>${w.conversation}</h3>
+                        ${unread(id)>0?html`<form method="post">${keys(id)}${hidden("through",String(notes.filter(n=>n.brief===id).at(-1)!.id))}${button("readConversation",w.markRead)}</form>`:""}
                         ${notes
                           .filter((n) => n.brief === id)
                           .map(
                             (n) =>
                               html`<div>
                                 <small
-                                  >${n.author === uid ? "You" : n.role} ·
+                                  >${n.author === uid ? w.you : n.role==="creator"?w.creator:w.business} ·
                                   ${n.created} UTC · ${n.kind}</small
                                 >
                                 <p dir="auto">${n.body}</p>
@@ -439,10 +487,11 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
       </article>`;
     })
     .filter(Boolean);
-  return html`<nav class="workspace-nav" aria-label="${ui.projects}">
+  return html`<div class="workspace-shell"><details open class="workspace-sidebar" data-workspace-menu><summary>${w.menu}</summary><nav aria-label="${w.menu}">
     ${admin ? html`<a href="#verification">Verification</a>` : ""}<a href="#campaigns">${ui.projects}</a>
-    ${owner ? html`<a href="#directory">${ui.directory}</a>` : ""}<a href="#deadlines">${ui.deadlines}</a>
-    ${!admin ? html`<a href="#activity">${ui.activity}</a>` : ""}</nav>${overview}
+    ${owner ? html`<a href="#directory">${ui.directory}</a>` : ""}<a href="#deadlines">${ui.deadlines}</a><a href="#workspace-metrics">${w.metrics}</a>
+    ${!admin ? html`<a href="#activity">${ui.activity}</a><a href="#inbox">${w.inbox}${totalUnread?html` <strong>${totalUnread.toLocaleString(locale)}</strong>`:""}</a>` : ""}</nav></details><div class="workspace-main">
+    ${!admin?html`<p class="workspace-welcome">${owner?w.businessWelcome:w.creatorWelcome}</p>`:""}${overview}
     ${owner ? html`<section id="directory"><h2>${ui.directory}</h2><a class="btn btn-accent" href="${localePath(locale,"/creator-discovery")}">${ui.directory} →</a>
       <form method="get" action="${dashboardPath}#directory"><label>${ui.creatorSearch}<input name="creatorQuery" maxlength="100" value="${creatorQuery}" /></label><button class="btn btn-accent">${ui.search}</button><a href="${dashboardPath}#directory">${ui.clear}</a></form>
       <p>${visibleDirectory.length.toLocaleString(locale)} / ${directory.length.toLocaleString(locale)}</p>
@@ -506,7 +555,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
         : ""
     }
     ${actions.length ? html`<section class="next-actions"><h2>${copy.next}</h2>${actions}</section>` : ""}
-    ${owner ? edit() : ""}${
+    ${owner ? html`<div id="new-campaign">${edit()}</div>` : ""}${
       creator
         ? html`<form method="get">
             <label>City or niche<input name="filter" value="${filter}" /></label
@@ -516,5 +565,5 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
         : ""
     }
     <h2 id="campaigns">Campaigns</h2>
-    ${cards.length ? cards : html`<p>No campaigns to show yet.</p>`}`;
+    ${cards.length ? cards : html`<section class="workspace-empty"><p>${admin?w.emptyAdmin:owner?w.emptyBusiness:w.emptyCreator}</p>${owner?html`<a href="#new-campaign">${w.startCampaign}</a>`:creator&&filter?html`<a href="${dashboardPath}#campaigns">${ui.clear}</a>`:""}</section>`}</div></div>`;
 }

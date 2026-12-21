@@ -808,3 +808,29 @@ body.plan-print .quick-nav,body.plan-print .foot-actions{display:none}
 }
 html:not(.js) .vid-toggle{display:none}
 @media(max-width:760px) and (min-height:501px){.premiere .hero-foot{padding-block-end:calc(76px + env(safe-area-inset-bottom))}}
+
+/* R17: role-specific project workspaces. Logical layout supports RTL. */
+.market .workspace-shell{display:grid;grid-template-columns:minmax(160px,210px) minmax(0,1fr);gap:clamp(12px,2vw,32px);align-items:start;margin-block:28px}
+.market .workspace-shell:has(.workspace-sidebar:not([open])){grid-template-columns:minmax(90px,130px) minmax(0,1fr)}
+.market .workspace-sidebar{position:sticky;inset-block-start:96px;margin:0;padding:12px 16px;min-width:0;max-height:calc(100dvh - 120px);overflow:auto;background:#191716}
+.workspace-sidebar summary{color:var(--ivory);overflow-wrap:anywhere}
+.workspace-sidebar nav{display:grid;gap:2px;margin-block-start:12px;border-block-start:1px solid #554437;padding-block-start:8px}
+.workspace-sidebar nav a{padding:10px 8px;border-radius:4px;color:#f3dfc8;text-decoration:none;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:5px}
+.workspace-sidebar nav a:hover,.workspace-sidebar nav a[aria-current="location"]{background:#36271e;color:#ffcb95}
+.workspace-main{min-width:0}
+.workspace-main [id]{scroll-margin-block-start:100px}
+.market .workspace-welcome{font:italic 400 clamp(1.25rem,2.6vw,2rem)/1.35 var(--f-serif);color:#f3dfc8;margin:0 0 20px;max-width:48ch}
+.market .workspace-overview{align-items:start;margin-block-start:0}
+.market .workspace-overview section{margin:0}
+.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.metric-grid>div{background:#24201d;padding:13px}
+.metric-grid dt{font-size:.85rem;color:#eddbca}
+.metric-grid dd{font:700 clamp(1.45rem,2.5vw,2.35rem)/1.25 var(--f-display);margin:5px 0 0;font-variant-numeric:tabular-nums}
+.market .metric-note{font-size:.85rem;color:#d1c7bd}
+.market .overdue,.market .unread-count{color:#ffc38c;font-weight:700}
+.market .production-timeline{padding:12px 16px;background:#1b1917}
+.production-timeline ol{list-style:none;padding:0;margin:10px 0}
+.production-timeline li{display:grid;gap:4px;border-inline-start:2px solid #b88451;padding:8px 14px;margin-inline-start:4px}
+.production-timeline small{color:#d1c7bd}
+.market .workspace-empty{padding:18px 0;justify-items:start}
+@media(max-width:900px){.market .workspace-shell,.market .workspace-shell:has(.workspace-sidebar:not([open])){grid-template-columns:minmax(0,1fr)}.market .workspace-sidebar{position:static;max-height:none}.workspace-sidebar nav{display:flex;flex-wrap:wrap;gap:4px}.workspace-sidebar nav a{flex:1 0 auto}.market .workspace-overview{grid-template-columns:minmax(0,1fr)}}

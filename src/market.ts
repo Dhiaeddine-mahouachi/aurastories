@@ -332,7 +332,10 @@ export async function marketplace(
             const id=field(f,"id",64);
             return go("/dashboard?saved=1&studio="+encodeURIComponent(id)+"#brief-"+encodeURIComponent(id));
           }
-        } else await change(env, f, m);
+        } else {
+          await change(env, f, m);
+          if(op==="readConversation")return go("/dashboard?saved=1#brief-"+encodeURIComponent(field(f,"id",64))+"-conversation");
+        }
       }
       processMarketMail(env, execution);
       return go("/dashboard?saved=1");

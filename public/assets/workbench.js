@@ -47,3 +47,27 @@
   }
   document.querySelector("[data-print-plan]")?.addEventListener("click",()=>window.print());
 })();
+
+(() => {
+  const menu=document.querySelector("[data-workspace-menu]");
+  if(!menu)return;
+  const key="aura.workspace.menu.v1";
+  try {const saved=localStorage.getItem(key); if(saved!==null)menu.open=saved==="open";}catch{}
+  menu.addEventListener("toggle",()=>{try{localStorage.setItem(key,menu.open?"open":"closed");}catch{}});
+  const links=[...menu.querySelectorAll("nav a")];
+  const activate=()=>links.forEach(a=>{
+    if(a.hash===location.hash)a.setAttribute("aria-current","location");
+    else a.removeAttribute("aria-current");
+  });
+  const focusConversation=()=>{
+    const id=location.hash.slice(1);
+    if(!/^brief-[0-9a-f-]+-conversation$/i.test(id))return;
+    const target=document.getElementById(id);
+    if(target?.matches(".discussion"))target.focus({preventScroll:true});
+  };
+  addEventListener("hashchange",()=>{activate();focusConversation();});
+  for(const link of document.querySelectorAll("[data-thread] a"))link.addEventListener("click",()=>{
+    if(link.hash===location.hash)focusConversation();
+  });
+  activate(); focusConversation();
+})();
