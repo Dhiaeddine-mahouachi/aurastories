@@ -76,7 +76,7 @@ export const en = {
     aurapops: "AuraPops — one link for creators and businesses",
     aurastories: "AuraStories — you are here",
   },
-  common: {
+  common: { editorialHeroCredit: "AI-generated illustration by Nano Banana 3 via Monipix. Video: licensed stock footage. Neither depicts AuraStories projects.",
     demoLabel: "Demonstration",
     illustrativeLabel: "Illustrative example",
     plannedLabel: "Planned",

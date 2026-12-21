@@ -26,10 +26,26 @@ export const icon = {
   check: raw(`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>`),
 };
 
+function isWorkspacePath(path:string):boolean {
+  return ["/dashboard","/onboarding","/creator-discovery","/login","/register","/forgot-password","/verify-email"].includes(path);
+}
+
+function chapterCurrent(path:string,destination:string):boolean {
+  if(path===destination)return true;
+  if(destination==="/explore")return path.startsWith("/stories/");
+  if(destination==="/campaigns/100-stories")return path==="/campaigns"||path.startsWith(destination+"/");
+  if(destination==="/studio")return path.startsWith("/studio/");
+  return false;
+}
+
+function currentAttr(path:string,destination:string):SafeHtml|"" {
+  return path===destination?raw(' aria-current="page"'):chapterCurrent(path,destination)?raw(' aria-current="location"'):"";
+}
+
 function header(c: PageCtx, variant: "dark" | "light"): SafeHtml {
   const t = c.t.nav;
   const links: [string, string][] = [["/explore", t.stories], ["/campaigns/100-stories", t.campaign], ["/businesses", t.businesses], ["/creators", t.creators], ["/studio", t.studio], ["/mission", t.mission]];
-  const navLinks = links.map(([p, l]) => html`<a href="${href(c, p)}"${c.path === p ? raw(' aria-current="page"') : ""}>${l}</a>`);
+  const navLinks = links.map(([p, l]) => html`<a href="${href(c, p)}"${currentAttr(c.path,p)}>${l}</a>`);
   return html`<header class="site-header" data-variant="${variant}">
   <a class="skip" href="#main">${t.skip}</a>
   <div class="hdr">
@@ -39,12 +55,12 @@ function header(c: PageCtx, variant: "dark" | "light"): SafeHtml {
     <div class="hdr-end">
       ${langSwitch(c)}
       ${ecosystem(c)}
-      <a class="btn btn-accent btn-sm hdr-cta" href="${href(c, "/dashboard")}">${c.t.market.workspace}</a>
+      <a class="btn btn-accent btn-sm hdr-cta" href="${href(c, "/dashboard")}"${isWorkspacePath(c.path)?raw(' aria-current="location"'):""}>${c.t.market.workspace}</a>
       <details class="mobile-menu">
         <summary aria-label="${t.menu}">${icon.menu}</summary>
         <div class="mobile-sheet">
-          <nav aria-label="Mobile">${navLinks}<a href="${href(c, "/academy")}">${t.academy}</a><a href="${href(c, "/partners")}">${t.partners}</a></nav>
-          <a class="btn btn-accent" href="${href(c, "/dashboard")}">${c.t.market.workspace}</a>
+          <nav aria-label="Mobile">${navLinks}<a href="${href(c, "/academy")}"${currentAttr(c.path,"/academy")}>${t.academy}</a><a href="${href(c, "/partners")}"${currentAttr(c.path,"/partners")}>${t.partners}</a></nav>
+          <a class="btn btn-accent" href="${href(c, "/dashboard")}"${isWorkspacePath(c.path)?raw(' aria-current="location"'):""}>${c.t.market.workspace}</a>
           <a class="btn btn-accent" href="${href(c, "/apply/business")}">${t.apply}</a>
           <a class="btn btn-ghost-light" href="${href(c, "/apply/creator")}">${c.t.home.heroSecondary}</a>
           <a class="back-parent" href="${c.parent}" rel="noopener">${icon.back} ${t.backToParent}</a>
@@ -80,7 +96,7 @@ function ecosystem(c: PageCtx): SafeHtml {
 }
 
 function quickNav(c:PageCtx):SafeHtml {
-  const links=[{path:"/",label:c.t.launch.home,icon:icon.home,active:c.path==="/"},{path:"/explore",label:c.t.nav.stories,icon:icon.explore,active:c.path==="/explore"||c.path.startsWith("/stories/")},{path:"/studio",label:c.t.nav.studio,icon:icon.studio,active:c.path==="/studio"||c.path.startsWith("/studio/")},{path:"/dashboard",label:c.t.market.workspace,icon:icon.account,active:["/dashboard","/onboarding","/creator-discovery","/login","/register","/forgot-password","/verify-email"].includes(c.path)}];
+  const links=[{path:"/",label:c.t.launch.home,icon:icon.home,active:c.path==="/"},{path:"/explore",label:c.t.nav.stories,icon:icon.explore,active:c.path==="/explore"||c.path.startsWith("/stories/")},{path:"/studio",label:c.t.nav.studio,icon:icon.studio,active:c.path==="/studio"||c.path.startsWith("/studio/")},{path:"/dashboard",label:c.t.market.workspace,icon:icon.account,active:isWorkspacePath(c.path)}];
   return html`<nav class="quick-nav" aria-label="${c.t.launch.quickNav}">${links.map(link=>html`<a href="${href(c,link.path)}"${link.active?raw(' aria-current="page"'):""}>${link.icon}<span>${link.label}</span></a>`)}</nav>`;
 }
 function footer(c: PageCtx): SafeHtml {

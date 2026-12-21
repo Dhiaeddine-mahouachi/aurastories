@@ -54,14 +54,17 @@
   const setToggle=paused=>{if(toggle){toggle.setAttribute("aria-pressed",String(paused));toggle.setAttribute("aria-label",paused?toggle.dataset.labelPlay:toggle.dataset.labelPause);}};
   if(hero)requestAnimationFrame(()=>hero.classList.add("hero-in"));
   const ambient=[...d.querySelectorAll("video[data-autoplay]")];
-  const allowed=video=>!d.hidden&&visible.get(video)&&!d.getElementById("vision-film")?.open&&(video===heroVideo?(manual||(!reduced.matches&&!saveData&&getPreference()!=="paused")):!reduced.matches&&!saveData);
+  const allowed=video=>!d.hidden&&visible.get(video)&&!d.getElementById("vision-film")?.open&&(video===heroVideo?(manual||(!hero?.classList.contains("has-editorial-art")&&!reduced.matches&&!saveData&&getPreference()!=="paused")):!reduced.matches&&!saveData);
   const reconcile=()=>ambient.forEach(video=>{if(allowed(video))play(video);else video.pause();});
   if(heroVideo){
     if(matchMedia("(orientation: portrait) and (max-width: 900px)").matches&&heroVideo.dataset.posterPortrait)heroVideo.poster=heroVideo.dataset.posterPortrait;
     const bar=hero?.querySelector("progress");
     const sync=()=>{if(bar){bar.hidden=!(Number.isFinite(heroVideo.duration)&&heroVideo.duration>0);if(!bar.hidden){bar.max=heroVideo.duration;bar.value=heroVideo.currentTime;}}};
     ["durationchange","timeupdate","seeked"].forEach(event=>heroVideo.addEventListener(event,sync));sync();
-    heroVideo.addEventListener("play",()=>setToggle(false));heroVideo.addEventListener("pause",()=>setToggle(true));setToggle(true);
+    heroVideo.addEventListener("playing",()=>{hero?.classList.add("hero-playing");setToggle(false);});
+    heroVideo.addEventListener("pause",()=>{hero?.classList.remove("hero-playing");setToggle(true);});
+    heroVideo.addEventListener("error",()=>{hero?.classList.remove("hero-playing");setToggle(true);});
+    setToggle(true);
     toggle?.addEventListener("click",()=>{if(heroVideo.paused){manual=true;preference(null);visible.set(heroVideo,true);reconcile();}else{manual=false;preference("paused");heroVideo.pause();}});
   }
   if("IntersectionObserver" in window){

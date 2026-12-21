@@ -53,7 +53,7 @@ export const ar: DeepPartial<Dict> = {
   },
   nav: { skip: "انتقل إلى المحتوى", stories: "القصص", campaign: "100 قصة", businesses: "للمشاريع", creators: "لصنّاع المحتوى", studio: "الاستوديو", academy: "الأكاديمية", mission: "رسالتنا", partners: "الشركاء", apply: "احكِ قصتك", menu: "القائمة", close: "إغلاق", language: "اللغة", productOf: "منتج من AuraDigital", backToParent: "العودة إلى AuraDigital", ecosystem: "منظومة Aura" },
   ecosystem: { title: "منظومة Aura", auradigital: "AuraDigital — مواقع وأدوات رقمية ونمو", auramenu: "AuraMenu — قوائم رقمية للمطاعم والمقاهي", aurapops: "AuraPops — رابط واحد لصنّاع المحتوى والمشاريع", aurastories: "AuraStories — أنت هنا" },
-  common: { demoLabel: "عرض تجريبي", illustrativeLabel: "مثال توضيحي", plannedLabel: "مخطط له", learnMore: "اعرف المزيد", readMore: "اقرأ المزيد", pause: "إيقاف الفيديو الخلفي", play: "تشغيل الفيديو الخلفي", required: "مطلوب", optional: "اختياري", loading: "جارٍ التحميل…", licensedFootage: "اللقطات: مقاطع مرخّصة (Mixkit Free License) تُستخدم لتوضيح الرسالة، وليست من إنتاج AuraStories." },
+  common: { editorialHeroCredit: "رسم توضيحي بالذكاء الاصطناعي من Nano Banana 3 عبر Monipix. الفيديو: لقطات مرخّصة. لا يمثّل أيّ منهما مشاريع AuraStories.", demoLabel: "عرض تجريبي", illustrativeLabel: "مثال توضيحي", plannedLabel: "مخطط له", learnMore: "اعرف المزيد", readMore: "اقرأ المزيد", pause: "إيقاف الفيديو الخلفي", play: "تشغيل الفيديو الخلفي", required: "مطلوب", optional: "اختياري", loading: "جارٍ التحميل…", licensedFootage: "اللقطات: مقاطع مرخّصة (Mixkit Free License) تُستخدم لتوضيح الرسالة، وليست من إنتاج AuraStories." },
   home: {
     heroEyebrow: "AuraStories · إسطنبول",
     heroTitle: "العالم مليء بقصص لم تُروَ بعد.",

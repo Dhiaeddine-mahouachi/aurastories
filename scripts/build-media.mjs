@@ -4,6 +4,7 @@
 // Every output lists the source IDs (with license evidence) it was derived from.
 // Usage: node scripts/build-media.mjs [--only=hero,stills]
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync, statSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -120,6 +121,20 @@ if (want("stills")) {
   }
   // Social preview image (1200×630) from the potter's hands.
   ff(["-ss", "6", "-i", file("1973"), "-frames:v", "1", "-vf", `scale=1200:-2,crop=1200:630,${GRADE}`, join(ROOT, "public/og-src.png")]);
+}
+
+// Original generated illustrative artwork — never an actual participant or project.
+if (want("generated")) {
+  const source=SRC.find(s=>s.sourceId==="monipix-hero-20261222");
+  if (!source?.commercialUse) throw new Error("Generated artwork is not commercially approved");
+  const input=join(ROOT,source.localFile);
+  if (existsSync(input)) {
+    if(createHash("sha256").update(readFileSync(input)).digest("hex")!==source.sourceSha256)throw new Error("Generated source checksum mismatch");
+    const dimensions=probe(input).streams[0], webp=join(OUT,"stills","aura-editorial-hero.webp"), jpg=join(OUT,"stills","aura-editorial-hero.jpg");
+    execFileSync("convert",[input,"-strip","-quality","82","-define","webp:method=6",webp]);
+    execFileSync("convert",[input,"-strip","-interlace","Plane","-quality","78",jpg]);
+    put({id:"aura-editorial-hero",kind:"image",origin:"generated",publicApproved:true,alt:"AI-generated illustration: filmmaker recording a ceramic artist shaping a pot in warm window light.",width:dimensions.width,height:dimensions.height,files:{webp:"/media/stills/aura-editorial-hero.webp",jpg:"/media/stills/aura-editorial-hero.jpg"},bytes:{webp:size(webp),jpg:size(jpg)},sources:[source.sourceId],placements:["home.hero"],license:source.license,attributionRequired:false,optimization:"Native aspect ratio, stripped metadata, WebP q82 + progressive JPEG q78; original illustration, not a real project."});
+  } else if(!assets.has("aura-editorial-hero"))throw new Error("Missing approved generated source");
 }
 
 const used = new Set([...assets.values()].flatMap((a) => a.sources));

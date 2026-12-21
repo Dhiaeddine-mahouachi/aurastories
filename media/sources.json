@@ -315,6 +315,25 @@
    "modelRelease": "Covered by Mixkit for its library per Mixkit terms; not an AuraStories release. People shown are not AuraStories participants and must never be presented as such.",
    "downloadedAt": "2026-12-10",
    "durationSec": 16
+  },
+  {
+   "sourceId": "monipix-hero-20261222",
+   "title": "Illustrative documentary scene: filmmaker and ceramic artisan",
+   "origin": "generated",
+   "provider": "Nano Banana 3 by Monipix",
+   "generationTaskId": "mt_e4e79760f7f449e7985078de4a6e628f",
+   "pageUrl": "https://monipix.com/pricing",
+   "fileUrl": "https://storage.imageupscaler.run/media/19f7285c-df79-43b4-918c-f52f36d18f30/gemini-0.jpg",
+   "localFile": "media-src/monipix-aura-hero.jpg",
+   "sourceSha256": "52d630de6cf17226f2dab599e65ebcfd4de7c83787c7effe33a4eb62b8c2de31",
+   "rightsHolder": "AI-generated output commissioned by AuraStories via Monipix; no exclusive copyright claim",
+   "license": "Monipix commercial usage rights (paid-access account)",
+   "licenseEvidence": "Monipix quote reported hasPaidAccess=true. Provider pricing lists commercial-use rights for paid access; https://monipix.com/pricing reviewed 2026-12-22. Terms https://monipix.com/terms-of-service (effective 2026-10-17) reviewed; no representation of exclusive ownership of AI-generated output. Owner approved existing-credit spend and use for site artwork. Not a genuine project image.",
+   "commercialUse": true,
+   "attributionRequired": false,
+   "modelRelease": "Fictional generated characters; no reference photos or real participants supplied.",
+   "downloadedAt": "2026-12-22",
+   "prompt": "Original cinematic editorial photograph for the AuraStories storytelling marketplace website hero, an illustrative fictional scene rather than a real project: in a beautiful working ceramics studio in a warm late-afternoon Mediterranean city, an artisan is shaping clay and a documentary filmmaker with a compact cinema camera quietly captures the process. Human, inspiring, intimate, real textures, graceful movement, soft ray of amber sunlight across dark olive and charcoal shadows, warm cream highlights, refined 35mm documentary film grain, understated premium independent cinema art direction. Ultra-wide 21:9 establishing composition, important subjects center-right, left 40 percent uncluttered dark negative space for accessible live website text overlay, include natural framing for mobile crops. No typography, logo, watermarks, readable signs, graphic frames or false claims. Realistic anatomically plausible hands and camera; no likeness of any real person."
   }
  ]
 }

@@ -198,6 +198,9 @@ await test("homepage desktop: 12 chapters, hero video, no console errors", async
   eq(await p.locator("main [data-chapter]").count(), 12, "chapters");
   assert(await p.locator(".premiere .film-entry").count() === 1, "Studio route");
   assert(await p.locator(".hero video").count() >= 1, "hero video");
+  assert(await p.locator(".hero-editorial img").evaluate(img=>img.complete&&img.naturalWidth===1493),"original editorial image loaded");
+  eq(await p.locator(".hero video source[src]").count(),0,"video opt-in only");
+  assert((await p.locator(".hero-foot .credit").innerText()).includes("AI-generated"),"honest source disclosure");
   await p.screenshot({ path: `${SHOTS}/home-desktop-hero.png` });
   await ctx.close();
 });
@@ -307,6 +310,36 @@ await test("mobile quick navigation, safe focus, and localized 404",async()=>{
     eq(await missing.locator("h1").innerText(),heading,"localized missing page");
   }
   await ctx.close();
+});
+await test("navigation has persistent chapter and keyboard focus indicators",async()=>{
+ const p=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:"reduce"});
+ await p.goto(BASE+"/campaigns");
+ const chapter=p.locator(".nav-main a[aria-current=location]");
+ eq(await chapter.count(),1,"active campaign chapter");
+ eq(await chapter.getAttribute("href"),"/campaigns/100-stories","chapter destination");
+ await p.goto(BASE+"/studio");
+ const studio=p.locator(".nav-main a[aria-current=page]");
+ eq(await studio.getAttribute("href"),"/studio","current page");
+ eq(await studio.evaluate(a=>getComputedStyle(a,"::after").height),"3px","persistent indicator");
+ await studio.focus();
+ assert(await studio.evaluate(a=>getComputedStyle(a).outlineStyle!=="none"),"keyboard focus visible");
+ await p.goto(BASE+"/fr/login");
+ eq(await p.locator(".hdr-cta[aria-current=location]").count(),1,"workspace location");
+ await p.setViewportSize({width:390,height:844});
+ await p.goto(BASE+"/ar/academy");
+ await p.locator(".mobile-menu summary").click();
+ eq(await p.locator(".mobile-sheet nav a[aria-current=page]").getAttribute("href"),"/ar/academy","localized menu marker");
+ await p.close();
+});
+await test("editorial artwork is accessible without JavaScript and labeled in RTL",async()=>{
+ const ctx=await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled:false});
+ const p=await ctx.newPage();await p.goto(BASE+"/ar");
+ assert(await p.locator(".hero-editorial img").isVisible(),"hero shows with JS disabled");
+ assert((await p.locator(".hero-foot .credit").innerText()).includes("الذكاء الاصطناعي"),"Arabic disclosure");
+ assert(!(await p.locator("[data-video-toggle]").isVisible()),"no inert film toggle without JS");
+ const img=await p.locator(".hero-editorial img").evaluate(el=>({complete:el.complete,width:el.naturalWidth}));
+ assert(img.complete&&img.width===1493,"image loads on mobile");
+ await ctx.close();
 });
 await test("reduced motion keeps ambient media poster-first",async()=>{
  const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:"reduce"});

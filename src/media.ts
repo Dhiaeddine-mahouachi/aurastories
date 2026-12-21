@@ -22,11 +22,13 @@ export function picture(id: string, opts: { className?: string; sizes?: string; 
 }
 
 /** Muted ambient loop. `data-autoplay` lets app.js start it only when visible and motion is allowed. */
-export function ambientVideo(id: string, opts: { className?: string; label: string; hero?: boolean }): SafeHtml {
+export function ambientVideo(id: string, opts: { className?: string; label: string; hero?: boolean; posterId?:string }): SafeHtml {
   const a = media(id);
   if (!a) return html`<div class="${`ph ${opts.className || ""}`}" aria-hidden="true"></div>`;
   const f = a.files;
-  return html`<video class="${opts.className || ""}" muted loop playsinline preload="none" data-autoplay="${opts.hero ? "hero" : "inview"}" poster="${f.posterWebp || f.posterJpg || ""}" ${f.posterPortraitWebp ? html`data-poster-portrait="${f.posterPortraitWebp}"` : ""} aria-label="${opts.label}" width="${a.width}" height="${a.height}">
+  const artwork=opts.posterId?media(opts.posterId):null;
+  const poster=artwork?.files.webp||artwork?.files.jpg||f.posterWebp||f.posterJpg||"";
+  return html`<video class="${opts.className || ""}" muted loop playsinline preload="none" data-autoplay="${opts.hero ? "hero" : "inview"}" poster="${poster}" ${!artwork&&f.posterPortraitWebp ? html`data-poster-portrait="${f.posterPortraitWebp}"` : ""} aria-label="${opts.label}" width="${a.width}" height="${a.height}">
     ${f.mp4Portrait ? html`<source data-src="${f.mp4Portrait}" type="video/mp4" media="(orientation: portrait) and (max-width: 900px)">` : ""}
     ${f.webm ? html`<source data-src="${f.webm}" type="video/webm">` : ""}
     ${f.mp4 ? html`<source data-src="${f.mp4}" type="video/mp4">` : ""}

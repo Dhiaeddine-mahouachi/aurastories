@@ -834,3 +834,26 @@ html:not(.js) .vid-toggle{display:none}
 .production-timeline small{color:#d1c7bd}
 .market .workspace-empty{padding:18px 0;justify-items:start}
 @media(max-width:900px){.market .workspace-shell,.market .workspace-shell:has(.workspace-sidebar:not([open])){grid-template-columns:minmax(0,1fr)}.market .workspace-sidebar{position:static;max-height:none}.workspace-sidebar nav{display:flex;flex-wrap:wrap;gap:4px}.workspace-sidebar nav a{flex:1 0 auto}.market .workspace-overview{grid-template-columns:minmax(0,1fr)}}
+
+/* R18 navigation: a persistent indicator and distinct keyboard focus. */
+.nav-main a[aria-current]::after{height:3px;background:var(--amber)}
+.nav-main a:not([aria-current]):hover::after{height:1px}
+.nav-main a:focus-visible,.mobile-sheet nav a:focus-visible,.quick-nav a:focus-visible,.hdr .hdr-cta:focus-visible{outline:2px solid var(--aura);outline-offset:4px;border-radius:3px}
+.mobile-sheet nav a[aria-current]{border-inline-start:3px solid var(--amber);padding-inline-start:12px}
+.hdr .hdr-cta[aria-current]{box-shadow:inset 0 -3px 0 #80501f}
+.quick-nav a[aria-current]{box-shadow:inset 0 3px 0 var(--amber)}
+@media(prefers-reduced-motion:reduce){.nav-main a::after,.site-header{transition:none}}
+
+/* R18: commissioned editorial artwork is the default canvas; film is explicit play. */
+.hero-editorial{position:absolute;inset:0;display:block;overflow:hidden;background:#201714}
+.hero-editorial img{width:100%;height:100%;object-fit:cover;object-position:48% center}
+.has-editorial-art .hero-video{opacity:0;transition:opacity .4s ease}
+.has-editorial-art.hero-playing .hero-video{opacity:1}
+.premiere.has-editorial-art .hero-shade{background:linear-gradient(0deg,#090909e8 0%,#09090930 42%,#09090900 78%),linear-gradient(90deg,#080706b5 0%,#08070680 39%,#08070608 80%)}
+[dir=rtl] .hero-editorial img{transform:scaleX(-1)}
+[dir=rtl] .premiere.has-editorial-art .hero-shade{background:linear-gradient(0deg,#090909e8 0%,#09090930 42%,#09090900 78%),linear-gradient(270deg,#080706b5 0%,#08070680 39%,#08070608 80%)}
+@media(max-width:720px){
+ .hero-editorial img{object-position:65% center}
+ .premiere.has-editorial-art .hero-shade,.premiere.has-editorial-art[dir=rtl] .hero-shade,[dir=rtl] .premiere.has-editorial-art .hero-shade{background:linear-gradient(0deg,#090909f2 0%,#090909a3 39%,#09090938 70%,#09090930 100%)}
+}
+@media(prefers-reduced-motion:reduce){.has-editorial-art .hero-video{transition:none}}

@@ -43,12 +43,14 @@ export function homePage(c: PageCtx, d: HomeData): string {
   const published = s?.progress.published ?? 0;
   const target = s?.progress.target ?? 100;
   const vision = media("vision");
+  const editorialHero = media("aura-editorial-hero");
   const kit = generateKit(SAMPLE_BRIEF);
 
   // 1 — Cinematic entrance
-  const hero = html`<section id="hero" class="hero premiere" aria-labelledby="hero-title" data-chapter="01">
+  const hero = html`<section id="hero" class="hero premiere${editorialHero?" has-editorial-art":""}" aria-labelledby="hero-title" data-chapter="01">
     <div class="hero-media">
-      ${ambientVideo("hero", { className: "hero-video", label: c.t.common.licensedFootage, hero: true })}
+      ${editorialHero?picture("aura-editorial-hero",{eager:true,className:"hero-editorial",altOverride:""}):""}
+      ${ambientVideo("hero", { className: "hero-video", label: c.t.common.licensedFootage, hero: true, posterId:editorialHero?.id })}
       <div class="hero-shade" aria-hidden="true"></div>
     </div>
     <div class="wrap hero-copy">
@@ -66,8 +68,8 @@ export function homePage(c: PageCtx, d: HomeData): string {
     </nav>
     <div class="hero-foot wrap">
       <a class="film-entry" href="${href(c,"/studio")}">${c.t.cinema.studio} ${icon.arrow}</a>
-      <button type="button" class="vid-toggle" data-video-toggle aria-pressed="false" aria-label="${c.t.common.pause}" data-label-pause="${c.t.common.pause}" data-label-play="${c.t.common.play}">${icon.pause}${icon.play}</button>
-      <progress class="reel-progress" hidden aria-label="${t.heroVision}"></progress><p class="credit">${c.t.common.licensedFootage}</p>
+      <button type="button" class="vid-toggle" data-video-toggle aria-pressed="true" aria-label="${c.t.common.play}" data-label-pause="${c.t.common.pause}" data-label-play="${c.t.common.play}">${icon.pause}${icon.play}</button>
+      <progress class="reel-progress" hidden aria-label="${t.heroVision}"></progress><p class="credit">${editorialHero?c.t.common.editorialHeroCredit:c.t.common.licensedFootage}</p>
     </div>
   </section>`;
 

@@ -1,14 +1,16 @@
 # AuraStories — Media Licence Register
 
-_Generated from `media/sources.json`. One row per source clip; evidence captured at download time._
+_Generated from `media/sources.json`. One row per media source; evidence captured at download or generation time._
 
 ## Licence in use
 
 **Mixkit Stock Video Free License** (https://mixkit.co/license/). Per Mixkit's terms at the time of checking: commercial and non-commercial use, modification and distribution in projects are permitted; attribution is not required. Not permitted: redistributing the clips standalone, or implying that people shown endorse AuraStories. Mixkit's separate "Restricted" licence (personal use only) was excluded by checking each item page's `data-license` attribute.
 
+Generated artwork is documented separately with generation provider, source checksum and owner-approved use. It never represents a real participant, portfolio project or film. Commercial-use evidence is recorded per asset; no exclusive copyright claim.
+
 ## Rules
 
-1. A clip is used only if its item page shows `data-license="videoFree"`.
+1. A stock clip is used only if its item page shows `data-license="videoFree"`.
 2. People in stock footage are never presented as AuraStories businesses, creators or participants.
 3. No music is used. Any future music must carry a commercial licence recorded here.
 4. Re-check licences before each production release; record the date.
@@ -37,3 +39,4 @@ _Generated from `media/sources.json`. One row per source clip; evidence captured
 | mixkit-44075 | Man editing a video in a studio | Mixkit Stock Video Free License | yes | not required | 2026-12-10 | https://mixkit.co/free-stock-video/man-editing-a-video-in-a-studio-44075/ |
 | mixkit-4678 | Chef cooking on a large grill | Mixkit Stock Video Free License | yes | not required | 2026-12-10 | https://mixkit.co/free-stock-video/chef-cooking-on-a-large-grill-4678/ |
 | mixkit-49646 | A young man adjust the lens of an old film camera | Mixkit Stock Video Free License | yes | not required | 2026-12-10 | https://mixkit.co/free-stock-video/a-young-man-adjust-the-lens-of-an-old-film-49646/ |
+| monipix-hero-20261222 | Illustrative documentary scene: filmmaker and ceramic artisan | Monipix commercial usage rights (paid-access account) | yes | not required | 2026-12-22 | https://monipix.com/pricing |
