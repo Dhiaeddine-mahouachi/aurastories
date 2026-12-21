@@ -769,3 +769,42 @@ body.plan-print{background:#fff;color:#171411;font:400 15px/1.6 var(--f-ui)}
 .market .approval-welcome{margin-block:20px;padding:24px;background:linear-gradient(120deg,#252f21,#141a15);border:1px solid var(--aura)}
 .market .approval-welcome form{padding:0;border:0;background:transparent}
 @media(max-width:800px){.market .onboarding-layout{grid-template-columns:1fr}.onboarding-preview{position:static}.auth-form{padding:18px!important}.role-choice{min-height:88px}}
+
+/* R16 – poster-first mobile navigation and launch-quality composition */
+.quick-nav{display:none}
+.foot-actions{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding-block:22px;border-block-start:1px solid var(--line-dark)}
+.foot-actions nav{display:flex;flex-wrap:wrap;gap:14px;margin-inline-start:auto}
+.foot-actions nav a[aria-current]{color:var(--aura)}
+.missing-film{position:relative;min-height:clamp(420px,75svh,760px);display:grid;align-items:end;isolation:isolate;background:var(--film);overflow:hidden}
+.missing-film-picture{position:absolute;inset:0;z-index:-1}
+.missing-film-picture picture,.missing-film-picture img{width:100%;height:100%;object-fit:cover;display:block}
+.missing-film-picture:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#090909 0%,#090909cc 50%,#09090940)}
+.missing-content{padding-block:clamp(56px,8vw,110px)}
+.market-submit-status{position:fixed;z-index:40;inset-block-end:20px;inset-inline-end:20px;padding:12px 18px;border:1px solid var(--aura);background:var(--film);box-shadow:0 2px 12px #0008;color:var(--ivory);max-width:calc(100vw - 40px)}
+body.plan-print .quick-nav,body.plan-print .foot-actions{display:none}
+@media(max-width:760px) and (min-height:501px){
+ .quick-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;z-index:35;inset-inline:0;inset-block-end:0;background:#15110eea;backdrop-filter:blur(14px);border-block-start:1px solid #6a513a;padding:6px 4px max(6px,env(safe-area-inset-bottom));gap:2px}
+ .quick-nav a{min-width:0;min-height:48px;display:grid;place-items:center;align-content:center;gap:3px;font-size:clamp(10px,2.8vw,12px);text-align:center;text-decoration:none;color:var(--sage);line-height:1.2;overflow-wrap:anywhere}
+ .quick-nav svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+ .quick-nav a[aria-current=page]{color:var(--aura);background:#36281a;border-radius:4px}
+ body:not(.plan-print){padding-block-end:calc(62px + env(safe-area-inset-bottom))}
+ html{scroll-padding-block-end:85px}
+ body:has(input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):focus,textarea:focus,select:focus) .quick-nav,body.keyboard-open .quick-nav{display:none}
+ .market-submit-status{inset-block-end:calc(76px + env(safe-area-inset-bottom))}
+ .missing-content{padding-block:48px}
+ .foot-actions{align-items:stretch}.foot-actions .btn{flex:1 1 140px}.foot-actions nav{margin-inline-start:0;width:100%}
+}
+@media(max-width:430px){.market :is(input,textarea,select),.apply-form :is(input,textarea,select){font-size:16px}.market .cta-row,.market .account-row{flex-wrap:wrap}.market .onboarding-layout{gap:20px}.quick-nav a span{max-width:100%}}
+@media print{.quick-nav,.market-submit-status{display:none!important}}
+.gallery-secondary{min-width:0}
+.gallery-controls{display:none}
+@media(max-width:760px){
+ .gallery{grid-template-columns:1fr}
+ .gallery-rest{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(82%,1fr);grid-template-columns:none;grid-template-rows:1fr;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;scrollbar-width:thin;padding-block-end:8px}
+ .gallery-rest>.story{scroll-snap-align:start;min-width:0}
+ .gallery-controls:not([hidden]){display:flex;justify-content:space-between;align-items:center;gap:8px}
+ .gallery-controls button{white-space:normal;min-height:44px}.gallery-controls p{margin:0;white-space:nowrap}
+ .gallery-controls button:disabled{opacity:.5;cursor:default}
+}
+html:not(.js) .vid-toggle{display:none}
+@media(max-width:760px) and (min-height:501px){.premiere .hero-foot{padding-block-end:calc(76px + env(safe-area-inset-bottom))}}

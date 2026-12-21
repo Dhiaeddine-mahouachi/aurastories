@@ -26,9 +26,9 @@ export function ambientVideo(id: string, opts: { className?: string; label: stri
   const a = media(id);
   if (!a) return html`<div class="${`ph ${opts.className || ""}`}" aria-hidden="true"></div>`;
   const f = a.files;
-  return html`<video class="${opts.className || ""}" muted loop playsinline preload="${opts.hero ? "auto" : "none"}" data-autoplay="${opts.hero ? "hero" : "inview"}" poster="${f.posterWebp || f.posterJpg || ""}" ${f.posterPortraitWebp ? html`data-poster-portrait="${f.posterPortraitWebp}"` : ""} aria-label="${opts.label}" width="${a.width}" height="${a.height}">
-    ${f.mp4Portrait ? html`<source src="${f.mp4Portrait}" type="video/mp4" media="(orientation: portrait) and (max-width: 900px)">` : ""}
-    ${f.webm ? html`<source src="${f.webm}" type="video/webm">` : ""}
-    ${f.mp4 ? html`<source src="${f.mp4}" type="video/mp4">` : ""}
+  return html`<video class="${opts.className || ""}" muted loop playsinline preload="none" data-autoplay="${opts.hero ? "hero" : "inview"}" poster="${f.posterWebp || f.posterJpg || ""}" ${f.posterPortraitWebp ? html`data-poster-portrait="${f.posterPortraitWebp}"` : ""} aria-label="${opts.label}" width="${a.width}" height="${a.height}">
+    ${f.mp4Portrait ? html`<source data-src="${f.mp4Portrait}" type="video/mp4" media="(orientation: portrait) and (max-width: 900px)">` : ""}
+    ${f.webm ? html`<source data-src="${f.webm}" type="video/webm">` : ""}
+    ${f.mp4 ? html`<source data-src="${f.mp4}" type="video/mp4">` : ""}
   </video>`;
 }

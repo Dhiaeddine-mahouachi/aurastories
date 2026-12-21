@@ -278,6 +278,46 @@ await test("filming mode: progress persists and teleprompter opens (mobile)", as
   await p.screenshot({ path: `${SHOTS}/filming-teleprompter-mobile.png` });
   await ctx.close();
 });
+await test("mobile quick navigation, safe focus, and localized 404",async()=>{
+  const ctx=await browser.newContext({viewport:{width:320,height:780},reducedMotion:"reduce"});
+  const p=await ctx.newPage();watch(p,"r16");
+  for(const width of [320,390,430]){
+    await p.setViewportSize({width,height:780});
+    for(const path of ["/","/ar/register?role=creator","/login","/studio","/explore"]){
+      await p.goto(BASE+path);
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"overflow "+path+" "+width);
+      assert(await p.locator(".quick-nav").isVisible(),"quick navigation "+path);
+      eq(await p.locator(".quick-nav [aria-current=page]").count(),1,"active item");
+    }
+  }
+  await p.goto(BASE+"/login");
+  await p.locator('[name=email]').focus();
+  assert(!(await p.locator(".quick-nav").isVisible()),"navigation hides while editing");
+  await p.locator('[name=email]').blur();
+  assert(await p.locator(".quick-nav").isVisible(),"navigation restores");
+  await p.setViewportSize({width:780,height:390});
+  assert(!(await p.locator(".quick-nav").isVisible()),"landscape navigation");
+  // A deliberate HTTP 404 is logged by Chromium as a resource error; monitor its actual subresources instead.
+  const missing=await ctx.newPage();
+  missing.on("pageerror",e=>consoleErrors.push("missing page: "+e.message));
+  missing.on("response",r=>{if(r.status()>=400&&r.request().resourceType()!=="document")consoleErrors.push("missing page subresource: "+r.status()+" "+r.url());});
+  for(const [locale,heading] of [["en","This story has not been published here."],["ar","هذه الحكاية غير منشورة هنا."],["fr","Cette histoire n’est pas publiée ici."],["tr","Bu hikâye burada yayınlanmadı."]]){
+    const response=await missing.goto(BASE+(locale==="en"?"":"/"+locale)+"/dashboard/not-a-real-route");
+    eq(response.status(),404,"missing route "+locale);
+    eq(await missing.locator("h1").innerText(),heading,"localized missing page");
+  }
+  await ctx.close();
+});
+await test("reduced motion keeps ambient media poster-first",async()=>{
+ const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:"reduce"});
+ const p=await ctx.newPage();watch(p,"poster-first");
+ await p.goto(BASE+"/");
+ eq(await p.locator("video[data-autoplay] source[src]").count(),0,"ambient video sources not requested");
+ await p.locator("[data-video-toggle]").click();
+ await p.waitForFunction(()=>document.querySelector('video[data-autoplay="hero"] source[src]'));
+ assert(await p.locator('video[data-autoplay="hero"] source[src]').count()>0,"explicit play loads sources");
+ await ctx.close();
+});
 await test("no browser console errors across journeys", async () => {
   assert(consoleErrors.length === 0, consoleErrors.join("\n"));
 });

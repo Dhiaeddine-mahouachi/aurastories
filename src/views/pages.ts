@@ -387,3 +387,7 @@ export function messagePage(c: PageCtx, status: number, title: string, text: str
     body: html`<section class="chapter ch-obsidian msg"><div class="wrap"><p class="mega mega-sm" aria-hidden="true">${String(status)}</p><h1 class="h-xl">${title}</h1><p class="lede lede-light measure">${text}</p>${cta(c, "/", c.t.apply.thanksBack)}</div></section>`,
   });
 }
+
+export function missingPage(c:PageCtx):string{
+ return layout(c,{title:c.t.launch.missingTitle,noindex:true,body:html`<section class="missing-film"><div class="missing-film-picture">${picture("still-editor",{altOverride:""})}</div><div class="wrap missing-content"><p class="eyebrow">404</p><h1 class="h-xl">${c.t.launch.missingTitle}</h1><p class="lede lede-light measure">${c.t.launch.missingText}</p><div class="cta-row">${cta(c,"/explore",c.t.launch.explore)}<a class="btn btn-ghost-light" href="${href(c,"/")}">${c.t.launch.returnHome}</a></div></div></section>`});
+}

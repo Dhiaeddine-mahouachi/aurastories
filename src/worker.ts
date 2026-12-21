@@ -52,7 +52,6 @@ async function publicPage(req: Request, env: Env, c: PageCtx): Promise<Response 
     case "/apply/thanks": return htmlResponse(P.thanksPage(c, url.searchParams.get("ref") || ""));
 
   }
-  if (p === "/dashboard" || p.startsWith("/dashboard/")) return Response.redirect(url.origin + "/dashboard",302);
   const story = p.match(/^\/stories\/([a-z0-9-]{1,120})$/);
   if (story) {
     const s = await storyBySlug(env, story[1]!);
@@ -127,7 +126,7 @@ async function route(req: Request, env: Env, nonce: string, execution: Execution
   // Static assets that fell through `run_worker_first`.
   const asset = await env.ASSETS.fetch(req);
   if (asset.status !== 404) return asset;
-  return htmlResponse(P.messagePage(c, 404, "This story hasn't been written yet.", "The page you are looking for doesn't exist. Let's get you back to the stories that do."), 404);
+  return htmlResponse(P.missingPage(c), 404);
 }
 
 export default {

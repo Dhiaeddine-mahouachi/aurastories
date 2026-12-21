@@ -51,6 +51,8 @@ const account = async (role, n) => {
   if(n==="owner"){
     await p.click('button[value=saveProfileDraft]');
     await p.waitForFunction(()=>document.querySelector('[name=draft_revision]').value==="1");
+    await p.click('button[value=saveProfileDraft]');
+    await p.waitForFunction(()=>document.querySelector('[name=draft_revision]').value==="2");
     await p.reload();
     assert.equal(await p.inputValue("[name=contact]"),"private contact");
     assert.equal(await p.locator('[data-chapter-dot="2"]').getAttribute("aria-current"),"step");

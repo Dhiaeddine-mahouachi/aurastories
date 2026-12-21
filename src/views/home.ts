@@ -251,7 +251,7 @@ function storyGallery(c: PageCtx, stories: StoryRow[]): SafeHtml {
       <span class="story-meta"><span class="tag">${s.category || ""}</span><b>${s.title}</b><span>${[s.city, s.duration_sec ? `${Math.round(s.duration_sec / 60) || 1} min` : "", s.creator_credit].filter(Boolean).join(" · ")}</span>${s.is_sponsored ? html`<span class="tag tag-accent">Sponsored</span>` : ""}</span>
     </a>`;
   };
-  return html`<div class="gallery">${lead ? card(lead, true) : ""}<div class="gallery-rest">${rest.slice(0, 4).map((s) => card(s))}</div></div>`;
+  return html`<div class="gallery">${lead ? card(lead, true) : ""}${rest.length?html`<div class="gallery-secondary" data-gallery><div class="gallery-rest" data-gallery-track>${rest.slice(0, 4).map((s) => card(s))}</div>${rest.length>1?html`<div class="gallery-controls" hidden><button type="button" class="btn btn-ghost-light btn-sm" data-gallery-prev>${c.t.launch.previousStory}</button><p role="status" data-gallery-status></p><button type="button" class="btn btn-ghost-light btn-sm" data-gallery-next>${c.t.launch.nextStory}</button></div>`:""}</div>`:""}</div>`;
 }
 
 export function studioShowcase(c: PageCtx, kit: ReturnType<typeof generateKit>, interactive = false, brief: Brief = SAMPLE_BRIEF): SafeHtml {
