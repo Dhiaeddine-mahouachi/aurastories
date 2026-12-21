@@ -31,9 +31,9 @@ function filters(url: URL) {
   return { type, status, q, page, sql: where.length ? `WHERE ${where.join(" AND ")}` : "", binds };
 }
 
-const csvCell = (v: unknown) => {
+export const csvCell = (v: unknown) => {
   let s = String(v ?? "");
-  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // spreadsheet formula injection guard
+  if (/^(?:[\t\r\n]|\s*[=+\-@])/.test(s)) s = "'" + s; // spreadsheet formula injection guard
   return `"${s.replace(/"/g, '""')}"`;
 };
 
@@ -66,11 +66,12 @@ export async function handleAdmin(req: Request, env: Env, nonce: string): Promis
       const reason = cleanText(String(form.get("reason") || "")).slice(0, 500);
       const row = await env.DB.prepare("SELECT status FROM applications WHERE id = ?").bind(id).first<{ status: ApplicationStatus }>();
       if (!row) throw new ApiError(404, "Application not found.");
+      if (String(form.get("expected_status")||"")!==row.status) throw new ApiError(409,"Application changed. Reload before making a decision.");
       if (!(APPLICATION_STATUSES as readonly string[]).includes(to) || !canMoveApplication(row.status, to)) throw new ApiError(409, `Cannot move from ${row.status} to ${to}.`);
       // Optimistic concurrency: only update if nobody changed the status meanwhile.
       const res = await env.DB.batch([
         env.DB.prepare("UPDATE applications SET status = ?, reviewed_by = ?, reviewed_at = datetime('now'), updated_at = datetime('now') WHERE id = ? AND status = ?").bind(to, s.email, id, row.status),
-        audit(env, s.email, "application.status", "application", id, { from: row.status, to, reason }),
+        env.DB.prepare("INSERT INTO audit_log(actor,action,entity_type,entity_id,detail_json) SELECT ?,'application.status','application',?,? WHERE changes()>0").bind(s.email,id,JSON.stringify({from:row.status,to,reason})),
       ]);
       if (!res[0]!.meta.changes) throw new ApiError(409, "The application changed while you were viewing it. Reload and try again.");
       return redirect(`/admin/applications/${id}?flash=status`);
@@ -109,7 +110,9 @@ export async function handleAdmin(req: Request, env: Env, nonce: string): Promis
         (SELECT count(*) FROM market_mail WHERE sent IS NULL AND attempts>=4 AND available<=unixepoch()) failed,
         (SELECT count(*) FROM members WHERE role='business') businesses,
         (SELECT count(*) FROM members WHERE role='creator') creators,
-        (SELECT count(*) FROM briefs WHERE status='completed') completed`),
+        (SELECT count(*) FROM briefs WHERE status='completed') completed,
+        (SELECT count(*) FROM briefs WHERE status='completed' AND payment='paid' AND length(trim(coalesce(receipt,'')))>0) paid,
+        (SELECT coalesce(sum(a.quote),0) FROM briefs b JOIN bids a ON b.id=a.brief AND a.result='accepted' WHERE b.status='completed' AND b.payment='paid' AND length(trim(coalesce(b.receipt,'')))>0) paidQuote`),
     ]);
     const c = camp!.results[0] as { name: string; status: string; target_stories: number };
     return page(V.controlCenter(a, {
@@ -167,7 +170,16 @@ export async function handleAdmin(req: Request, env: Env, nonce: string): Promis
     return page(V.auditView(a, rows, p));
   }
 
-  const operational = await operations(env, path);
+  const exp=path.match(/^\/admin\/(businesses|creators)\/export\.csv$/);
+  if(exp){
+    const report=await operations(env,"/admin/"+exp[1],url.searchParams,true);
+    const t=report?.tables[1];
+    if(!t)throw new ApiError(404,"Report unavailable.");
+    await audit(env,s.email,"market.accounts_export","market",null,{role:exp[1],count:t.rows.length,review:report.filter?.review,verification:report.filter?.verification}).run();
+    const csv=[t.columns.map(csvCell).join(","),...t.rows.map(row=>row.map(csvCell).join(","))].join("\r\n");
+    return new Response(csv,{headers:{"content-type":"text/csv; charset=utf-8","content-disposition":'attachment; filename="aurastories-'+exp[1]+'.csv"',"cache-control":"private,no-store"}});
+  }
+  const operational = await operations(env, path,url.searchParams);
   if (operational) return page(V.operationsView(a, operational));
   throw new ApiError(404, "Not found.");
 }

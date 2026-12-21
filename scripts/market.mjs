@@ -127,8 +127,22 @@ try {
     await a.innerText("body"),
     /2 business accounts · 2 creator accounts/,
   );
+  await a.goto("/admin/businesses?review=pending&verification=unverified&q=owner");
+  assert.match(await a.locator(".ops-table").last().innerText(),/owner/);
+  assert.doesNotMatch(await a.locator(".ops-table").last().innerText(),/outside/);
+  const csv=await a.request.get("/admin/businesses/export.csv?review=pending&verification=unverified&q=owner");
+  assert.equal(csv.status(),200);
+  assert.match(await csv.text(),/owner/);
+  assert.doesNotMatch(await csv.text(),/outside/);
+  assert.equal((await landing.request.get("/admin/businesses/export.csv")).status(),401);
+  await a.goto("/admin/moderation");
+  const record=a.locator(".ops-table").filter({hasText:"Profiles awaiting verification"}).getByRole("link",{name:"owner",exact:true});
+  await record.click();
+  assert.match(await a.locator("details[open]").innerText(),/owner@example.test/);
+  await a.goto("/admin");
   await a.getByText("4 profiles awaiting review").click();
   assert.equal(new URL(a.url()).pathname, "/admin/market");
+  await a.goto("/admin/market");
   assert.equal(
     await post(a, { op: "approved", id: "bad" }, "/admin/market"),
     403,
@@ -136,10 +150,16 @@ try {
   for (let i = 0; i < 4; i++) {
     await a
       .locator("details:has(button[value=approved])")
-      .nth(i)
+      .first()
       .locator("summary")
       .click();
-    await click(a, "approved");
+    if(i===0){
+      const f=a.locator("details[open] form").first();
+      const original=await f.locator("input[type=hidden]").evaluateAll(ns=>Object.fromEntries(ns.map(n=>[n.name,n.value])));
+      await click(a,"approved");
+      assert.equal(await post(a,{...original,op:"approved"},"/admin/market"),409);
+    }else await click(a,"approved");
+
   }
   await b.goto("/dashboard");
   assert.equal(await b.locator(".approval-welcome").count(),1);

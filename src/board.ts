@@ -29,21 +29,21 @@ export async function change(env: Env, f: FormData, m: Row) {
     uid = m.id!;
   let stmt: D1PreparedStatement | undefined;
   if (m.role === "admin") {
-    if (["approved", "suspended", "rejected"].includes(op))
+    if (["approved", "suspended", "rejected"].includes(op)) {
+      const expected=field(f,"expected_status",16), revision=field(f,"profile_revision",10);
+      if(!["pending","approved","suspended","rejected"].includes(expected)||expected===op||!/^\d+$/.test(revision))fail(409,"Reload the verification record.");
       stmt = q(
-        "UPDATE members SET review=? WHERE id=? AND (profile IS NOT NULL OR ?!='approved')",
-        op,
-        id,
-        op,
+        "UPDATE members SET review=? WHERE id=? AND review=? AND profile_revision=? AND (profile IS NOT NULL OR ?!='approved')",
+        op,id,expected,Number(revision),op,
       );
-    if (["published", "reject", "suspend"].includes(op))
-      stmt = q(
-        "UPDATE briefs SET status=? WHERE id=? AND status IN ('pending','published','suspended','rejected') AND owner IN (" +
-          active +
-          ")",
-        op === "published" ? op : op === "reject" ? "rejected" : "suspended",
-        id,
-      );
+    }
+    if (["published", "reject", "suspend"].includes(op)) {
+      const expected=field(f,"expected_status",16),target=op==="published"?op:op==="reject"?"rejected":"suspended";
+      if(!["pending","published","suspended","rejected"].includes(expected)||expected===target)fail(409,"Reload the campaign record.");
+      stmt=q(`UPDATE briefs SET status=? WHERE id=? AND status=? AND owner IN (${active})
+        AND (?!='published' OR (due>date('now') AND ${Object.keys(labels).map(k=>"length(trim(coalesce(json_extract(details,'$."+k+"'),'')))>0").join(" AND ")}))`,
+        target,id,expected,target);
+    }
     if (op === "paid")
       stmt = q(
         "UPDATE briefs SET payment='paid',receipt=? WHERE id=? AND status='completed' AND payment='unpaid'",
@@ -210,9 +210,11 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
     );
   const members = admin
     ? await rows(
-        "SELECT id,email,role,review,profile FROM members JOIN users USING(id) ORDER BY created_at DESC",
+        "SELECT id,email,role,review,profile,profile_revision FROM members JOIN users USING(id) ORDER BY created_at DESC",
       )
     : [];
+  const memberFilter=url.searchParams.get("member")||"", reviewFilter=url.searchParams.get("verification")||"";
+  const displayedMembers=members.filter(u=>(!memberFilter||u.id===memberFilter)&&(!reviewFilter||reviewFilter==="incomplete"&&!u.profile||reviewFilter==="pending"&&u.review==="pending"&&!!u.profile||reviewFilter===u.review&&reviewFilter!=="pending"));
   const privateStills = admin ? await rows("SELECT id,member,width,height FROM portfolio_stills ORDER BY created_at,id") : [];
   const filter = (url.searchParams.get("filter") || "")
     .trim()
@@ -377,7 +379,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
           ${keys(id)}
           ${owner && s === "draft" ? button("publish", "Publish for review") : ""}
           ${owner && ["draft", "pending", "published", "rejected"].includes(s) ? button("close", "Close campaign") : ""}
-          ${admin && ["pending", "published", "rejected", "suspended"].includes(s) ? html`${button("published", "Approve publication")}${button("reject", "Reject")}${button("suspend", "Suspend")}` : ""}
+          ${admin && ["pending", "published", "rejected", "suspended"].includes(s) ? html`${hidden("expected_status",s)}${s!=="published"?button("published", "Approve publication"):""}${s!=="rejected"?button("reject", "Reject"):""}${s!=="suspended"?button("suspend", "Suspend"):""}` : ""}
           ${creator && !apps.length ? html`${input("proposal", "Your proposal", "", "area", 1000)}${input("quote", "Quote · TRY")}${button("apply", "Apply")}` : ""}
         </form>
         ${apps.map(
@@ -454,9 +456,11 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
               ${briefs.filter((b) => b.status === "completed").length} completed
             </p>
             <h2 id="verification">Verification</h2>
-            ${members.map(
+            <nav class="workspace-nav"><a href="/admin/market#verification">All accounts</a><a href="/admin/market?verification=pending#verification">Awaiting verification</a><a href="/admin/market?verification=incomplete#verification">Incomplete profiles</a></nav>
+            ${displayedMembers.length?"":html`<p>No matching profiles.</p>`}
+            ${displayedMembers.map(
               (u) =>
-                html`<details>
+                html`<details id="member-${u.id}" ${memberFilter===u.id&&memberFilter?"open":""}>
                   <summary>
                     ${u.email} · ${u.role} ·
                     ${u.profile ? u.review : "Incomplete profile"}
@@ -464,7 +468,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
                   ${profile(u.profile!)}
                   ${privateStills.filter(still=>still.member===u.id).map(still=>html`<a href="/portfolio-media?id=${still.id}" target="_blank" rel="noreferrer"><img class="private-review-still" src="/portfolio-media?id=${still.id}" width="${still.width}" height="${still.height}" loading="lazy" alt="Private verification image"></a>`)}
                   <form method="post">
-                    ${keys(u.id!)}${u.profile ? button("approved", "Verify and approve") : ""}${button("rejected", "Reject")}${button("suspended", "Suspend")}
+                    ${keys(u.id!)}${hidden("expected_status",u.review!)}${hidden("profile_revision",String(u.profile_revision||0))}${u.profile && u.review!=="approved" ? button("approved", "Verify and approve") : ""}${u.review!=="rejected"?button("rejected", "Reject"):""}${u.review!=="suspended"?button("suspended", "Suspend"):""}
                   </form>
                 </details>`,
             )}`

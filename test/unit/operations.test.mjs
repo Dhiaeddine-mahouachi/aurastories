@@ -2,6 +2,8 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync, readdirSync } from "node:fs";
 import { expect, it } from "vitest";
 import { OPERATIONS, operations } from "../../src/api/operations";
+import { csvCell } from "../../src/api/admin";
+import { change } from "../../src/board";
 
 it("loads every administrator report from real schema and exposes no credential values", async () => {
   const db=new DatabaseSync(":memory:");
@@ -20,10 +22,45 @@ it("loads every administrator report from real schema and exposes no credential 
   expect(results.every(r=>r.tables.length>0)).toBe(true);
   expect(JSON.stringify(results)).not.toContain("never-display-this-key");
   expect(JSON.stringify(results)).not.toContain("secret-digest");
+  const filtered=await operations(env,"/admin/businesses",new URLSearchParams({q:"Istanbul",review:"approved",verification:"unverified"}));
+  expect(filtered.filter).toMatchObject({total:1,page:1,pages:1});
+  expect(filtered.tables[1].rows[0][0]).toBe("Film shop");
+  expect(filtered.tables[1].rowLinks[0]).toContain("member=business");
+  expect((await operations(env,"/admin/businesses",new URLSearchParams({review:"pending"}))).filter.total).toBe(0);
+  expect(csvCell("   =1+2")).toBe("\"'   =1+2\"");
+  expect(csvCell("normal")).toBe('"normal"');
+  const analytics=await operations(env,"/admin/analytics",new URLSearchParams({days:"7"}));
+  expect(analytics.chart).toHaveLength(7);
+  expect(analytics.chart.every(x=>x.value===0)).toBe(true);
+  db.exec(`INSERT INTO applications(id,ref,type,display_name,contact_name,email,payload_json,consent_data,consent_version,created_at) VALUES ('app','AS-T1','creator','A','A','a@example.test','{}',1,'1',datetime('now'))`);
+  const growth=await operations(env,"/admin/analytics",new URLSearchParams({days:"7"}));
+  expect(growth.chart.at(-1).value).toBe(1);
+  expect(growth.tables[0].rows.at(-1).slice(1)).toEqual([0,1,0,1]);
   const payments=await operations(env,"/admin/payments");
   expect(payments.tables[0].rows).toEqual([["unpaid",1,350]]);
   const ai=await operations(env,"/admin/ai");
   expect(ai.tables[0].rows).toEqual([["cloudflare","test-model","story","ok",1,10,20]]);
   expect(await operations(env,"/admin/unknown")).toBeNull();
+  const health=await operations(env,"/admin/settings");
+  expect(JSON.stringify(health)).toContain("Configured; unverified");
+  expect(JSON.stringify(health)).toContain("last success");
+  const moderation=await operations(env,"/admin/moderation");
+  expect(moderation.tables[1].rows).toHaveLength(0);
   db.close();
+});
+
+it("rejects stale moderation choices without duplicate audit entries",async()=>{
+ const db=new DatabaseSync(":memory:");
+ for(const f of readdirSync("migrations").filter(f=>f.endsWith(".sql")).sort())db.exec(readFileSync("migrations/"+f,"utf8"));
+ db.exec(`INSERT INTO users(id,email) VALUES ('b','b@example.test'); INSERT INTO members(id,digest,role,profile) VALUES ('b','h','business','{}');`);
+ const env={DB:{prepare(sql){const st=db.prepare(sql);return {bind(...args){return {run:()=>({meta:st.run(...args)})}}}},async batch(stmts){db.exec("BEGIN");try{const r=stmts.map(s=>s.run());db.exec("COMMIT");return r;}catch(e){db.exec("ROLLBACK");throw e;}}}};
+ const f=new FormData();for(const [k,v] of Object.entries({op:"approved",id:"b",profile_revision:"0",expected_status:"pending"}))f.set(k,v);
+ await change(env,f,{role:"admin",id:"admin@example.test"});
+ await expect(change(env,f,{role:"admin",id:"admin@example.test"})).rejects.toMatchObject({status:409});
+ expect(db.prepare("SELECT count(*) n FROM audit_log WHERE action='market.approved'").get().n).toBe(1);
+ const suspend=new FormData();for(const [k,v] of Object.entries({op:"suspended",id:"b",profile_revision:"0",expected_status:"approved"}))suspend.set(k,v);
+ db.exec("UPDATE members SET profile_revision=1 WHERE id='b'");
+ await expect(change(env,suspend,{role:"admin",id:"admin@example.test"})).rejects.toMatchObject({status:409});
+ expect(db.prepare("SELECT review FROM members WHERE id='b'").get().review).toBe("approved");
+ db.close();
 });

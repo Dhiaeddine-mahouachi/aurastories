@@ -35,7 +35,7 @@ export function loginView(error = "", configured = true): string {
 }
 
 export interface ControlData {
-  queue: { profiles:number; incomplete:number; campaigns:number; proposals:number; sent:number; failed:number; businesses:number; creators:number; completed:number };
+  queue: { profiles:number; incomplete:number; campaigns:number; proposals:number; sent:number; failed:number; businesses:number; creators:number; completed:number; paid:number; paidQuote:number };
   campaign: { name: string; status: string; target: number };
   published: number;
   apps: { type: string; status: string; n: number }[];
@@ -52,11 +52,11 @@ const pill = (s: string) => html`<span class="${`pill pill-${s}`}">${s.replace(/
 export function controlCenter(a: AdminCtx, d: ControlData): string {
   const stages = ["matching", "creator_invited", "accepted", "agreement_confirmed", "brief_approved", "kit_ready", "production_scheduled", "filming", "editing", "submitted_for_review", "revision_requested", "final_approved", "published"];
   const pipe = new Map(d.pipeline.map((p) => [p.state, p.n]));
-  return adminShell(a, "Control center", html`<header class="adm-head"><h1>${d.campaign.name}</h1><p>Campaign control center · status ${pill(d.campaign.status)}</p></header>
+  return adminShell(a, "Control center", html`<header class="adm-head"><h1>${d.campaign.name}</h1><p>Campaign control center · status ${pill(d.campaign.status)}</p><p>Lifetime counts unless noted · refreshed ${new Date().toISOString().slice(0,19).replace("T"," ")} UTC</p></header>
   <section class="queue"><h2>Marketplace requests</h2>
-  <a href="/admin/market#verification">${d.queue.profiles} profiles awaiting review</a>
+  <a href="/admin/market?verification=pending#verification">${d.queue.profiles} profiles awaiting review</a>
   <a href="/admin/market#campaigns">${d.queue.campaigns} campaigns awaiting review</a>
-  <p>${d.queue.incomplete} unfinished profiles · ${d.queue.proposals} proposals awaiting a business decision</p>
+  <p><a href="/admin/market?verification=incomplete#verification">${d.queue.incomplete} unfinished profiles</a> · ${d.queue.proposals} proposals awaiting a business decision</p>
   <p>${d.queue.businesses} business accounts · ${d.queue.creators} creator accounts · ${d.queue.completed} completed campaigns</p>
   <p>Proposal notices · ${d.queue.sent} accepted by provider · ${d.queue.failed} exhausted retries</p></section>
   <h2><a href="/admin/applications">100 Stories applications</a></h2>
@@ -70,7 +70,7 @@ export function controlCenter(a: AdminCtx, d: ControlData): string {
   <section class="panel"><h2>Production pipeline</h2><p class="muted">From collaboration records. Collaborations open in R1; all stages are empty until then.</p>
     <ol class="pipeline">${stages.map((s) => html`<li><b>${pipe.get(s) ?? 0}</b><span>${s.replace(/_/g, " ")}</span></li>`)}</ol></section>
   <section class="panel"><h2>Newest applications</h2>${appTable(d.recent)}<p><a href="/admin/applications">All applications →</a></p></section>
-  <section class="panel two"><div><h2>Finance</h2><p class="muted">Creator compensation, expenses and sponsor contributions are recorded in R2 (manual records first). Nothing recorded yet.</p></div><div><h2>Verified performance</h2><p class="muted">No published stories yet; no metrics to verify.</p></div></section>`);
+  <section class="panel two"><div><h2><a href="/admin/payments">Manual payments</a></h2><p>${d.queue.paid} completed campaigns with recorded evidence · ${d.queue.paidQuote} TRY in agreed quotes for those records.</p><p class="muted">Not revenue or an independently reconciled bank balance.</p></div><div><h2><a href="/admin/stories">Published stories</a></h2><p>${d.published} consented, rights-approved stories in this campaign.</p><p class="muted">No verified engagement analytics are imported.</p></div></section>`);
 }
 
 export function appTable(rows: AppRow[]): SafeHtml {
@@ -115,7 +115,7 @@ export function applicationDetail(a: AdminCtx, r: AppRow, notes: { author: strin
     </dl></section>
     <aside>
       <section class="panel"><h2>Decision</h2>
-        ${next.length ? html`<form method="post" action="${`/admin/applications/${r.id}/status`}" class="stack"><input type="hidden" name="csrf" value="${a.csrf}">
+        ${next.length ? html`<form method="post" action="${`/admin/applications/${r.id}/status`}" class="stack"><input type="hidden" name="csrf" value="${a.csrf}"><input type="hidden" name="expected_status" value="${r.status}">
           <label>Move to<select name="status" required>${next.map((s) => html`<option value="${s}">${s}</option>`)}</select></label>
           <label>Reason (recorded in audit log)<textarea name="reason" maxlength="500" rows="2"></textarea></label><button type="submit">Update status</button></form>` : html`<p class="muted">No further status changes are possible.</p>`}
         <p class="muted">Approving an application does not create an account or a collaboration; in R1 approval opens onboarding.</p>
@@ -144,6 +144,11 @@ export function auditView(a: AdminCtx, rows: { at: string; actor: string; action
 }
 
 export function operationsView(a: AdminCtx, data: OperationView): string {
-  return adminShell(a, data.title, html`<header class="adm-head ops-head"><h1>${data.title}</h1><p>${data.description}</p>${data.links.length?html`<nav aria-label="Management links">${data.links.map(link=>html`<a href="${link.href}">${link.label}</a>`)}</nav>`:""}</header>
-  ${data.tables.map(t=>html`<section class="panel ops-table"><h2>${t.title}</h2>${t.detail?html`<p class="muted">${t.detail}</p>`:""}${!t.rows.length?html`<p class="empty">No records in this view.</p>`:html`<div class="table-wrap" tabindex="0" role="region" aria-label="${t.title}"><table><thead><tr>${t.columns.map(c=>html`<th scope="col">${c}</th>`)}</tr></thead><tbody>${t.rows.map(row=>html`<tr>${row.map(value=>html`<td>${value===null||value===undefined?"—":String(value)}</td>`)}</tr>`)}</tbody></table></div>`}</section>`)}`);
+  const f=data.filter, qs=(page:number)=>new URLSearchParams({q:f?.q||"",review:f?.review||"",verification:f?.verification||"",page:String(page)}).toString();
+  const max=Math.max(1,...(data.chart||[]).map(x=>x.value));
+  return adminShell(a, data.title, html`<header class="adm-head ops-head"><h1>${data.title}</h1><p>${data.description}</p><p>Refreshed ${new Date().toISOString().slice(0,19).replace("T"," ")} UTC</p>${data.links.length?html`<nav aria-label="Management links">${data.links.map(link=>html`<a href="${link.href}">${link.label}</a>`)}</nav>`:""}</header>
+  ${f?html`<form class="filters" method="get" action="${f.path}"><label class="grow">Search name, email or city<input name="q" value="${f.q}" maxlength="100"></label><label>Review status<select name="review"><option value="">All</option>${["pending","approved","rejected","suspended","incomplete"].map(x=>html`<option value="${x}"${f.review===x?raw(" selected"):""}>${x}</option>`)}</select></label><label>Email verification<select name="verification"><option value="">All</option>${["verified","unverified"].map(x=>html`<option value="${x}"${f.verification===x?raw(" selected"):""}>${x}</option>`)}</select></label><button type="submit">Filter</button><a class="btn-ghost" href="${f.path}/export.csv?${qs(1)}">Export matching CSV (up to 1,000)</a></form>`:""}
+  ${data.chart?html`<section class="panel"><h2>Application growth</h2><form class="filters" method="get"><label>UTC date range<select name="days">${[7,30,90].map(n=>html`<option value="${n}"${data.days===n?raw(" selected"):""}>Last ${n} days</option>`)}</select></label><button>Apply</button></form><p>${data.chart.reduce((n,v)=>n+v.value,0)} applications · maximum ${max===1&&data.chart.every(x=>x.value===0)?0:max} per day</p><div class="daily-chart" aria-hidden="true">${data.chart.map(x=>html`<div class="daily-bar" title="${x.label}: ${x.value}" style="--bar:${100*x.value/max}%"></div>`)}</div><p class="chart-axis"><span>${data.chart[0]?.label}</span><span>${data.chart.at(-1)?.label}</span></p></section>`:""}
+  ${data.tables.map(t=>html`<section class="panel ops-table"><h2>${t.title}</h2>${t.detail?html`<p class="muted">${t.detail}</p>`:""}${!t.rows.length?html`<p class="empty">No records in this view.</p>`:html`<div class="table-wrap" tabindex="0" role="region" aria-label="${t.title}"><table><thead><tr>${t.columns.map(c=>html`<th scope="col">${c}</th>`)}</tr></thead><tbody>${t.rows.map((row,i)=>html`<tr>${row.map((value,j)=>html`<td>${j===0&&t.rowLinks?.[i]?html`<a href="${t.rowLinks![i]}">${String(value??"Review record")}</a>`:value===null||value===undefined?"—":String(value)}</td>`)}</tr>`)}</tbody></table></div>`}</section>`)}
+  ${f?html`<nav class="pager" aria-label="Pages">${f.page>1?html`<a href="?${qs(f.page-1)}">Previous</a>`:""}<span>Page ${f.page} / ${f.pages} · ${f.total} matching</span>${f.page<f.pages?html`<a href="?${qs(f.page+1)}">Next</a>`:""}</nav>`:""}`);
 }
