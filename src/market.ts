@@ -351,7 +351,7 @@ export async function marketplace(
     const profile = JSON.parse(m.profile || "{}");
     return page(
       creator ? t.creatorTitle : t.businessTitle,
-      html`<form method="post" class="account-row">
+      html`${profile.name ? html`<h2 dir="auto">${profile.name}</h2>` : ""}<form method="post" class="account-row">
           <span>Account · ${m.review}</span
           ><a href="${local("/onboarding")}">${t.edit}</a
           >${button("logout", t.logout)}

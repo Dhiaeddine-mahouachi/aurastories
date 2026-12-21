@@ -145,3 +145,7 @@ P3 · AI-01/03/04/05/06 in review. Workers AI preview storage, language choice, 
 P4 · DATA-02/03/06/07 in review. Dashboard shows counts by role, completed work, proposal notification outcomes and token usage. Removed misleading zero-dollar AI estimates. Recent campaign status is scoped to verified email and matching application type.
 
 P5 · GO-01–08 open for launch review. No billing, ads, outreach or public deployment enabled by this work. See docs/R7_REVIEW.md for staging checks and gaps. All 53 supplied items are mapped into M0–M5 by the roadmap generator. Status remains open until merged and verified.
+
+## R8 · Public experience and dashboard follow-up
+
+UX-02/04/05/08 in review. Reworked homepage with split film layout and separate business and creator paths. Studio now separates the sample kit from the authenticated AI workflow. Removed outdated pilot messaging. Added personalized workspace headings, task links and campaign progress. Full translation, public portfolios, moodboard editing and the remaining owner roadmap are still open.

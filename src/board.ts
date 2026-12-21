@@ -1,3 +1,4 @@
+import { dict, splitLocale, localePath } from "./i18n";
 import { studio } from "./story";
 import type { Env } from "./env";
 import { html } from "./lib/html";
@@ -260,6 +261,19 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
     WHERE ${owner ? "b.owner" : "i.creator"}=?`,
         uid,
       );
+  const locale = splitLocale(url.pathname).locale;
+  const copy = dict(locale).cinema;
+  const steps = ["draft","pending","published","selected","agreed","delivered","completed"];
+  const actions = briefs.map(b=>{
+    const related=bids.filter(a=>a.brief===b.id);
+    const label = admin && b.status==="pending" ? copy.review
+      : owner && b.status==="delivered" ? copy.delivery
+      : owner && b.status==="draft" ? copy.draft
+      : owner && b.status==="published" && related.some(a=>a.result==="submitted") ? copy.proposals
+      : creator && related.some(a=>a.result==="accepted") && ["selected","agreed"].includes(b.status!) ? copy.production
+      : creator && !related.length && invites.some(i=>i.brief===b.id) ? copy.submit : "";
+    return label ? html`<a href="${localePath(locale,admin?"/admin/market":"/dashboard")}#brief-${b.id}"><strong>${label}</strong> · ${JSON.parse(b.details!).title}</a>` : null;
+  }).filter(Boolean);
   const cards = briefs
     .map((b) => {
       const d = JSON.parse(b.details!) as Row,
@@ -273,9 +287,10 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
         ![d.city, d.niche].some((v) => v?.toLowerCase().includes(filter))
       )
         return null;
-      return html`<article>
+      return html`<article id="brief-${id}">
         <p class="eyebrow">${b.company} / ${s}</p>
         <h2>${d.title}</h2>
+        ${steps.includes(s) ? html`<ol class="project-steps">${steps.map((step,n)=>html`<li class="${n<=steps.indexOf(s)?"reached":""}" aria-current="${step===s?"step":"false"}">${step}</li>`)}</ol>` : ""}
         ${creator && invites.some((i) => i.brief === id) ? html`<p>Invited by ${b.company}</p>` : ""}
         ${
           owner &&
@@ -320,7 +335,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
               </details>`
             : ""
         }
-        <p>${d.niche} · ${d.city} · ${d.budget} TRY · Due ${d.due}</p>
+        <p>${d.niche} · ${d.city} · ${Number(d.budget).toLocaleString(locale)} TRY · Due ${new Intl.DateTimeFormat(locale,{dateStyle:"medium",timeZone:"UTC"}).format(new Date(b.due!))}</p>
         <p>${d.brief}</p>
         <p>Deliverables · ${d.deliverables}</p>
         ${studio(
@@ -452,12 +467,13 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
           </form>`
         : ""
     }
+    ${actions.length ? html`<section class="next-actions"><h2>${copy.next}</h2>${actions}</section>` : ""}
     ${owner ? edit() : ""}${
       creator
         ? html`<form method="get">
             <label>City or niche<input name="filter" value="${filter}" /></label
             ><button class="btn btn-accent">Filter</button
-            ><a href="/dashboard">Clear</a>
+            ><a href="${localePath(locale,"/dashboard")}">Clear</a>
           </form>`
         : ""
     }

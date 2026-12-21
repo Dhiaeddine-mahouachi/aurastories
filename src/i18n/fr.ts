@@ -1,6 +1,25 @@
 import type { DeepPartial } from "./index";
 import type { Dict } from "./en";
 export const fr: DeepPartial<Dict> = {
+  cinema: {
+    "lead": "Votre activité,",
+    "accent": "à l’écran.",
+    "intro": "Rencontrez un créateur, préparez le tournage et transformez votre quotidien en court métrage.",
+    "business": "Trouver un créateur",
+    "creator": "Devenir créateur",
+    "studio": "Ouvrir le studio IA",
+    "help": "Entreprises validées, ouvrez une campagne puis Story studio. Générez un aperçu privé et relisez-le avant de le partager.",
+    "sample": "Essayer le kit démo",
+    "storage": "Ce modèle conserve le dernier kit dans cet onglet.",
+    "next": "Prochaines étapes",
+    "delivery": "Vérifier la livraison",
+    "submit": "Proposer un projet",
+    "proposals": "Examiner les offres",
+    "production": "Continuer la production",
+    "draft": "Finir le brouillon",
+    "review": "Vérifier la campagne",
+    "browse": "Voir les campagnes"
+},
   market: {
     "workspace": "Espace de travail",
     "welcome": "Bon retour",

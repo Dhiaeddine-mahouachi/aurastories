@@ -1,5 +1,24 @@
 // English source strings. Every other locale has the same shape (missing keys fall back to English).
 export const en = {
+  cinema: {
+    "lead": "Your business,",
+    "accent": "on film.",
+    "intro": "Meet a creator, plan your shoot and turn everyday work into a short film.",
+    "business": "Find a creator",
+    "creator": "Join as a creator",
+    "studio": "Open AI Story Studio",
+    "help": "Approved businesses can open a campaign, expand Story studio and generate a private preview. Review it before sharing it with your creator.",
+    "sample": "Try the sample kit",
+    "storage": "This template demo keeps your latest kit in this browser tab.",
+    "next": "Next steps",
+    "delivery": "Review delivery",
+    "submit": "Submit a proposal",
+    "proposals": "Review proposals",
+    "production": "Continue production",
+    "draft": "Finish draft",
+    "review": "Review campaign",
+    "browse": "Browse campaigns"
+},
   market: {
     "workspace": "Workspace",
     "welcome": "Welcome back",

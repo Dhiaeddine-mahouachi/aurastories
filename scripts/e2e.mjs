@@ -177,6 +177,7 @@ await test("homepage desktop: 12 chapters, hero video, no console errors", async
   const p = await ctx.newPage(); watch(p, "home");
   await p.goto(BASE + "/", { waitUntil: "networkidle" });
   eq(await p.locator("main [data-chapter]").count(), 12, "chapters");
+  assert(await p.locator(".premiere .film-entry").count() === 1, "Studio route");
   assert(await p.locator(".hero video").count() >= 1, "hero video");
   await p.screenshot({ path: `${SHOTS}/home-desktop-hero.png` });
   await ctx.close();
@@ -218,6 +219,8 @@ await test("Studio demo generates a kit in the browser", async () => {
   const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 } });
   const p = await ctx.newPage(); watch(p, "studio");
   await p.goto(BASE + "/studio");
+  assert(await p.locator(".studio-opening a[href*=dashboard]").count() === 1, "AI entry");
+  assert(await p.locator(".shot-roll img").count() === 3, "Studio frames");
   const form = p.locator("#studio-form");
   assert(await form.count() === 1, "studio form");
   await form.locator('[name="businessName"]').fill("Sample Barber (fictional)");

@@ -1,6 +1,25 @@
 import type { DeepPartial } from "./index";
 import type { Dict } from "./en";
 export const tr: DeepPartial<Dict> = {
+  cinema: {
+    "lead": "İşletmenizin hikâyesi",
+    "accent": "beyaz perdede.",
+    "intro": "Bir içerik üreticisiyle tanışın, çekimi planlayın ve günlük işinizi kısa filme dönüştürün.",
+    "business": "Üretici bul",
+    "creator": "Üretici olarak katıl",
+    "studio": "YZ stüdyosunu aç",
+    "help": "Onaylı işletmeler kampanyayı ve Story studio bölümünü açarak özel önizleme oluşturabilir. Paylaşmadan önce kontrol edin.",
+    "sample": "Örnek kiti dene",
+    "storage": "Son kit bu tarayıcı sekmesinde tutulur.",
+    "next": "Sıradaki adımlar",
+    "delivery": "Teslimatı incele",
+    "submit": "Teklif ver",
+    "proposals": "Teklifleri incele",
+    "production": "Üretime devam et",
+    "draft": "Taslağı tamamla",
+    "review": "Kampanyayı incele",
+    "browse": "Kampanyaları gör"
+},
   market: {
     "workspace": "Çalışma alanı",
     "welcome": "Tekrar hoş geldin",

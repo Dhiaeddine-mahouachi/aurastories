@@ -49,7 +49,7 @@ export function howItWorksPage(c: PageCtx): string {
     ${section("ch-ivory", html`<ol class="steps steps-wide" role="list">${t.connectSteps.map(([title, text], i) => html`<li class="step"><span class="step-n">${String(i + 1).padStart(2, "0")}</span><div><h3>${title}</h3><p>${text}</p></div></li>`)}</ol>`)}
     ${section("ch-paper", html`<h2 class="h-lg">The collaboration lifecycle</h2><p class="lede measure">Status changes are role-checked and recorded. A story cannot be published until rights and consent are approved by both sides.</p>
       <ol class="lifecycle" role="list">${lifecycle.map((s) => html`<li>${s}</li>`)}</ol>
-      <p class="label-note"><span class="tag">${c.t.common.plannedLabel}</span> Accounts and the full collaboration workspace open with the Istanbul pilot (Release R1). Today, applications are reviewed personally by the AuraStories team.</p>`)}`,
+      <p class="label-note">${cta(c,"/dashboard",c.t.market.workspace,"btn-dark")}</p>`)}`,
   });
 }
 
@@ -61,7 +61,7 @@ export function businessesPage(c: PageCtx): string {
     ${section("ch-ivory", html`<div class="biz"><div class="biz-copy"><ol class="timeline" role="list">${t.businessSteps.map((st, i) => html`<li><span>${String(i + 1).padStart(2, "0")}</span>${st}</li>`)}</ol></div>
       <div class="prose"><h2 class="h-md">What you get</h2><ul><li>A creator matched to your location, language and style</li><li>A story built on your own words — you approve every fact</li><li>A finished short film and a publishing kit for Instagram, TikTok and YouTube Shorts</li><li>A public AuraStories story page with credits</li><li>Honest reporting of what happened after publishing</li></ul>
       <h2 class="h-md">During the pilot</h2><p>The first five collaborations in Istanbul are arranged individually. Each one has a written agreement that states who funds the production (sponsor, AuraStories, the business, or an agreed portfolio collaboration), the deliverables, revision rounds and usage rights. Prices for later packages are not yet published.</p>
-      ${cta(c, "/apply/business", t.businessCta, "btn-dark")}</div></div>`)}`,
+      <div class="cta-row">${cta(c,"/register?role=business",c.t.cinema.business,"btn-dark")}${cta(c,"/apply/business",c.t.nav.campaign,"btn-outline")}</div></div></div>`)}`,
   });
 }
 
@@ -74,7 +74,7 @@ export function creatorsPage(c: PageCtx): string {
       <div class="prose"><ul class="ticks ticks-dark" role="list">${t.creatorPoints.map((p) => html`<li>${icon.check}<span>${p}</span></li>`)}</ul>
       <h2 class="h-md">How compensation works</h2><p>Every opportunity states clearly how it is funded before you accept: paid by a sponsor, by AuraStories, or by the business — or a voluntary portfolio collaboration you explicitly agree to. We never present unpaid work as paid.</p>
       <h2 class="h-md">Your rights</h2><p>Credits appear on every published story. Usage rights for you, the business and AuraStories are written into each agreement.</p>
-      ${cta(c, "/apply/creator", t.creatorCta, "btn-dark")}</div></div>`)}
+      <div class="cta-row">${cta(c,"/register?role=creator",c.t.cinema.creator,"btn-dark")}${cta(c,"/apply/creator",c.t.nav.campaign,"btn-outline")}</div></div></div>`)}
     ${section("ch-paper", html`<div class="split split-rev"><div class="split-media">${picture("still-editor")}</div><div class="split-copy"><h2 class="h-lg">Filming mode, built for your phone</h2><p class="lede">Scene by scene: framing, light, sound, what to say, what to capture — with a teleprompter, progress tracking and drafts that survive a lost connection.</p>${cta(c, "/studio/filming", "Try filming mode (demo)", "btn-outline")}</div></div>`)}`,
   });
 }
@@ -84,9 +84,15 @@ export function studioPage(c: PageCtx): string {
   const opt = (v: string, l: string, sel = false) => html`<option value="${v}"${sel ? raw(" selected") : ""}>${l}</option>`;
   return layout(c, {
     title: c.t.nav.studio, description: c.t.home.studioTitle, scripts: ["/assets/studio.js"],
-    body: html`${pageHead(c, c.t.home.studioEyebrow, c.t.home.studioTitle, c.t.home.studioText, picture("still-lens"))}
-    <section class="chapter ch-studio"><div class="wrap">
-      <p class="label-note label-dark"><span class="tag tag-accent">${c.t.common.demoLabel}</span> ${c.t.home.studioLabel} Nothing you type here is stored.</p>
+    body: html`<header class="studio-opening"><div class="wrap studio-split">
+      <div><p class="eyebrow eyebrow-light">AuraStories / Auri</p><h1 class="h-xl">${c.t.nav.studio}</h1>
+      <p class="lede">${c.t.cinema.help}</p>
+      <div class="cta-row"><a class="btn btn-accent" href="${href(c,"/dashboard#campaigns")}">${c.t.cinema.studio} ${icon.arrow}</a>
+      <a class="btn btn-ghost-light" href="#sample">${c.t.cinema.sample}</a></div></div>
+      <div class="shot-roll" aria-hidden="true">${["still-dough","still-baker","still-editor"].map((id,i)=>html`<figure>${picture(id,{altOverride:""})}<figcaption>0${i+1}</figcaption></figure>`)}</div>
+    </div></header>
+    <section id="sample" class="chapter ch-studio"><div class="wrap">
+      <p class="label-note label-dark"><span class="tag tag-accent">${c.t.common.demoLabel}</span> ${c.t.cinema.storage}</p>
       <form class="studio-form" id="studio-form" novalidate>
         <div class="sf-grid">
           <label>Business name<input name="businessName" required maxlength="80" value="Sample Bakery"></label>
@@ -108,8 +114,7 @@ export function studioPage(c: PageCtx): string {
     </div></section>
     ${section("ch-ivory", html`<div class="cols-2"><div><h2 class="h-lg">How Auri works</h2></div><div class="prose">
       <p>Auri combines a verified business brief with the creator's skills, equipment, platform and time to produce a structured Creator Kit: concept, hooks, script, interview questions, storyboard, shot list, lighting and audio guidance, schedule, checklists, editing direction, subtitles, music licensing guidance, captions, deliverables and approval steps.</p>
-      <p><b>Today</b> the Studio runs on a deterministic template engine — it always works, costs nothing, and never invents facts. Anything only the business can confirm is left as a <code>[bracketed prompt]</code>.</p>
-      <p><b>Next</b> (R1), AI generation is added behind schema validation, cost limits and human approval, with the template engine as the fallback whenever a provider is unavailable.</p></div></div>`)}`,
+      <p>${c.t.cinema.help}</p></div></div>`)}`,
   });
 }
 

@@ -157,6 +157,7 @@ try {
   await b.click("[value=export]");
   assert.equal((await download).suggestedFilename(), "aurastories.txt");
   await click(b, "saveStory");
+  assert.ok(await b.locator(".next-actions a").count());
   assert.equal(
     await post(x, {
       op: "saveStory",
@@ -169,6 +170,7 @@ try {
   await b.getByText("Story studio").click();
   await b.fill("[name=story]", "Alternate cut");
   await click(b, "saveStory");
+  assert.ok(await b.locator(".next-actions a").count());
   await b.getByText("Story studio").click();
   await click(b, "restore");
   assert.equal(await b.locator("[name=story]").inputValue(), "Private concept");

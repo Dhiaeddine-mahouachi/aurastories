@@ -46,22 +46,23 @@ export function homePage(c: PageCtx, d: HomeData): string {
   const kit = generateKit(SAMPLE_BRIEF);
 
   // 1 — Cinematic entrance
-  const hero = html`<section id="hero" class="hero" aria-labelledby="hero-title" data-chapter="01">
+  const hero = html`<section id="hero" class="hero premiere" aria-labelledby="hero-title" data-chapter="01">
     <div class="hero-media">
       ${ambientVideo("hero", { className: "hero-video", label: c.t.common.licensedFootage, hero: true })}
       <div class="hero-shade" aria-hidden="true"></div>
     </div>
     <div class="wrap hero-copy">
       <p class="eyebrow eyebrow-light">${t.heroEyebrow}</p>
-      <h1 id="hero-title" class="display">${t.heroTitle}</h1>
-      <p class="lede">${t.heroText}</p>
+      <h1 id="hero-title" class="display">${c.t.cinema.lead} <em>${c.t.cinema.accent}</em></h1>
+      <p class="lede">${c.t.cinema.intro}</p>
       <div class="cta-row">
-        <a class="btn btn-accent" href="${href(c, "/register?role=business")}">${t.heroPrimary} ${icon.arrow}</a>
-        <a class="btn btn-ghost-light" href="${href(c, "/register?role=creator")}">${t.heroSecondary}</a>
+        <a class="btn btn-accent" href="${href(c, "/register?role=business")}">${c.t.cinema.business} ${icon.arrow}</a>
+        <a class="btn btn-ghost-light" href="${href(c, "/register?role=creator")}">${c.t.cinema.creator}</a>
         ${vision ? html`<a class="btn-text btn-text-light" href="${href(c, "/mission#vision")}" data-open-film>${icon.play}<span>${t.heroVision}</span></a>` : ""}
       </div>
     </div>
     <div class="hero-foot wrap">
+      <a class="film-entry" href="${href(c,"/studio")}">${c.t.cinema.studio} ${icon.arrow}</a>
       <button type="button" class="vid-toggle" data-video-toggle aria-pressed="false" aria-label="${c.t.common.pause}" data-label-pause="${c.t.common.pause}" data-label-play="${c.t.common.play}">${icon.pause}${icon.play}</button>
       <p class="credit">${c.t.common.licensedFootage}</p>
     </div>
@@ -152,8 +153,8 @@ export function homePage(c: PageCtx, d: HomeData): string {
     <h2 id="studio-title" class="h-xl measure-wide">${t.studioTitle}</h2>
     <p class="lede lede-light measure">${t.studioText}</p>
     ${studioShowcase(c, kit)}
-    <p class="label-note label-dark"><span class="tag tag-accent">${c.t.common.demoLabel}</span> ${t.studioLabel}</p>
-    <a class="btn btn-accent" href="${href(c, "/studio")}">${t.studioCta} ${icon.arrow}</a>
+    <p class="label-note label-dark"><span class="tag tag-accent">${c.t.common.demoLabel}</span> ${c.t.cinema.help}</p>
+    <a class="btn btn-accent" href="${href(c, "/studio")}">${c.t.nav.studio} ${icon.arrow}</a>
   </div>`);
 
   // 8 — Business journey
