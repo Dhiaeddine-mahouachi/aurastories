@@ -14,3 +14,11 @@ TypeScript passed; 75/75 unit tests and 35/35 HTTP/browser tests passed; product
 ## Backlog
 100 design items: 54 Review, 46 In progress, 0 Done (merge and acceptance required). The generated master backlog has 398 tasks: 127 previously Done, 111 In progress, 13 Blocked, 147 To do. No new task is marked Done before merge.
 Remaining gates include owner review/merge, live provider checks, real licensed and consented film assets, native-language/accessibility review, independent security review, and future engineering work; see the full CSVs.
+
+## Verified production release
+- Source commit: cbbdf6ba136af51f3922151da74f2b117acf3aa6; cumulative draft PR #2, branch codex/aurastories-r20-e840229d.
+- Marketplace regression passed; the GitHub pull-request verification workflow reported success for the source commit.
+- Staging Worker 7ffa2792-e4f9-4bc0-8d02-7b29e88d8471 (deployment 80d1d131-8eec-43e7-8e64-551a5569014f) and production Worker 59be2dcd-0a5b-4883-9b2e-9dd46d93ca9c (deployment cfb61518-3d0b-49b5-9eae-46bcd863d874) serving build mvp-20261222-r21.
+- Verified 0014_workspace_planning.sql applied to both D1 databases; both new tables and seven triggers exist, pre-migration Time Travel bookmarks available; existing bindings and asset routing preserved.
+- 14/14 read-only live checks passed on each environment: database health, homepage, Arabic RTL, archive campaigns, Studio, private admin/story/film/cover protection, sign-in redirect, updated styles/scripts and security disclosure.
+- Real AI generation and outbound Resend email were not executed in the live environments pending explicit test authorization. Authenticated journeys were tested locally rather than with owner credentials; no credentials or production fixtures were introduced.
