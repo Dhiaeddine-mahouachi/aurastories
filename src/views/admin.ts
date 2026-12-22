@@ -14,7 +14,7 @@ const NAV: [string, string, boolean][] = [
 
 export function adminShell(a: AdminCtx | null, title: string, body: SafeHtml): string {
   return "<!doctype html>" + html`<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<title>${title} — AuraStories Admin</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/assets/admin.css?v=__BUILD__"></head>
+<title>${title} — AuraStories Admin</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/assets/admin.css?v=__BUILD__"><link rel="stylesheet" href="/assets/interaction.css?v=__BUILD__"></head>
 <body class="adm">${a ? html`<aside class="adm-side"><a class="adm-brand" href="/admin">${LOGO}<span>AuraStories <i>Admin</i></span></a>
 <nav aria-label="Admin">${NAV.filter(([, , live]) => live).map(([p, l, live]) => html`<a href="${p}" class="${live ? "" : "soon"}"${a.path === p || (p !== "/admin" && a.path.startsWith(p)) ? raw(' aria-current="page"') : ""}>${l}${live ? "" : html`<small>R1+</small>`}</a>`)}</nav>
 <form method="post" action="/admin/logout" class="adm-out"><input type="hidden" name="csrf" value="${a.csrf}"><span>${a.email}</span><button type="submit">Sign out</button></form></aside>` : ""}

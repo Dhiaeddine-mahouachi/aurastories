@@ -45,7 +45,8 @@ function currentAttr(path:string,destination:string):SafeHtml|"" {
 function header(c: PageCtx, variant: "dark" | "light"): SafeHtml {
   const t = c.t.nav;
   const links: [string, string][] = [["/explore", t.stories], ["/campaigns/100-stories", t.campaign], ["/businesses", t.businesses], ["/creators", t.creators], ["/studio", t.studio], ["/mission", t.mission]];
-  const navLinks = links.map(([p, l]) => html`<a href="${href(c, p)}"${currentAttr(c.path,p)}>${l}</a>`);
+  const previews=["lens","potter","chef","filmmaker","editor","mission"];
+  const navLinks = links.map(([p, l],i) => html`<a data-nav-art="${previews[i]}" href="${href(c, p)}"${currentAttr(c.path,p)}>${l}</a>`);
   return html`<header class="site-header" data-variant="${variant}">
   <a class="skip" href="#main">${t.skip}</a>
   <div class="hdr">
@@ -153,6 +154,8 @@ ${noindex ? raw('<meta name="robots" content="noindex, nofollow">') : ""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/aura.css?v=__BUILD__">
+<link rel="stylesheet" href="/assets/interaction.css?v=__BUILD__">
+${/^\/(?:explore|stories(?:\/.*)?|mission|businesses|creators|campaigns(?:\/.*)?|about|academy|how-it-works|partners)?$/.test(c.path)?html`<link rel="stylesheet" href="/assets/editorial-motion.css?v=__BUILD__">`:""}
 ${o.jsonLd ? html`<script type="application/ld+json" nonce="${c.nonce}">${o.jsonLd}</script>` : ""}
 </head>
 <body class="${o.bodyClass || ""}" data-working="${c.t.launch.working}" data-writing="${c.t.launch.writing}">

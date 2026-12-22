@@ -153,7 +153,7 @@ details>summary{list-style:none;cursor:pointer} details>summary::-webkit-details
 .vid-toggle svg{width:16px;height:16px;fill:currentColor} .vid-toggle svg+svg{display:none}
 .vid-toggle[aria-pressed=true] svg{display:none} .vid-toggle[aria-pressed=true] svg+svg{display:block}
 .credit{font-size:.72rem;color:rgba(245,241,232,.6);margin:0;max-width:60em}
-.hero-in .display,.hero-in .lede,.hero-in .cta-row,.hero-in .eyebrow{animation:rise 1.1s var(--ease) both} .hero-in .lede{animation-delay:.12s} .hero-in .cta-row{animation-delay:.24s}
+@media(prefers-reduced-motion:no-preference){.hero-in .display,.hero-in .lede,.hero-in .cta-row,.hero-in .eyebrow{animation:rise .8s var(--ease) both}.hero-in .lede{animation-delay:.1s}.hero-in .cta-row{animation-delay:.18s}}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 
 /* ---------- Chapters ---------- */
@@ -901,3 +901,26 @@ html:not(.js) .vid-toggle{display:none}
 .gallery-controls button:disabled{opacity:.5;cursor:default}
 @media(max-width:760px){.gallery-rest{grid-auto-columns:minmax(82%,1fr)}}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.story img{transition:transform .5s var(--ease)}.story:hover img{transform:scale(1.035)}}
+
+/* Cover choices are editorial art or explicitly selected, private member images. */
+.campaign-cover{margin:0 0 1.1rem;overflow:hidden;border-radius:12px;background:#171b19}
+.campaign-cover img,.creator-cover img,.preview-film>img{display:block;width:100%;height:auto;aspect-ratio:21/8;object-fit:cover}
+.campaign-cover figcaption{font-size:.76rem;padding:8px 12px;color:#f0efe9;background:#1a201d}
+.creator-cover{overflow:hidden;border-radius:12px 12px 0 0;margin-block-end:14px}
+.creator-cover img{aspect-ratio:16/9}
+.cover-consent{display:flex!important;align-items:flex-start;gap:8px}
+.cover-consent input{width:auto!important;min-height:0;flex:0 0 auto}
+.portfolio-grid form{min-width:0}.portfolio-grid select{width:100%;min-width:0;white-space:normal}
+.creator-reels{margin-block:16px}.reel-rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(132px,1fr);overflow-x:auto;gap:10px;padding-block-end:6px;scroll-snap-type:x proximity}.reel-rail a{display:grid;gap:5px;scroll-snap-align:start;min-width:0}.reel-rail img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:6px}.reel-viewer{color:#f5f1e8;background:#101713;border:1px solid #65766a;border-radius:14px;padding:clamp(12px,3vw,28px);width:min(92vw,680px);max-height:94dvh;overflow:auto}.reel-viewer::backdrop{background:#000c}.reel-viewer video{display:block;width:100%;max-height:64dvh;object-fit:contain;background:#080b09;margin-block:12px}.reel-head,.reel-controls{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.reel-head h2{margin:0;font-size:1.1rem}.reel-viewer button{min-height:44px;border:1px solid #78867a;border-radius:6px;background:#1e2b20;color:#f5f1e8;padding:8px 12px}.reel-viewer button:disabled{opacity:.6}
+
+/* A photographic navigation accent is optional, never a new control. */
+@media(min-width:1181px) and (hover:hover) and (pointer:fine){
+ .nav-main a[data-nav-art]:is(:hover,:focus-visible)::before{content:"";position:absolute;inset-block-start:100%;inset-inline-start:50%;transform:translateX(-50%);width:176px;aspect-ratio:16/9;pointer-events:none;border:1px solid #d7a76e;background-color:#141811;background-size:cover;background-position:center;border-radius:7px;box-shadow:0 12px 26px #0007}
+ [dir=rtl] .nav-main a[data-nav-art]:is(:hover,:focus-visible)::before{transform:translateX(50%)}
+ .nav-main a[data-nav-art=lens]:is(:hover,:focus-visible)::before{background-image:url('/media/stills/still-lens.webp')}
+ .nav-main a[data-nav-art=potter]:is(:hover,:focus-visible)::before{background-image:url('/media/stills/still-potter.webp')}
+ .nav-main a[data-nav-art=chef]:is(:hover,:focus-visible)::before{background-image:url('/media/stills/still-chef.webp')}
+ .nav-main a[data-nav-art=filmmaker]:is(:hover,:focus-visible)::before{background-image:url('/media/stills/still-filmmaker.webp')}
+ .nav-main a[data-nav-art=editor]:is(:hover,:focus-visible)::before{background-image:url('/media/stills/still-editor.webp')}
+ .nav-main a[data-nav-art=mission]:is(:hover,:focus-visible)::before{background-image:url('/media/stills/still-potter-hands.webp')}
+}

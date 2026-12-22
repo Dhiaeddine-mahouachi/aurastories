@@ -1,7 +1,8 @@
 import { dict, splitLocale, localePath } from "./i18n";
+import { picture,media } from "./media";
 import { studio } from "./story";
 import type { Env } from "./env";
-import { html } from "./lib/html";
+import { html,raw } from "./lib/html";
 import { button, field, input, hidden, fail, link, type Row } from "./market";
 
 export function money(s: string) {
@@ -19,6 +20,8 @@ const labels = {
   budget: "Budget · TRY",
   due: "Delivery deadline · UTC",
 };
+const coverOptions=[["still-potter","pottery"],["still-chef","food"],["still-filmmaker","film"],["still-potter-hands","craft"]] as const;
+const coverId=(x:unknown)=>typeof x==="string"&&coverOptions.some(([id])=>id===x)&&media(x)?.kind==="image"?x:"";
 const active =
   "SELECT id FROM members JOIN users USING(id) WHERE review='approved' AND status='active'";
 export async function change(env: Env, f: FormData, m: Row) {
@@ -56,6 +59,9 @@ export async function change(env: Env, f: FormData, m: Row) {
       const details = Object.fromEntries(
         Object.keys(labels).map((k) => [k, field(f, k, 1000)]),
       );
+      const selectedCover=String(f.get("cover")||"");
+      if(f.getAll("cover").length>1||(selectedCover&&!coverId(selectedCover)))fail(422,"Choose an available illustrative cover.");
+      if(selectedCover)details.cover=selectedCover;
       money(details.budget!);
       const due = details.due!;
       if (
@@ -207,11 +213,12 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
     ).results;
   const keys = (id: string) =>
     html`${hidden("id", id)}${admin ? hidden("csrf", csrf) : ""}`;
+  const coverText=dict(splitLocale(url.pathname).locale).covers;
   const edit = (d: Row = {}, id = "") =>
     html`<details class="${id ? "edit-brief" : "new-brief"}">
       <summary>${id ? "Edit draft" : "+ New campaign"}</summary>
       <form method="post">
-        ${keys(id)}${Object.entries(labels).map(([k, l]) => input(k, l, d[k], k === "due" ? "date" : ["brief", "deliverables", "rights"].includes(k) ? "area" : "text", 1000))}${button(id ? "edit" : "create", "Save draft")}
+        ${keys(id)}${Object.entries(labels).map(([k, l]) => input(k, l, d[k], k === "due" ? "date" : ["brief", "deliverables", "rights"].includes(k) ? "area" : "text", 1000))}<label>${coverText.campaign}<select name="cover"><option value="">${coverText.noCover}</option>${coverOptions.filter(([id])=>coverId(id)).map(([id,key])=>html`<option value="${id}"${d.cover===id?raw(" selected"):""}>${coverText[key]}</option>`)}</select></label><small>${coverText.illustrative}</small>${button(id ? "edit" : "create", "Save draft")}
       </form>
     </details>`;
   const profile = (s: string) =>
@@ -357,6 +364,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
       )
         return null;
       return html`<article id="brief-${id}">
+        ${coverId(d.cover)?html`<figure class="campaign-cover">${picture(d.cover!,{altOverride:""})}<figcaption>${coverText.illustrative}</figcaption></figure>`:""}
         <p class="eyebrow">${b.company} / ${s}</p>
         <h2>${d.title}</h2>
         ${steps.includes(s) ? html`<ol class="project-steps">${steps.map((step,n)=>html`<li class="${n<=steps.indexOf(s)?"reached":""}" aria-current="${step===s?"step":"false"}">${step}</li>`)}</ol>` : ""}

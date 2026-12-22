@@ -385,6 +385,33 @@ await test("reduced motion keeps ambient media poster-first",async()=>{
  assert(await p.locator('video[data-autoplay="hero"] source[src]').count()>0,"explicit play loads sources");
  await ctx.close();
 });
+await test("shared focus, editorial contrast, desktop navigation previews and fallback",async()=>{
+ const ctx=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"reduce"});
+ const p=await ctx.newPage();await p.goto(BASE+"/");
+ eq(await p.locator("h1#hero-title").count(),1,"one accessible headline");
+ assert(await p.locator("h1#hero-title").isVisible(),"headline visible with reduced motion");
+ const ratios=await p.evaluate(()=>{const css=getComputedStyle(document.documentElement),v=k=>css.getPropertyValue(k).trim();const l=c=>{const rgb=c.replace("#","").match(/../g).map(n=>parseInt(n,16)/255).map(x=>x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]};const contrast=(a,b)=>(Math.max(l(a),l(b))+.05)/(Math.min(l(a),l(b))+.05);return [["--muted","--ivory"],["--muted","--paper"],["--on-dark-muted","--obsidian"],["--on-dark-muted","--forest"],["--interaction-accent","--obsidian"],["--interaction-ink","--ivory"]].map(([a,b])=>contrast(v(a),v(b)));});
+ assert(ratios.every((x,i)=>x>=(i<4?4.5:3)),"caption and focus contrast");
+ const a=p.locator('.nav-main [data-nav-art="lens"]');await a.hover();assert((await a.evaluate(e=>getComputedStyle(e,"::before").backgroundImage)).includes("still-lens.webp"),"desktop hover preview");
+ await a.click();await p.waitForURL(/\/explore/);await p.goBack();eq(new URL(p.url()).pathname,"/","native back");
+ await p.reload();assert(await p.locator("h1#hero-title").isVisible(),"reload");
+ await p.goto(BASE+"/login");eq(await p.locator('link[href*="editorial-motion.css"]').count(),0,"account pages no editorial transition");
+ await p.goto(BASE+"/admin");eq(await p.locator('link[href*="interaction.css"]').count(),1,"admin shared interaction stylesheet");
+ await ctx.close();
+ const mobile=await browser.newContext({...devices["iPhone 13"],javaScriptEnabled:false,reducedMotion:"reduce"});const m=await mobile.newPage();await m.goto(BASE+"/");assert(await m.locator("#hero-title").isVisible(),"touch/no JS title");eq(await m.locator(".nav-main").isVisible(),false,"desktop art not active on touch");await mobile.close();
+});
+await test("reel viewer preserves focus and position with no eager playback",async()=>{
+ const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:"reduce"});
+ await p.setContent('<div style="height:900px"></div><section data-reels><a id="reel-one" href="#one" data-reel data-title="Local test one" data-video="data:video/mp4;base64,AA==" data-poster="">One</a><a href="#two" data-reel data-title="Local test two" data-video="data:video/mp4;base64,AA==" data-poster="">Two</a></section><dialog data-reel-viewer><h2 data-reel-title></h2><button data-reel-close>Close</button><video data-reel-video controls preload="none"></video><button data-reel-prev>Previous</button><a data-reel-full>Story</a><button data-reel-next>Next</button></dialog><div style="height:900px"></div>');
+ await p.addScriptTag({path:"public/assets/app.js"});
+ eq(await p.locator("[data-reel-video]").getAttribute("src"),null,"no eager media");
+ await p.locator("#reel-one").scrollIntoViewIfNeeded();const y=await p.evaluate(()=>scrollY);
+ await p.locator("#reel-one").click();assert(await p.locator("dialog").isVisible(),"viewer open");assert(await p.locator("[data-reel-video]").evaluate(v=>v.paused),"selected video remains paused");
+ eq(await p.locator("[data-reel-prev]").isDisabled(),true,"first previous disabled");await p.locator("[data-reel-next]").click();eq(await p.locator("[data-reel-title]").textContent(),"Local test two","next title");eq(await p.locator("[data-reel-next]").isDisabled(),true,"last next disabled");
+ await p.locator("[data-reel-close]").click();eq(await p.locator("dialog").isVisible(),false,"viewer closed");await p.waitForTimeout(100);
+ eq(await p.locator("[data-reel-video]").getAttribute("src"),null,"media cleared");eq(await p.evaluate(()=>document.activeElement.id),"reel-one","focus restored");assert(Math.abs(await p.evaluate(()=>scrollY)-y)<5,"scroll restored");
+ await p.close();
+});
 await test("no browser console errors across journeys", async () => {
   assert(consoleErrors.length === 0, consoleErrors.join("\n"));
 });

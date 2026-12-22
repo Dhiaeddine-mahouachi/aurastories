@@ -181,7 +181,7 @@ try {
   assert.equal((await landing.request.get(privateUrl)).status(),404);
   assert.equal(await post(d,{op:"remove",id:new URL(privateUrl,base).searchParams.get("id")},"/portfolio-media"),404);
   assert.equal((await c.request.post("/portfolio-media",{multipart:{op:"upload",image:{name:"bad.svg",mimeType:"image/svg+xml",buffer:Buffer.from("<svg/>")}},headers:{origin:base},maxRedirects:0})).status(),422);
-  await c.locator(".portfolio-grid button").click();
+  await c.locator(".portfolio-grid form:has([name=op][value=remove]) button").click();
   await c.waitForURL(/media=1/);
   assert.equal((await c.request.get(privateUrl)).status(),404);
   await b.locator(".market .new-brief summary").click();
@@ -195,7 +195,9 @@ try {
     budget: "500",
     due: "2030-12-01",
   });
+  await b.locator(".new-brief [name=cover]").selectOption("still-chef");
   await click(b, "create");
+  assert.match(await b.locator(".campaign-cover img").getAttribute("src"),/chef/);
   const id = await b.locator("article [name=id]").first().inputValue();
   await c.goto("/dashboard");
   assert.equal(await c.locator("article").count(), 0);
@@ -206,7 +208,12 @@ try {
   );
   await b.locator("article summary").last().click();
   await b.fill("[name=title]:visible", "New launch");
+  await b.locator(".edit-brief [name=cover]").selectOption("still-potter");
+  assert.equal(await post(x,{op:"edit",id,title:"Hijack",city:"X",niche:"X",brief:"X",deliverables:"X",rights:"X",budget:"100",due:"2030-12-01",cover:"still-chef"}),409);
   await click(b, "edit");
+  assert.match(await b.locator(".campaign-cover img").getAttribute("src"),/potter/);
+  await b.reload();
+  assert.match(await b.locator(".campaign-cover img").getAttribute("src"),/potter/);
   await b.getByText("Story studio").click();
   await b.fill("[name=story]", "Private concept");
   const download = b.waitForEvent("download");
@@ -256,7 +263,41 @@ try {
   await click(a, "published");
   await c.goto("/dashboard");
   await click(c, "listCreator");
+  await c.goto("/onboarding");
+  await c.locator('[name=image]').setInputFiles({name:"cover.png",mimeType:"image/png",buffer:png});
+  await c.locator('form[enctype="multipart/form-data"] button').click();
+  await c.waitForURL(/media=1/);
+  const coverUrl=await c.locator(".portfolio-grid img").getAttribute("src"), coverId=new URL(coverUrl,base).searchParams.get("id"), directoryUrl=coverUrl+"&cover=directory";
+  assert.equal((await b.request.get(directoryUrl)).status(),404);
+  assert.equal(await post(c,{op:"cover",id:coverId,scope:"directory"},"/portfolio-media"),422);
+  assert.equal(await post(d,{op:"cover",id:coverId,scope:"private",permission:"yes"},"/portfolio-media"),409);
+  assert.equal(await post(c,{op:"cover",id:coverId,scope:"private",permission:"yes"},"/portfolio-media"),303);
+  assert.equal((await b.request.get(directoryUrl)).status(),404);
+  assert.equal(await post(c,{op:"cover",id:coverId,scope:"directory",permission:"yes"},"/portfolio-media"),303);
+  assert.equal((await b.request.get(directoryUrl)).status(),200);
+  assert.equal((await b.request.get(coverUrl)).status(),404);
+  assert.equal((await d.request.get(directoryUrl)).status(),404);
+  assert.equal((await landing.request.get(directoryUrl)).status(),404);
+  await b.goto("/creator-discovery");
+  assert.equal(await b.locator(".discovery-grid .creator-cover img").count(),1);
+  await a.goto("/admin/stories");
+  const createStory=a.locator('form[action="/admin/stories/new"]');await createStory.locator('[name=title]').fill("Local reel test");await createStory.locator('[name=slug]').fill("local-reel-test");await createStory.locator('button').click();
+  await a.waitForURL(/local-reel-test/);
+  const storyCsrf=await a.locator('[name=csrf]').first().inputValue(),creatorForReel=await b.locator(".discovery-grid [name=creator_id]").first().inputValue();
+  assert.equal(await post(a,{op:"save",csrf:storyCsrf,revision:"0",title:"Local reel test",reelCreator:creatorForReel,reelEvidence:"PRIVATE-REEL-REFERENCE"},"/admin/stories/local-reel-test"),422);
+  assert.equal(await post(a,{op:"save",csrf:storyCsrf,revision:"0",title:"Local reel test",reelCreator:creatorForReel,reelEvidence:"PRIVATE-REEL-REFERENCE",reelConsent:"yes"},"/admin/stories/local-reel-test"),303);
+  await b.reload();assert.equal(await b.locator("[data-reel]").count(),0); // a private draft can never be a reel.
+  assert.doesNotMatch(await b.content(),/PRIVATE-REEL-REFERENCE/);
+
+  await c.goto("/dashboard");
+  await click(c,"unlistCreator");
+  assert.equal((await b.request.get(directoryUrl)).status(),404);
+  await a.goto("/admin/stories/local-reel-test");assert.equal(await a.locator("[name=reelCreator]").inputValue(),"");assert.equal(await a.locator("[name=reelEvidence]").inputValue(),"");await a.goto("/admin/market");
+  await click(c,"listCreator");
+  assert.equal((await b.request.get(directoryUrl)).status(),404); // re-listing does not restore cover consent.
+  assert.equal(await post(c,{op:"cover",id:coverId,scope:"directory",permission:"yes"},"/portfolio-media"),303);
   await b.reload();
+
   await b.goto("/dashboard?creatorQuery=not-matching");
   assert.equal(await b.locator("#directory .creator-grid section").count(), 0);
   await b.goto("/dashboard?creatorQuery=Istanbul");

@@ -264,3 +264,16 @@ document.querySelectorAll(".market form").forEach(form=>{
     input.addEventListener("input",render);render();area.classList.add("comparison-enhanced");control.hidden=false;
   }
 })();
+
+// The directory viewer opens only by a deliberate click. No clips are fetched
+// until selected; posters remain the default for data saver and reduced motion.
+(()=>{const viewer=document.querySelector("[data-reel-viewer]");if(!viewer||typeof viewer.showModal!=="function")return;
+ const video=viewer.querySelector("[data-reel-video]"),title=viewer.querySelector("[data-reel-title]"),full=viewer.querySelector("[data-reel-full]"),prev=viewer.querySelector("[data-reel-prev]"),next=viewer.querySelector("[data-reel-next]"),close=viewer.querySelector("[data-reel-close]");
+ let links=[],index=0,origin=null,position=0;
+ const stop=()=>{video.pause();video.removeAttribute("src");video.querySelectorAll("track").forEach(t=>t.remove());video.load();};
+ const show=i=>{stop();index=i;const a=links[i];if(!a)return;title.textContent=a.dataset.title;full.href=a.href;video.poster=a.dataset.poster;video.src=a.dataset.video;if(a.dataset.captions){const track=document.createElement("track");track.kind="captions";track.label="Captions";track.src=a.dataset.captions;video.append(track);}prev.disabled=i===0;next.disabled=i===links.length-1;};
+ document.querySelectorAll("[data-reels]").forEach(rail=>rail.addEventListener("click",e=>{const a=e.target.closest("[data-reel]");if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();origin=a;position=window.scrollY;links=[...rail.querySelectorAll("[data-reel]")];show(links.indexOf(a));viewer.showModal();close.focus();}));
+ close.addEventListener("click",()=>viewer.close());prev.addEventListener("click",()=>show(index-1));next.addEventListener("click",()=>show(index+1));
+ viewer.addEventListener("close",()=>{stop();origin?.focus({preventScroll:true});window.scrollTo({top:position,behavior:"instant"});origin=null;});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)video.pause();});
+})();

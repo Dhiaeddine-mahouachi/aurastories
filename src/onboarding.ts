@@ -30,6 +30,7 @@ export async function storeProfile(env:Env,m:Row,f:FormData,complete:boolean){
  }
 }
 export async function onboardingView(env:Env,m:Row,locale:Locale,opts:{submitted?:FormData;error?:string;draftSaved?:boolean;mediaSaved?:boolean}={}){
+ const coverText=dict(locale).covers,reelText=dict(locale).reels;
  const t=dict(locale).onboarding,creator=m.role==="creator",d=await draftRow(env,m.id!);
  const saved=JSON.parse(d?.profile||m.profile||"{}") as Row;
  // Preserve bounded non-password controls after a rejected submit. Keep original version on conflict.
@@ -39,7 +40,10 @@ export async function onboardingView(env:Env,m:Row,locale:Locale,opts:{submitted
  const fields=profileFields(m.role!);
  const labels:Record<string,string>={name:creator?t.name:t.company,city:t.city,niche:t.niche,bio:t.bio,portfolio:t.portfolio,social:t.social,category:t.category,contact:t.contact};
  const controls=(keys:string[])=>keys.map(k=>input(k,labels[k]!,p[k],["portfolio","social"].includes(k)?"url":k==="bio"?"area":"text",500));
- const media=creator? (await env.DB.prepare("SELECT id,width,height FROM portfolio_stills WHERE member=? ORDER BY created_at,id").bind(m.id).all<Row>()).results : [];
+ const media=creator? (await env.DB.prepare("SELECT p.id,p.width,p.height,c.scope AS cover_scope FROM portfolio_stills p LEFT JOIN creator_covers c ON c.still_id=p.id AND c.member=p.member WHERE p.member=? ORDER BY p.created_at,p.id").bind(m.id).all<Row>()).results : [];
+ const reels=creator?(await env.DB.prepare("SELECT id,title FROM stories WHERE reel_creator=? ORDER BY title").bind(m.id).all<Row>()).results:[];
+ const selectedCover=media.find(item=>item.cover_scope);
+ const listed=creator&&m.review==="approved"&&!!(await env.DB.prepare("SELECT 1 FROM creator_directory WHERE creator=?").bind(m.id).first());
  const allowed=!!m.email_verified_at||m.review==="approved";
  const mediaPath=localePath(locale,"/portfolio-media");
  const draftRev=form?.get("draft_revision")??String(d?.revision||0);
@@ -57,8 +61,8 @@ export async function onboardingView(env:Env,m:Row,locale:Locale,opts:{submitted
   <p data-draft-status role="status" aria-live="polite" data-saving="${t.saving}" data-saved="${t.draftSaved}" data-failed="${t.failed}"></p>
   <a href="${localePath(locale,"/dashboard")}">${t.workspace}</a>
  </form>
- <aside class="onboarding-preview"><div class="preview-film">${picture(creator?"still-filmmaker":"still-potter-hands",{altOverride:""})}</div><p class="eyebrow">${t.preview}</p><h2 data-preview="name" dir="auto">${p.name||t.untitled}</h2><p data-preview="city" dir="auto">${p.city||"—"}</p><p data-preview="${creator?"niche":"category"}" dir="auto">${p[creator?"niche":"category"]||"—"}</p>${creator?html`<p data-preview="bio" dir="auto">${p.bio||"—"}</p><p data-preview="portfolio" dir="auto">${p.portfolio||"—"}</p><p data-preview="social" dir="auto">${p.social||"—"}</p>`:""}<p>${t.previewNote}</p></aside></div>
+ <aside class="onboarding-preview"><div class="preview-film">${selectedCover?html`<img src="${mediaPath}?id=${selectedCover.id}" alt="${coverText.coverAlt}" width="${selectedCover.width}" height="${selectedCover.height}">`:picture(creator?"still-filmmaker":"still-potter-hands",{altOverride:""})}</div><p class="eyebrow">${t.preview}</p><h2 data-preview="name" dir="auto">${p.name||t.untitled}</h2><p data-preview="city" dir="auto">${p.city||"—"}</p><p data-preview="${creator?"niche":"category"}" dir="auto">${p[creator?"niche":"category"]||"—"}</p>${creator?html`<p data-preview="bio" dir="auto">${p.bio||"—"}</p><p data-preview="portfolio" dir="auto">${p.portfolio||"—"}</p><p data-preview="social" dir="auto">${p.social||"—"}</p>`:""}<p>${t.previewNote}</p></aside></div>
  ${creator?html`<section class="portfolio-desk" id="portfolio"><h2>${t.privatePortfolio}</h2><p>${t.portfolioLimit}</p>${opts.mediaSaved?html`<p role="status">${t.draftSaved}</p>`:""}
  ${allowed?html`<form method="post" enctype="multipart/form-data" action="${mediaPath}">${hidden("op","upload")}<label>${t.chooseImage}<input required type="file" name="image" accept="image/png,image/jpeg"></label><button type="submit" class="btn btn-accent">${t.upload}</button></form>`:html`<p>${t.verifyForUpload}</p><a href="${localePath(locale,"/verify-email")}">${t.verifyEmail}</a>`}
- <div class="portfolio-grid">${media.map(item=>html`<figure><img alt="${t.privatePortfolio}" src="${mediaPath}?id=${item.id}" width="${item.width}" height="${item.height}" loading="lazy"><form method="post" action="${mediaPath}">${hidden("op","remove")}${hidden("id",item.id!)}<button class="btn btn-ghost-light" type="submit">${t.remove}</button></form></figure>`)}</div></section>`:""}`;
+ <h3>${coverText.profileCover}</h3><p>${coverText.directoryNotice}</p><div class="portfolio-grid">${media.map(item=>html`<figure><img alt="${t.privatePortfolio}" src="${mediaPath}?id=${item.id}" width="${item.width}" height="${item.height}" loading="lazy">${item.cover_scope?html`<figcaption>${item.cover_scope==="directory"?coverText.coverDirectory:coverText.coverPrivate}</figcaption><form method="post" action="${mediaPath}">${hidden("id",item.id!)}${button("clearCover",coverText.removeCover)}</form>`:""}${allowed?html`<form method="post" action="${mediaPath}">${hidden("id",item.id!)}<label>${coverText.profileCover}<select name="scope"><option value="private">${coverText.privateCover}</option>${listed?html`<option value="directory">${coverText.directoryCover}</option>`:""}</select></label><label class="cover-consent"><input type="checkbox" name="permission" value="yes" required> ${coverText.coverPermission}</label>${button("cover",coverText.saveCover)}</form>`:""}<form method="post" action="${mediaPath}">${hidden("op","remove")}${hidden("id",item.id!)}<button class="btn btn-ghost-light" type="submit">${t.remove}</button></form></figure>`)}</div></section>`:""}${reels.length?html`<section class="portfolio-desk"><h2>${reelText.heading}</h2><p>${reelText.notice}</p>${reels.map(r=>html`<form method="post" action="${mediaPath}"><p>${r.title}</p>${hidden("id",r.id!)}${button("removeReel",reelText.remove)}</form>`)}</section>`:""}`;
 }

@@ -1,0 +1,12 @@
+/* Native same-origin editorial navigation only. Forms and account/admin pages
+   do not load this sheet; unsupported browsers use normal navigation. */
+@media(prefers-reduced-motion:no-preference){
+  @view-transition {navigation:auto}
+  ::view-transition-old(root){animation:editorial-out 120ms ease-out both}
+  ::view-transition-new(root){animation:editorial-in 180ms ease-out both}
+  @keyframes editorial-out{to{opacity:.35}}
+  @keyframes editorial-in{from{opacity:.55}to{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){
+  ::view-transition-old(root),::view-transition-new(root){animation:none!important}
+}
