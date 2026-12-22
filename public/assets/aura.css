@@ -924,3 +924,22 @@ html:not(.js) .vid-toggle{display:none}
  .nav-main a[data-nav-art=editor]:is(:hover,:focus-visible)::before{background-image:url('/media/stills/still-editor.webp')}
  .nav-main a[data-nav-art=mission]:is(:hover,:focus-visible)::before{background-image:url('/media/stills/still-potter-hands.webp')}
 }
+/* Authenticated production desk: date grid, recorded history and recipient-scoped activity. */
+.workspace-insights{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-block:24px}
+.workspace-insights>section{background:#191716;border-top:1px solid #e7ad71;min-width:0;padding:clamp(16px,2vw,28px);color:#f5f1e8}
+.workspace-insights h2{font-size:clamp(1.2rem,2vw,1.65rem);margin-block:0 14px}
+.calendar-panel{grid-column:1/-1}
+.calendar-filter,.calendar-nav{display:flex;align-items:end;gap:12px;flex-wrap:wrap;justify-content:space-between;margin-block:12px}
+.calendar-filter label{flex:1 1 160px;min-width:0;margin:0}
+.calendar-filter button,.calendar-edit button,.notification-panel button{min-height:44px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calendar-weekday{text-align:center;font-size:.8rem;color:#e3d5c5}
+.calendar-day,.calendar-blank{min-height:88px;border:1px solid #594c40;border-radius:4px;padding:6px;min-width:0}
+.calendar-day time{font-weight:700;font-size:.85rem}
+.calendar-event{display:block;background:#2e2923;padding:5px 6px;margin:4px 0;border-inline-start:2px solid #e6a45c;overflow-wrap:anywhere;line-height:1.4;text-decoration:none}
+.calendar-event small,.calendar-event b{display:block;font-size:.75rem}
+.calendar-edit form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:12px;padding-block:12px;border-bottom:1px solid #594c40}
+.history-panel meter{display:block;width:100%;height:8px;margin-top:10px;accent-color:#e6a45c}
+.notification-panel ul{list-style:none;padding:0}.notification-panel li{padding:12px 0;border-bottom:1px solid #594c40;overflow-wrap:anywhere}.notification-panel small{display:block;color:#e3d5c5}
+@media(max-width:760px){.workspace-insights{grid-template-columns:1fr}.calendar-grid{grid-template-columns:1fr}.calendar-weekday,.calendar-blank,.calendar-day[data-has-event=false]{display:none}.calendar-day{min-height:0;display:grid;grid-template-columns:48px 1fr;gap:6px}.calendar-day time{grid-row:1/10}.calendar-event{grid-column:2;min-height:44px}.calendar-edit form{grid-template-columns:1fr}.calendar-nav a{min-height:44px;display:inline-flex;align-items:center}}
+.archive-campaigns{margin-block:22px 32px}.archive-campaigns ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));list-style:none;gap:14px;padding:0}.archive-campaigns a{display:block;background:#191716;border:1px solid #594c40;padding:18px;text-decoration:none}.archive-campaigns a b{display:block;font-size:1.2rem;margin-block:8px}

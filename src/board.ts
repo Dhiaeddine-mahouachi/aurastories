@@ -1,5 +1,7 @@
 import { dict, splitLocale, localePath } from "./i18n";
 import { picture,media } from "./media";
+import { insightView,eventAccess } from "./workspace-insights";
+import { validShoot } from "./domain/planning";
 import { studio } from "./story";
 import type { Env } from "./env";
 import { html,raw } from "./lib/html";
@@ -88,6 +90,16 @@ export async function change(env: Env, f: FormData, m: Row) {
               uid,
             );
     }
+    if(op==="scheduleShoot"){
+      const rev=String(f.get("schedule_revision")||"");
+      if(!/^\d{1,10}$/.test(rev)||f.getAll("shoot_at").length!==1)fail(422,"Check the schedule.");
+      let shoot:string|null=null;
+      try{shoot=validShoot(String(f.get("shoot_at")||""));}catch{fail(422,"Choose a valid UTC shoot date and time.");}
+      stmt=q(`INSERT INTO project_schedule(brief,shoot_at,revision)
+        SELECT b.id,?,1 FROM briefs b WHERE b.id=? AND b.owner=? AND b.status IN ('selected','agreed','delivered') AND (? IS NULL OR date(?)<=b.due)
+          AND coalesce((SELECT revision FROM project_schedule WHERE brief=b.id),0)=?
+        ON CONFLICT(brief) DO UPDATE SET shoot_at=excluded.shoot_at,revision=project_schedule.revision+1,updated_at=datetime('now') WHERE project_schedule.revision=?`,shoot,id,uid,shoot,shoot,Number(rev),Number(rev));
+    }
     if (op === "publish")
       stmt = q(
         "UPDATE briefs SET status='pending' WHERE id=? AND owner=? AND status='draft' AND due>date('now')",
@@ -139,6 +151,12 @@ export async function change(env: Env, f: FormData, m: Row) {
         op === "agree" ? "selected" : "agreed",
         uid,
       );
+  }
+  if(op==="readActivity"&&["business","creator"].includes(m.role!)){
+    if(!/^[1-9]\d{0,14}$/.test(id))fail(422,"Check activity cursor.");
+    const r=await q(`UPDATE workspace_events AS e SET read_at=datetime('now') WHERE e.member=? AND e.id<=? AND e.read_at IS NULL AND ${eventAccess()} AND EXISTS(SELECT 1 FROM workspace_events a WHERE a.member=e.member AND a.id=?)`,uid,Number(id),Number(id)).run();
+    if(!r.meta.changes)fail(409,"Activity is already read or unavailable.");
+    return;
   }
   if (op === "readConversation" && ["business","creator"].includes(m.role!)) {
     const through=field(f,"through",16);
@@ -324,6 +342,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
     .map(b=>({b,latest:notes.filter(n=>n.brief===b.id).at(-1),count:unread(b.id!)}))
     .sort((a,b)=>Number(b.latest?.id||0)-Number(a.latest?.id||0));
   const totalUnread=threads.reduce((sum,t)=>sum+t.count,0);
+  const insights=await insightView(env,m,ownProjects,url,locale,csrf);
   const overview = html`<div class="workspace-overview">
     <section id="deadlines"><h2>${ui.deadlines}</h2>
       ${agenda.length ? html`<ul>${agenda.map(b=>html`<li><a href="${jump(b.id!)}" dir="auto">${JSON.parse(b.details!).title}</a><time datetime="${b.due}">${date(b.due!)} · UTC</time>${b.due!<today?html` <strong class="overdue">${w.overdue}</strong>`:""}</li>`)}</ul>` : html`<p>${ui.noDeadlines}</p>`}
@@ -336,7 +355,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
     <section id="workspace-metrics"><h2>${w.metrics}</h2><dl class="metric-grid">
       ${[ [w.projects,ownProjects.length], [w.inProduction,ownProjects.filter(b=>["selected","agreed"].includes(b.status!)).length], [w.completed,ownProjects.filter(b=>b.status==="completed").length], [w.overdue,agenda.filter(b=>b.due!<today).length] ].map(([name,value])=>html`<div><dt>${name}</dt><dd>${Number(value).toLocaleString(locale)}</dd></div>`)}
     </dl><p class="metric-note">${w.metricNote}</p></section>
-    </div>`;
+    </div>${insights}`;
   const eventLabels:Record<string,string>={create:w.created,edit:w.edited,publish:w.submitted,published:w.approved,reject:w.rejected,suspend:w.suspended,close:w.closed,accept:w.selected,agree:w.agreed,deliver:w.delivered,revision:w.revision,complete:w.completed,paid:w.paid};
   const timeline=(id:string)=>{const events=milestones.filter(e=>e.brief===id);return events.length?html`<details class="production-timeline"><summary>${w.timeline}</summary><ol>${events.map(e=>html`<li><strong>${eventLabels[e.action!.slice(7)]}</strong><small>${e.party==="business"?w.business:e.party==="creator"?w.creator:w.admin} · <time datetime="${e.at!.replace(" ","T")}Z">${timestamp(e.at!)} UTC</time></small></li>`)}</ol></details>`:"";};
   const steps = ["draft","pending","published","selected","agreed","delivered","completed"];
@@ -497,7 +516,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
     .filter(Boolean);
   return html`<div class="workspace-shell"><details open class="workspace-sidebar" data-workspace-menu><summary>${w.menu}</summary><nav aria-label="${w.menu}">
     ${admin ? html`<a href="#verification">Verification</a>` : ""}<a href="#campaigns">${ui.projects}</a>
-    ${owner ? html`<a href="#directory">${ui.directory}</a>` : ""}<a href="#deadlines">${ui.deadlines}</a><a href="#workspace-metrics">${w.metrics}</a>
+    ${owner ? html`<a href="#directory">${ui.directory}</a>` : ""}<a href="#deadlines">${ui.deadlines}</a><a href="#workspace-metrics">${w.metrics}</a><a href="#calendar">${dict(locale).planning.calendar}</a><a href="#history-metrics">${dict(locale).planning.history}</a>${!admin?html`<a href="#notifications">${dict(locale).planning.notifications}</a>`:""}
     ${!admin ? html`<a href="#activity">${ui.activity}</a><a href="#inbox">${w.inbox}${totalUnread?html` <strong>${totalUnread.toLocaleString(locale)}</strong>`:""}</a>` : ""}</nav></details><div class="workspace-main">
     ${!admin?html`<p class="workspace-welcome">${owner?w.businessWelcome:w.creatorWelcome}</p>`:""}${overview}
     ${owner ? html`<section id="directory"><h2>${ui.directory}</h2><a class="btn btn-accent" href="${localePath(locale,"/creator-discovery")}">${ui.directory} →</a>

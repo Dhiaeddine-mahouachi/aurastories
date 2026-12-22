@@ -29,6 +29,8 @@ async function startServer() {
   const edition=JSON.stringify({chapters:{process:"E2E public process"},credits:[{name:"E2E consented credit",role:"Test director",consented:true},{name:"E2E private credit",role:"Test",consented:false}]}).replaceAll("'","''");
   const rows=Array.from({length:5},(_,i)=>"('test-release-"+i+"','test-release-"+i+"','E2E release "+i+"','Local test only','published',1,1,datetime('now'),'"+edition+"','PRIVATE-TEST-RELEASE-REFERENCE')").join(",");
   execFileSync("npx",["wrangler","d1","execute","aurastories-db","--local","--persist-to",persist,"--command","INSERT INTO stories(id,slug,title,summary,status,rights_approved,consent_complete,published_at,editorial_json,release_evidence) VALUES "+rows],{stdio:"ignore",env:{...process.env,CI:"1"}});
+  const duplicateRows = [1,2].map(i=>`('00000000-0000-4000-8000-00000000000${i}','AS-LOCAL${i}','partner','en','Local moderation fixture','Local fixture','repeat@example.invalid','{}',1,'test','2000-01-01 00:00:00')`).join(",");
+  execFileSync("npx",["wrangler","d1","execute","aurastories-db","--local","--persist-to",persist,"--command","INSERT INTO applications(id,ref,type,locale,display_name,contact_name,email,payload_json,consent_data,consent_version,created_at) VALUES "+duplicateRows],{stdio:"ignore",env:{...process.env,CI:"1"}});
   server = spawn("npx", ["wrangler", "dev", "--local", "--port", "8788", "--persist-to", persist, "--var", "APP_ENV:test", "--var", "ADMIN_EMAIL:"+ADMIN_EMAIL, "--var", "ADMIN_PASSWORD_HASH:"+execFileSync(process.execPath, ["scripts/hash-password.mjs", ADMIN_PASSWORD], {encoding:"utf8"}).trim()], { stdio: ["ignore", "pipe", "pipe"], detached: true });
   let log = ""; server.stdout.on("data", (d) => (log += d)); server.stderr.on("data", (d) => (log += d));
   BASE = "http://localhost:8788";
@@ -71,6 +73,11 @@ await test("all public pages return 200 in every locale", async () => {
     const r = await fetch(BASE + l + (p === "/" && l ? "" : p), { redirect: "manual" });
     eq(r.status, 200, `${l}${p}`);
   }
+});
+await test("public security disclosure is present without exposing credentials",async()=>{
+ const r=await fetch(BASE+"/.well-known/security.txt");eq(r.status,200,"security.txt");
+ assert((r.headers.get("content-type")||"").startsWith("text/plain"),"plain text");
+ const body=await r.text();assert(body.includes("Contact: https://aurastories.work/contact")&&body.includes("Expires:"),"disclosure contact");
 });
 await test("unknown routes 404; trailing slash 301", async () => {
   eq((await fetch(BASE + "/nope")).status, 404, "/nope");
@@ -191,9 +198,22 @@ await test("admin login → review application → status change is audited; CSR
     assert(await p.locator(route==="stories"?"form[action='/admin/stories/new']":".ops-table").count(), "real operational view "+route);
     eq((await fetch(BASE+path)).status,401,"unauthenticated "+route);
   }
+  if(server){
+    const duplicatePath="/admin/applications/00000000-0000-4000-8000-000000000001";
+    eq((await fetch(BASE+duplicatePath)).status,401,"private repeat applications");
+    eq((await p.goto(BASE+duplicatePath)).status(),200,"repeat detail");
+    assert(await p.getByRole("heading",{name:"Possible repeat applications"}).isVisible(),"review hint");
+    assert(await p.getByRole("link",{name:"AS-LOCAL2"}).isVisible(),"related record link");
+  }
   await ctx.close();
 });
 
+await test("unified public discovery includes editorial campaigns but no private archive records",async()=>{
+ const r=await fetch(BASE+"/explore?q=100%20Stories");const html=await r.text();
+ assert(html.includes('class="archive-campaigns"'),"public campaign matches");
+ assert(html.includes('href="/campaigns/100-stories"'),"campaign destination");
+ const none=await (await fetch(BASE+"/explore?q=nonexistent-r21")).text();assert(!none.includes('class="archive-campaigns"'),"empty search honest");
+});
 await test("editorial drafts and approval gate, private evidence, stale revisions and CSRF",async()=>{
  const ctx=await browser.newContext();const p=await ctx.newPage();
  await p.goto(BASE+"/admin");

@@ -149,13 +149,14 @@ export async function handleAdmin(req: Request, env: Env, nonce: string): Promis
     const id = det[1]!;
     const row = await env.DB.prepare("SELECT * FROM applications WHERE id = ?").bind(id).first<V.AppRow>();
     if (!row) throw new ApiError(404, "Application not found.");
-    const [notes, hist] = await env.DB.batch([
+    const [notes, hist, similar] = await env.DB.batch([
       env.DB.prepare("SELECT author, body, created_at FROM application_notes WHERE application_id = ? ORDER BY created_at DESC").bind(id),
       env.DB.prepare("SELECT at, actor, action, detail_json FROM audit_log WHERE entity_type = 'application' AND entity_id = ? ORDER BY id DESC LIMIT 50").bind(id),
+      env.DB.prepare("SELECT p.id,p.ref,p.status FROM applications p JOIN applications x ON x.id=? WHERE p.id<>x.id AND p.type=x.type AND p.campaign_id IS x.campaign_id AND lower(trim(p.email))=lower(trim(x.email)) ORDER BY p.created_at DESC LIMIT 20").bind(id),
     ]);
     const flash = { status: "Status updated.", note: "Note added." }[url.searchParams.get("flash") || ""] || "";
     await audit(env, s.email, "application.view", "application", id).run();
-    return page(V.applicationDetail(a, row, notes!.results as { author: string; body: string; created_at: string }[], hist!.results as { at: string; actor: string; action: string; detail_json: string }[], flash));
+    return page(V.applicationDetail(a, row, notes!.results as { author: string; body: string; created_at: string }[], hist!.results as { at: string; actor: string; action: string; detail_json: string }[], flash, similar!.results as {id:string;ref:string;status:string}[]));
   }
 
   if (path === "/admin/campaigns") {

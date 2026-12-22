@@ -171,7 +171,7 @@ export function campaignsPage(c: PageCtx, campaigns: CampaignRow[]): string {
   return layout(c, {
     title: "Campaigns", description: "AuraStories campaigns.",
     body: html`${pageHead(c, "Campaigns", "Stories, told in chapters.", "Each campaign has its own mission, participants, goals and archive. The first is 100 Businesses. 100 Stories.", picture("still-chef"))}
-    ${section("ch-ivory", html`<ul class="camp-list" role="list">${campaigns.map((k) => html`<li class="${`camp camp-${k.status}`}">
+    ${section("ch-ivory", html`<ul class="camp-list" role="list">${campaigns.map((k) => html`<li id="campaign-${k.id}" class="${`camp camp-${k.status}`}">
       ${k.id === "100-stories" ? html`<a href="${href(c, "/campaigns/100-stories")}">` : raw("<div>")}
       <span class="tag">${statusLabel(k.status, c)}</span><b>${k.name}</b><span>${k.tagline || ""}</span>${k.region ? html`<small>${k.region}</small>` : ""}
       ${k.id === "100-stories" ? raw("</a>") : raw("</div>")}</li>`)}</ul>
@@ -217,7 +217,7 @@ export function explorePage(c: PageCtx, r: ArchiveResults): string {
       <label>${t.search}<input type="search" name="q" maxlength="100" value="${r.q}" placeholder="${t.placeholder}" /></label>
       ${select("city", t.city, r.cities, r.city)}${select("category", t.category, r.categories, r.category)}
       <button class="btn btn-accent">${t.search}</button><a href="${href(c,"/explore")}">${t.clear}</a>
-    </form><p class="archive-count" aria-live="polite">${r.total.toLocaleString(c.locale)} · ${t.results}</p>
+    </form>${r.campaigns.length?html`<section class="archive-campaigns"><h2>${c.t.nav.campaign}</h2><ul>${r.campaigns.map(k=>html`<li><a href="${href(c,k.id==="100-stories"?"/campaigns/100-stories":"/campaigns#campaign-"+k.id)}"><span class="tag">${statusLabel(k.status,c)}</span><b>${k.name}</b><p>${k.tagline||""}</p></a></li>`)}</ul></section>`:""}<p class="archive-count" aria-live="polite">${r.total.toLocaleString(c.locale)} · ${t.results}</p>
     ${r.stories.length ? html`<ul class="archive-grid" role="list">${r.stories.map(s => html`<li><a href="${href(c, `/stories/${s.slug}`)}"><div class="archive-meta">${[s.city, s.category].filter(Boolean).join(" · ")} ${s.duration_sec ? " / " + Math.floor(s.duration_sec / 60) + ":" + String(s.duration_sec % 60).padStart(2,"0") : ""}</div><h2>${s.title}</h2>${s.summary ? html`<p>${s.summary}</p>` : ""}<p>${[s.business_name,s.creator_credit].filter(Boolean).join(" · ")}</p><span>${t.watch} ${icon.arrow}</span></a></li>`)}</ul>
     ${r.pages > 1 ? html`<nav class="archive-pagination" aria-label="${t.results}">${r.page > 1 ? html`<a class="btn btn-ghost-light" href="${pageUrl(r.page-1)}">${t.previous}</a>` : ""}<span>${r.page} / ${r.pages}</span>${r.page < r.pages ? html`<a class="btn btn-ghost-light" href="${pageUrl(r.page+1)}">${t.next}</a>` : ""}</nav>` : ""}`
     : html`<p class="lede">${filtered ? t.noMatch : c.t.home.storiesEmpty}</p><div class="archive-paths">${[["still-potter",c.t.nav.businesses,"/businesses"],["still-filmmaker",c.t.nav.creators,"/creators"],["still-editor",c.t.nav.studio,"/studio"]].map(([img,label,target])=>html`<a href="${href(c,target!)}">${picture(img!,{altOverride:""})}<span>${label} ${icon.arrow}</span></a>`)}</div>${cta(c,"/apply/business",c.t.home.storiesCta)}`}`)}

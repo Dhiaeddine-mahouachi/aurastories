@@ -55,6 +55,17 @@ const account = async (role, n) => {
     await p.waitForFunction(()=>document.querySelector('[name=draft_revision]').value==="2");
     await p.reload();
     assert.equal(await p.inputValue("[name=contact]"),"private contact");
+    // Autosave is server-backed; loss of connection preserves an unsaved input until reconnect.
+    await p.context().setOffline(true);
+    await p.fill("[name=contact]","offline recovery test");
+    await p.waitForTimeout(2000);
+    assert.equal(await p.locator("[name=draft_revision]").inputValue(),"2");
+    assert.match(await p.locator("[data-draft-status]").innerText(),/Unsaved/);
+    await p.context().setOffline(false);
+    await p.waitForFunction(()=>Number(document.querySelector('[name=draft_revision]').value)>=3);
+    await p.reload();
+    assert.equal(await p.inputValue("[name=contact]"),"offline recovery test");
+    await p.fill("[name=contact]","private contact");
     assert.equal(await p.locator('[data-chapter-dot="2"]').getAttribute("aria-current"),"step");
     assert.equal(await post(p,{op:"saveProfileDraft",profile_revision:"0",draft_revision:"0",name:"stale",city:"wrong",step:"1"},"/onboarding"),409);
     assert.equal(await p.inputValue("[name=name]"),n);
@@ -326,6 +337,14 @@ try {
   await click(b, "invite");
   await c.reload();
   assert.match(await c.innerText("body"), /Invited by/);
+  assert.match(await c.locator("#notifications").innerText(),/Campaign invitation/);
+  await d.goto("/dashboard");
+  assert.doesNotMatch(await d.locator("#notifications").innerText(),/Campaign invitation/);
+  const marker=await c.locator("#notifications [name=id]").inputValue();
+  assert.equal(await post(d,{op:"readActivity",id:marker}),409);
+  await click(c,"readActivity");
+  await c.reload();assert.match(await c.locator("#notifications").innerText(),/0 unread/);
+
   await d.goto("/dashboard");
   assert.doesNotMatch(await d.innerText("body"), /Invited by/);
   for (const p of [c, d]) {
@@ -364,6 +383,16 @@ try {
     ? [c, d]
     : [d, c];
   assert.equal(await post(loser, { id, op: "agree" }), 409);
+  assert.equal(await post(loser,{op:"scheduleShoot",id,schedule_revision:"0",shoot_at:"2030-11-20T23:30"}),403);
+  assert.equal(await post(x,{op:"scheduleShoot",id,schedule_revision:"0",shoot_at:"2030-11-20T23:30"}),409);
+  assert.equal(await post(b,{op:"scheduleShoot",id,schedule_revision:"0",shoot_at:"2030-02-30T23:30"}),422);
+  assert.equal(await post(b,{op:"scheduleShoot",id,schedule_revision:"0",shoot_at:"2030-11-20T23:30"}),303);
+  assert.equal(await post(b,{op:"scheduleShoot",id,schedule_revision:"0",shoot_at:"2030-11-21T10:00"}),409);
+  await b.goto("/dashboard?month=2030-11&zone=UTC");assert.match(await b.locator('.calendar-day:has(time[datetime="2030-11-20"])').innerText(),/Shoot/);
+  await winner.goto("/dashboard?month=2030-11&zone=Europe/Istanbul");assert.match(await winner.locator('.calendar-day:has(time[datetime="2030-11-21"])').innerText(),/Shoot/);
+  await loser.goto("/dashboard?month=2030-11&zone=Europe/Istanbul");assert.equal(await loser.locator(".calendar-event").filter({hasText:"Shoot"}).count(),0);
+  await winner.goto("/dashboard");await loser.goto("/dashboard");await b.goto("/dashboard");
+
   assert.ok((await winner.content()).includes("Private concept"));
   assert.ok(!(await loser.content()).includes("Private concept"));
   assert.equal(
@@ -415,6 +444,10 @@ try {
   const milestones=await timeline.innerText();
   assert.match(milestones,/Delivery submitted[\s\S]*Revision requested[\s\S]*Delivery submitted[\s\S]*Completed/);
   assert.match(await b.locator('#workspace-metrics').innerText(),/Completed\s+1/);
+  await b.goto("/dashboard?period=7");
+  assert.match(await b.locator("#history-metrics").innerText(),/Completed\s+1/);
+  assert.match(await b.locator("#notifications").innerText(),/New proposal/);
+
   await loser.reload();
   assert.equal(await loser.locator('#brief-'+id+' .production-timeline').count(),0);
   assert.equal(await loser.locator('[data-thread="'+id+'"]').count(),0);

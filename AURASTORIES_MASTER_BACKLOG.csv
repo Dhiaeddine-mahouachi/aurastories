@@ -6,13 +6,13 @@ E01-04,E01,Sprint 0 — discovery & foundations,Choose stack aligned with AuraDi
 E01-05,E01,Sprint 0 — discovery & foundations,Record architecture decisions (ADR log),done,R0,P0,Product
 E01-06,E01,Sprint 0 — discovery & foundations,Define R0–R4 release scope,done,R0,P0,Product
 E01-07,E01,Sprint 0 — discovery & foundations,Create master backlog generator (MD/CSV/JSON),done,R0,P0,Product
-E01-08,E01,Sprint 0 — discovery & foundations,Founder review of product spec and roadmap,todo,R0,P0,Product
+E01-08,E01,Sprint 0 — discovery & foundations,Founder review of product spec and roadmap,blocked,R0,P0,Product
 E02-01,E02,"Repository, tooling & CI",TypeScript strict config with workers-types,done,R0,P0,DevOps
 E02-02,E02,"Repository, tooling & CI","npm scripts: dev, typecheck, test, test:e2e, migrations, deploy:check",done,R0,P0,DevOps
 E02-03,E02,"Repository, tooling & CI",.env.example with variable names only (no secrets),done,R0,P0,DevOps
 E02-04,E02,"Repository, tooling & CI",".gitignore for secrets, local state, raw media",done,R0,P0,DevOps
-E02-05,E02,"Repository, tooling & CI",GitHub Actions: typecheck + unit tests on every push,todo,R0,P0,DevOps
-E02-06,E02,"Repository, tooling & CI",GitHub Actions: e2e on pull requests,todo,R0,P0,DevOps
+E02-05,E02,"Repository, tooling & CI",GitHub Actions: typecheck + unit tests on every push,in_progress,R0,P0,DevOps
+E02-06,E02,"Repository, tooling & CI",GitHub Actions: e2e on pull requests,in_progress,R0,P0,DevOps
 E02-07,E02,"Repository, tooling & CI",Dependabot / npm audit schedule,todo,R0,P0,DevOps
 E02-08,E02,"Repository, tooling & CI",Pre-commit secret scanning (gitleaks),todo,R0,P0,DevOps
 E03-01,E03,Brand & design system,"Colour tokens (Obsidian, Forest, Aura, Ivory, Sage) with contrast-checked pairs",done,R0,P0,Design
@@ -29,11 +29,11 @@ E04-02,E04,Internationalisation (EN/TR/AR/FR),Typed dictionaries with English fa
 E04-03,E04,Internationalisation (EN/TR/AR/FR),"Full homepage translation in TR, AR, FR",done,R0,P0,Frontend
 E04-04,E04,Internationalisation (EN/TR/AR/FR),Arabic RTL layout,done,R0,P0,Frontend
 E04-05,E04,Internationalisation (EN/TR/AR/FR),Translate secondary pages fully (several sections still fall back to English),in_progress,R0,P0,Frontend
-E04-06,E04,Internationalisation (EN/TR/AR/FR),Native-speaker review: Turkish,todo,R0,P0,Frontend
-E04-07,E04,Internationalisation (EN/TR/AR/FR),Native-speaker review: Arabic,todo,R0,P0,Frontend
-E04-08,E04,Internationalisation (EN/TR/AR/FR),Native-speaker review: French,todo,R0,P0,Frontend
+E04-06,E04,Internationalisation (EN/TR/AR/FR),Native-speaker review: Turkish,blocked,R0,P0,Frontend
+E04-07,E04,Internationalisation (EN/TR/AR/FR),Native-speaker review: Arabic,blocked,R0,P0,Frontend
+E04-08,E04,Internationalisation (EN/TR/AR/FR),Native-speaker review: French,blocked,R0,P0,Frontend
 E04-09,E04,Internationalisation (EN/TR/AR/FR),Locale suggestion banner from Accept-Language (no forced redirect),todo,R0,P0,Frontend
-E04-10,E04,Internationalisation (EN/TR/AR/FR),Localised number/date formatting audit,todo,R0,P0,Frontend
+E04-10,E04,Internationalisation (EN/TR/AR/FR),Localised number/date formatting audit,in_progress,R0,P0,Frontend
 E05-01,E05,Homepage — 12 chapters,Ch1 cinematic video hero with licensed footage + pause control,done,R0,P0,Frontend
 E05-02,E05,Homepage — 12 chapters,Ch2 mission: talent exists everywhere,done,R0,P0,Frontend
 E05-03,E05,Homepage — 12 chapters,Ch3 connection flow (business → AuraStories → creator → story → audience → opportunity),done,R0,P0,Frontend
@@ -87,7 +87,7 @@ E09-03,E09,Database (D1),Integrity CHECKs: publish requires rights + consent; pu
 E09-04,E09,Database (D1),Create staging D1 database,done,R0,P0,Backend
 E09-05,E09,Database (D1),Apply migrations to staging D1,done,R0,P0,Backend
 E09-06,E09,Database (D1),Create production D1 database and apply migrations (owner-approved 2026-12-10),done,R0,P0,Backend
-E09-07,E09,Database (D1),Backup/export runbook with Time Travel restore drill,todo,R0,P0,Backend
+E09-07,E09,Database (D1),Backup/export runbook with Time Travel restore drill,in_progress,R0,P0,Backend
 E09-08,E09,Database (D1),Data retention job for stale applications and sessions,todo,R0,P0,Backend
 E10-01,E10,Applications (business / creator / partner),Per-type schemas and server-side validation,done,R0,P0,Backend
 E10-02,E10,Applications (business / creator / partner),JSON + progressive-enhancement form submissions,done,R0,P0,Backend
@@ -96,9 +96,9 @@ E10-04,E10,Applications (business / creator / partner),Honeypot and rate limitin
 E10-05,E10,Applications (business / creator / partner),Optional Turnstile verification,done,R0,P0,Backend
 E10-06,E10,Applications (business / creator / partner),Client-side validation and 30-day local draft,done,R0,P0,Backend
 E10-07,E10,Applications (business / creator / partner),Thank-you page with reference number,done,R0,P0,Backend
-E10-08,E10,Applications (business / creator / partner),Applicant confirmation email (Resend) in applicant's language,todo,R0,P0,Backend
+E10-08,E10,Applications (business / creator / partner),Applicant confirmation email (Resend) in applicant's language,in_progress,R0,P0,Backend
 E10-09,E10,Applications (business / creator / partner),Applicant withdrawal / data deletion request link,todo,R0,P0,Backend
-E10-10,E10,Applications (business / creator / partner),Duplicate application detection by email,todo,R0,P0,Backend
+E10-10,E10,Applications (business / creator / partner),Duplicate application detection by email,in_progress,R0,P0,Backend
 E11-01,E11,Admin control center,Admin login with PBKDF2 password and D1 sessions,done,R0,P0,Backend
 E11-02,E11,Admin control center,"HttpOnly/Secure/SameSite=Strict __Host- cookie, idle + absolute expiry",done,R0,P0,Backend
 E11-03,E11,Admin control center,CSRF tokens on every admin write,done,R0,P0,Backend
@@ -108,7 +108,7 @@ E11-06,E11,Admin control center,Internal notes,done,R0,P0,Backend
 E11-07,E11,Admin control center,CSV export with formula-injection guard,done,R0,P0,Backend
 E11-08,E11,Admin control center,Audit log view,done,R0,P0,Backend
 E11-09,E11,Admin control center,Campaigns overview,done,R0,P0,Backend
-E11-10,E11,Admin control center,Make audit insert conditional on successful status update (race edge case),todo,R0,P0,Backend
+E11-10,E11,Admin control center,Make audit insert conditional on successful status update (race edge case),in_progress,R0,P0,Backend
 E11-11,E11,Admin control center,"Multiple admin accounts with roles (editor, reviewer)",todo,R0,P0,Backend
 E11-12,E11,Admin control center,Admin MFA (TOTP or passkeys),todo,R0,P0,Backend
 E11-13,E11,Admin control center,Email notification to admins on new application,todo,R0,P0,Backend
@@ -119,27 +119,27 @@ E12-04,E12,Security baseline,Request size and content-type limits,done,R0,P0,Sec
 E12-05,E12,Security baseline,Salted IP hashing (no raw IPs stored),done,R0,P0,Security
 E12-06,E12,Security baseline,noindex + robots disallow outside production,done,R0,P0,Security
 E12-07,E12,Security baseline,Cloudflare WAF and rate-limiting rules on /api and /admin,todo,R0,P0,Security
-E12-08,E12,Security baseline,Security.txt and vulnerability disclosure policy,todo,R0,P0,Security
-E12-09,E12,Security baseline,Third-party penetration test before R1 accounts,todo,R0,P0,Security
+E12-08,E12,Security baseline,Security.txt and vulnerability disclosure policy,in_progress,R0,P0,Security
+E12-09,E12,Security baseline,Third-party penetration test before R1 accounts,blocked,R0,P0,Security
 E12-10,E12,Security baseline,Secret rotation runbook,todo,R0,P0,Security
 E13-01,E13,Testing,"Unit tests: escaping, validation, state machine, Creator Kit, campaigns, i18n, crypto",done,R0,P0,QA
 E13-02,E13,Testing,E2E/integration suite against wrangler dev with isolated DB,done,R0,P0,QA
 E13-03,E13,Testing,Admin flow e2e incl. CSRF and auth checks,done,R0,P0,QA
 E13-04,E13,Testing,Mobile + RTL e2e with overflow checks,done,R0,P0,QA
 E13-05,E13,Testing,Screenshots captured as artifacts,done,R0,P0,QA
-E13-06,E13,Testing,Accessibility audit with axe on all public pages,todo,R0,P0,QA
-E13-07,E13,Testing,Visual regression baseline,todo,R0,P0,QA
+E13-06,E13,Testing,Accessibility audit with axe on all public pages,in_progress,R0,P0,QA
+E13-07,E13,Testing,Visual regression baseline,in_progress,R0,P0,QA
 E13-08,E13,Testing,Load test for application endpoint,todo,R0,P0,QA
 E14-01,E14,Deployment & environments,wrangler config with staging environment,done,R0,P0,DevOps
 E14-02,E14,Deployment & environments,Health endpoint with DB check,done,R0,P0,DevOps
-E14-03,E14,Deployment & environments,Deploy to staging (needs Cloudflare API token or Workers Builds connection),blocked,R0,P0,DevOps
-E14-04,E14,Deployment & environments,"Set staging secrets: ADMIN_EMAIL, ADMIN_PASSWORD_HASH, IP_HASH_SALT",blocked,R0,P0,DevOps
+E14-03,E14,Deployment & environments,Deploy to staging (needs Cloudflare API token or Workers Builds connection),in_progress,R0,P0,DevOps
+E14-04,E14,Deployment & environments,"Set staging secrets: ADMIN_EMAIL, ADMIN_PASSWORD_HASH, IP_HASH_SALT",in_progress,R0,P0,DevOps
 E14-05,E14,Deployment & environments,Connect repository to Workers Builds (branch previews),todo,R0,P0,DevOps
 E14-06,E14,Deployment & environments,"Production deploy to aurastories.work (owner-approved; version ecedeb22, 2026-12-10)",done,R0,P0,DevOps
 E14-07,E14,Deployment & environments,Uptime monitoring and alerting,todo,R0,P0,DevOps
 E14-08,E14,Deployment & environments,Decide on Cloudflare Web Analytics beacon (zone injects it; CSP currently blocks it),blocked,R0,P0,DevOps
-E14-09,E14,Deployment & environments,Set production admin secrets ADMIN_EMAIL + ADMIN_PASSWORD_HASH (owner chooses credentials),blocked,R0,P0,DevOps
-E14-10,E14,Deployment & environments,Rollback runbook tested,todo,R0,P0,DevOps
+E14-09,E14,Deployment & environments,Set production admin secrets ADMIN_EMAIL + ADMIN_PASSWORD_HASH (owner chooses credentials),in_progress,R0,P0,DevOps
+E14-10,E14,Deployment & environments,Rollback runbook tested,in_progress,R0,P0,DevOps
 E15-01,E15,AuraDigital integration,'An AuraDigital product' header link and ecosystem switcher,done,R0,P0,Backend
 E15-02,E15,AuraDigital integration,Back to AuraDigital links,done,R0,P0,Backend
 E15-03,E15,AuraDigital integration,Patch instructions for AuraDigital products menu,done,R0,P0,Backend
@@ -151,14 +151,14 @@ E16-02,E16,Documentation,"Product spec, roadmap, architecture, decisions",done,R
 E16-03,E16,Documentation,"Security, privacy, testing, deployment, recovery docs",done,R0,P0,Product
 E16-04,E16,Documentation,Media manifest and licence register,done,R0,P0,Product
 E16-05,E16,Documentation,Progress report and changelog,done,R0,P0,Product
-E16-06,E16,Documentation,Keep docs in sync each release,todo,R0,P0,Product
+E16-06,E16,Documentation,Keep docs in sync each release,in_progress,R0,P0,Product
 E17-01,E17,Campaign engine,Campaigns as data (no code change for new campaigns),done,R0,P0,Backend
 E17-02,E17,Campaign engine,Milestones and progress computed only from published stories,done,R0,P0,Backend
 E17-03,E17,Campaign engine,Seed 100 Stories + 8 planned campaigns,done,R0,P0,Backend
 E17-04,E17,Campaign engine,Admin: create/edit campaign,todo,R0,P0,Backend
 E17-05,E17,Campaign engine,Campaign landing page theming from theme_json,todo,R0,P0,Backend
 E17-06,E17,Campaign engine,Campaign-specific application questions,todo,R0,P0,Backend
-E17-07,E17,Campaign engine,Campaign archive pages,todo,R0,P0,Backend
+E17-07,E17,Campaign engine,Campaign archive pages,in_progress,R0,P0,Backend
 E18-01,E18,Pilot operations — first 5 stories,"Pilot playbook: selection criteria, timeline, roles",todo,R1,P1,Campaign ops
 E18-02,E18,Pilot operations — first 5 stories,Recruit 5 Istanbul businesses (with explicit consent),todo,R1,P1,Campaign ops
 E18-03,E18,Pilot operations — first 5 stories,Recruit 5 creators across skill levels,todo,R1,P1,Campaign ops
@@ -170,50 +170,50 @@ E18-08,E18,Pilot operations — first 5 stories,Publish first verified story,tod
 E19-01,E19,Identity & accounts,Email magic-link sign-in,todo,R1,P1,Backend
 E19-02,E19,Identity & accounts,Google sign-in,todo,R1,P1,Backend
 E19-03,E19,Identity & accounts,OIDC with AuraDigital as identity provider,todo,R1,P1,Backend
-E19-04,E19,Identity & accounts,Email verification,todo,R1,P1,Backend
+E19-04,E19,Identity & accounts,Email verification,in_progress,R1,P1,Backend
 E19-05,E19,Identity & accounts,Account deletion and data export,todo,R1,P1,Backend
 E19-06,E19,Identity & accounts,Session management UI,todo,R1,P1,Backend
-E19-07,E19,Identity & accounts,Role-based authorization middleware (server-side),todo,R1,P1,Backend
+E19-07,E19,Identity & accounts,Role-based authorization middleware (server-side),in_progress,R1,P1,Backend
 E20-01,E20,Business workspace,Business onboarding from approved application,todo,R1,P1,Frontend
-E20-02,E20,Business workspace,Business profile editor,todo,R1,P1,Frontend
+E20-02,E20,Business workspace,Business profile editor,in_progress,R1,P1,Frontend
 E20-03,E20,Business workspace,Team members,todo,R1,P1,Frontend
-E20-04,E20,Business workspace,Brief builder,todo,R1,P1,Frontend
-E20-05,E20,Business workspace,Collaboration dashboard,todo,R1,P1,Frontend
+E20-04,E20,Business workspace,Brief builder,in_progress,R1,P1,Frontend
+E20-05,E20,Business workspace,Collaboration dashboard,in_progress,R1,P1,Frontend
 E20-06,E20,Business workspace,Approve brief facts,todo,R1,P1,Frontend
-E20-07,E20,Business workspace,Review and approve deliverables,todo,R1,P1,Frontend
+E20-07,E20,Business workspace,Review and approve deliverables,in_progress,R1,P1,Frontend
 E21-01,E21,Creator workspace,Creator onboarding from approved application,todo,R1,P1,Frontend
-E21-02,E21,Creator workspace,Creator profile and portfolio,todo,R1,P1,Frontend
-E21-03,E21,Creator workspace,Availability and equipment,todo,R1,P1,Frontend
-E21-04,E21,Creator workspace,Invitation inbox (accept / decline),todo,R1,P1,Frontend
-E21-05,E21,Creator workspace,Collaboration dashboard,todo,R1,P1,Frontend
+E21-02,E21,Creator workspace,Creator profile and portfolio,in_progress,R1,P1,Frontend
+E21-03,E21,Creator workspace,Availability and equipment,in_progress,R1,P1,Frontend
+E21-04,E21,Creator workspace,Invitation inbox (accept / decline),in_progress,R1,P1,Frontend
+E21-05,E21,Creator workspace,Collaboration dashboard,in_progress,R1,P1,Frontend
 E21-06,E21,Creator workspace,Deliverable upload,todo,R1,P1,Frontend
-E21-07,E21,Creator workspace,Credits on published stories,todo,R1,P1,Frontend
+E21-07,E21,Creator workspace,Credits on published stories,in_progress,R1,P1,Frontend
 E22-01,E22,Collaboration lifecycle,Pure state machine with roles and guards (24 states),done,R1,P1,Backend
 E22-02,E22,Collaboration lifecycle,Pause / dispute / cancel / resume semantics,done,R1,P1,Backend
 E22-03,E22,Collaboration lifecycle,Unit tests for every transition rule,done,R1,P1,Backend
-E22-04,E22,Collaboration lifecycle,Persist transitions with actor and reason,todo,R1,P1,Backend
-E22-05,E22,Collaboration lifecycle,Agreement acceptance by both parties,todo,R1,P1,Backend
-E22-06,E22,Collaboration lifecycle,Notifications on every transition,todo,R1,P1,Backend
+E22-04,E22,Collaboration lifecycle,Persist transitions with actor and reason,in_progress,R1,P1,Backend
+E22-05,E22,Collaboration lifecycle,Agreement acceptance by both parties,in_progress,R1,P1,Backend
+E22-06,E22,Collaboration lifecycle,Notifications on every transition,in_progress,R1,P1,Backend
 E22-07,E22,Collaboration lifecycle,Admin override with mandatory reason,todo,R1,P1,Backend
 E22-08,E22,Collaboration lifecycle,SLA timers and reminders,todo,R1,P1,Backend
 E23-01,E23,Matching,Admin manual matching UI,todo,R1,P1,Backend
-E23-02,E23,Matching,"Match scoring: location, language, skills, equipment, style",todo,R1,P1,Backend
-E23-03,E23,Matching,Never rank by follower count alone,todo,R1,P1,Backend
-E23-04,E23,Matching,Creator invitation flow,todo,R1,P1,Backend
+E23-02,E23,Matching,"Match scoring: location, language, skills, equipment, style",in_progress,R1,P1,Backend
+E23-03,E23,Matching,Never rank by follower count alone,in_progress,R1,P1,Backend
+E23-04,E23,Matching,Creator invitation flow,in_progress,R1,P1,Backend
 E23-05,E23,Matching,Fairness review of match distribution,todo,R1,P1,Backend
 E24-01,E24,Creator Kit — template engine,Deterministic engine covering all kit sections,done,R0,P0,AI
 E24-02,E24,Creator Kit — template engine,"Adapts to level, equipment, platform, duration, language",done,R0,P0,AI
 E24-03,E24,Creator Kit — template engine,Unverifiable facts left as [bracketed prompts],done,R0,P0,AI
 E24-04,E24,Creator Kit — template engine,Structural validation (validateKit),done,R0,P0,AI
 E24-05,E24,Creator Kit — template engine,Public Studio demo with rate limiting,done,R0,P0,AI
-E24-06,E24,Creator Kit — template engine,Localise kit output into TR/AR/FR,todo,R0,P0,AI
-E24-07,E24,Creator Kit — template engine,PDF export of kit,todo,R0,P0,AI
-E25-01,E25,Creator Kit — AI generation (Auri),Provider abstraction compatible with AuraDigital (Workers AI / external),todo,R2,P2,AI
+E24-06,E24,Creator Kit — template engine,Localise kit output into TR/AR/FR,in_progress,R0,P0,AI
+E24-07,E24,Creator Kit — template engine,PDF export of kit,in_progress,R0,P0,AI
+E25-01,E25,Creator Kit — AI generation (Auri),Provider abstraction compatible with AuraDigital (Workers AI / external),in_progress,R2,P2,AI
 E25-02,E25,Creator Kit — AI generation (Auri),Prompt versioning and stored prompt_version,todo,R2,P2,AI
-E25-03,E25,Creator Kit — AI generation (Auri),Schema-constrained output + validateKit + fallback to template,todo,R2,P2,AI
-E25-04,E25,Creator Kit — AI generation (Auri),Prompt-injection defences: business text treated as data,todo,R2,P2,AI
-E25-05,E25,Creator Kit — AI generation (Auri),Human approval before a kit version is usable,todo,R2,P2,AI
-E25-06,E25,Creator Kit — AI generation (Auri),Per-day cost caps and ai_usage logging,todo,R2,P2,AI
+E25-03,E25,Creator Kit — AI generation (Auri),Schema-constrained output + validateKit + fallback to template,in_progress,R2,P2,AI
+E25-04,E25,Creator Kit — AI generation (Auri),Prompt-injection defences: business text treated as data,in_progress,R2,P2,AI
+E25-05,E25,Creator Kit — AI generation (Auri),Human approval before a kit version is usable,in_progress,R2,P2,AI
+E25-06,E25,Creator Kit — AI generation (Auri),Per-day cost caps and ai_usage logging,in_progress,R2,P2,AI
 E25-07,E25,Creator Kit — AI generation (Auri),Evaluation set of 30 briefs with rubric,todo,R2,P2,AI
 E25-08,E25,Creator Kit — AI generation (Auri),Red-team review of hallucinated facts,todo,R2,P2,AI
 E26-01,E26,Filming mode,Scene-by-scene mobile UI,done,R0,P0,Frontend
@@ -227,29 +227,29 @@ E27-01,E27,Uploads & media storage,R2 bucket with private default,todo,R1,P1,Bac
 E27-02,E27,Uploads & media storage,Signed direct uploads with size/type limits,todo,R1,P1,Backend
 E27-03,E27,Uploads & media storage,Checksum verification,todo,R1,P1,Backend
 E27-04,E27,Uploads & media storage,Malware scanning strategy,todo,R1,P1,Backend
-E27-05,E27,Uploads & media storage,Media licence record required before public use,todo,R1,P1,Backend
+E27-05,E27,Uploads & media storage,Media licence record required before public use,in_progress,R1,P1,Backend
 E27-06,E27,Uploads & media storage,Thumbnail and proxy generation,todo,R1,P1,Backend
 E28-01,E28,Review & approvals,Timestamped review comments on video,todo,R1,P1,Backend
-E28-02,E28,Review & approvals,Revision rounds tracked against agreement,todo,R1,P1,Backend
-E28-03,E28,Review & approvals,Final approval by business,todo,R1,P1,Backend
+E28-02,E28,Review & approvals,Revision rounds tracked against agreement,in_progress,R1,P1,Backend
+E28-03,E28,Review & approvals,Final approval by business,in_progress,R1,P1,Backend
 E28-04,E28,Review & approvals,Rights approval by both parties,todo,R1,P1,Backend
-E28-05,E28,Review & approvals,Consent completeness check before publish,todo,R1,P1,Backend
-E29-01,E29,Publishing,Story publishing workflow (admin),todo,R1,P1,Backend
-E29-02,E29,Publishing,Story page with transcript and captions,todo,R1,P1,Backend
-E29-03,E29,Publishing,Sponsored disclosure on story,todo,R1,P1,Backend
-E29-04,E29,Publishing,Unpublish / takedown flow,todo,R1,P1,Backend
+E28-05,E28,Review & approvals,Consent completeness check before publish,in_progress,R1,P1,Backend
+E29-01,E29,Publishing,Story publishing workflow (admin),in_progress,R1,P1,Backend
+E29-02,E29,Publishing,Story page with transcript and captions,in_progress,R1,P1,Backend
+E29-03,E29,Publishing,Sponsored disclosure on story,in_progress,R1,P1,Backend
+E29-04,E29,Publishing,Unpublish / takedown flow,in_progress,R1,P1,Backend
 E29-05,E29,Publishing,Structured data (VideoObject),todo,R1,P1,Backend
-E29-06,E29,Publishing,Social share cards,todo,R1,P1,Backend
-E30-01,E30,Notifications,Transactional email templates in 4 languages,todo,R1,P1,Backend
+E29-06,E29,Publishing,Social share cards,in_progress,R1,P1,Backend
+E30-01,E30,Notifications,Transactional email templates in 4 languages,in_progress,R1,P1,Backend
 E30-02,E30,Notifications,Notification preferences,todo,R1,P1,Backend
-E30-03,E30,Notifications,In-app notifications,todo,R1,P1,Backend
+E30-03,E30,Notifications,In-app notifications,in_progress,R1,P1,Backend
 E30-04,E30,Notifications,Digest emails,todo,R1,P1,Backend
 E30-05,E30,Notifications,Bounce/complaint handling,todo,R1,P1,Backend
 E31-01,E31,Analytics & impact measurement,Privacy-friendly site analytics (no cross-site tracking),todo,R2,P2,Growth
 E31-02,E31,Analytics & impact measurement,"Story performance import (manual, source-labelled)",todo,R2,P2,Growth
 E31-03,E31,Analytics & impact measurement,Impact report per business,todo,R2,P2,Growth
-E31-04,E31,Analytics & impact measurement,Campaign dashboard with verified numbers only,todo,R2,P2,Growth
-E31-05,E31,Analytics & impact measurement,Views ≠ sales labelling everywhere,todo,R2,P2,Growth
+E31-04,E31,Analytics & impact measurement,Campaign dashboard with verified numbers only,in_progress,R2,P2,Growth
+E31-05,E31,Analytics & impact measurement,Views ≠ sales labelling everywhere,in_progress,R2,P2,Growth
 E32-01,E32,Privacy & compliance,KVKK (Türkiye) compliance review,todo,R1,P1,Legal/Privacy
 E32-02,E32,Privacy & compliance,GDPR review for EU users,todo,R1,P1,Legal/Privacy
 E32-03,E32,Privacy & compliance,Records of processing,todo,R1,P1,Legal/Privacy
@@ -261,18 +261,18 @@ E33-01,E33,Accessibility,"Skip link, landmarks, labelled sections",done,R0,P0,QA
 E33-02,E33,Accessibility,Keyboard-accessible tabs and dialogs,done,R0,P0,QA
 E33-03,E33,Accessibility,Captions for vision film,done,R0,P0,QA
 E33-04,E33,Accessibility,Reduced-motion support,done,R0,P0,QA
-E33-05,E33,Accessibility,"Screen-reader test pass (VoiceOver, TalkBack, NVDA)",todo,R0,P0,QA
-E33-06,E33,Accessibility,WCAG 2.2 AA audit report,todo,R0,P0,QA
+E33-05,E33,Accessibility,"Screen-reader test pass (VoiceOver, TalkBack, NVDA)",blocked,R0,P0,QA
+E33-06,E33,Accessibility,WCAG 2.2 AA audit report,in_progress,R0,P0,QA
 E34-01,E34,Performance,Immutable caching for fonts and media,done,R0,P0,Frontend
 E34-02,E34,Performance,Lazy-loaded imagery; hero video respects saveData,done,R0,P0,Frontend
-E34-03,E34,Performance,Font subsetting per locale,todo,R0,P0,Frontend
+E34-03,E34,Performance,Font subsetting per locale,in_progress,R0,P0,Frontend
 E34-04,E34,Performance,Core Web Vitals monitoring,todo,R0,P0,Frontend
 E34-05,E34,Performance,Image CDN resizing,todo,R0,P0,Frontend
 E35-01,E35,SEO,"Canonical, hreflang, sitemap with alternates",done,R0,P0,Growth
 E35-02,E35,SEO,Open Graph tags and image,done,R0,P0,Growth
 E35-03,E35,SEO,JSON-LD organization,done,R0,P0,Growth
-E35-04,E35,SEO,Search Console verification (production only),todo,R0,P0,Growth
-E35-05,E35,SEO,Per-story metadata,todo,R0,P0,Growth
+E35-04,E35,SEO,Search Console verification (production only),blocked,R0,P0,Growth
+E35-05,E35,SEO,Per-story metadata,in_progress,R0,P0,Growth
 E36-01,E36,Academy,Curriculum outline: smartphone storytelling,todo,R3,P3,Product
 E36-02,E36,Academy,Lesson player,todo,R3,P3,Product
 E36-03,E36,Academy,Progress tracking,todo,R3,P3,Product
@@ -315,27 +315,27 @@ E43-02,E43,Expansion,Tunisia market study,todo,R4,P3,Product
 E43-03,E43,Expansion,Middle East market study,todo,R4,P3,Product
 E43-04,E43,Expansion,Europe market study,todo,R4,P3,Product
 E43-05,E43,Expansion,Multi-region data residency review,todo,R4,P3,Product
-E44-01,E44,Observability,Structured logging without PII,todo,R1,P1,DevOps
+E44-01,E44,Observability,Structured logging without PII,in_progress,R1,P1,DevOps
 E44-02,E44,Observability,Error tracking,todo,R1,P1,DevOps
 E44-03,E44,Observability,Audit log retention policy,todo,R1,P1,DevOps
 E44-04,E44,Observability,Admin activity alerts,todo,R1,P1,DevOps
 E45-01,E45,Cost management,Monthly cost dashboard,todo,R1,P1,DevOps
-E45-02,E45,Cost management,AI spend caps,todo,R1,P1,DevOps
+E45-02,E45,Cost management,AI spend caps,in_progress,R1,P1,DevOps
 E45-03,E45,Cost management,Media storage lifecycle rules,todo,R1,P1,DevOps
 E45-04,E45,Cost management,Budget alerts,todo,R1,P1,DevOps
 E46-01,E46,Mobile experience,PWA installability,todo,R2,P2,Frontend
 E46-02,E46,Mobile experience,Camera capture integration,todo,R2,P2,Frontend
 E46-03,E46,Mobile experience,Push notifications (opt-in),todo,R2,P2,Frontend
-E47-01,E47,Admin R1+ modules,Businesses module,todo,R1,P1,Backend
-E47-02,E47,Admin R1+ modules,Creators module,todo,R1,P1,Backend
-E47-03,E47,Admin R1+ modules,Collaborations module,todo,R1,P1,Backend
-E47-04,E47,Admin R1+ modules,Stories module,todo,R1,P1,Backend
-E47-05,E47,Admin R1+ modules,Media rights module,todo,R1,P1,Backend
+E47-01,E47,Admin R1+ modules,Businesses module,in_progress,R1,P1,Backend
+E47-02,E47,Admin R1+ modules,Creators module,in_progress,R1,P1,Backend
+E47-03,E47,Admin R1+ modules,Collaborations module,in_progress,R1,P1,Backend
+E47-04,E47,Admin R1+ modules,Stories module,in_progress,R1,P1,Backend
+E47-05,E47,Admin R1+ modules,Media rights module,in_progress,R1,P1,Backend
 E47-06,E47,Admin R1+ modules,Feature flags UI,todo,R1,P1,Backend
 E48-01,E48,Quality of content,Story quality checklist,todo,R1,P1,Campaign ops
 E48-02,E48,Quality of content,Editorial review rota,todo,R1,P1,Campaign ops
 E48-03,E48,Quality of content,Fact-check with business before publish,todo,R1,P1,Campaign ops
-E48-04,E48,Quality of content,Accessibility check of every published video (captions),todo,R1,P1,Campaign ops
+E48-04,E48,Quality of content,Accessibility check of every published video (captions),in_progress,R1,P1,Campaign ops
 E49-01,E49,Founder & brand assets,Founder-approved bio and photo,blocked,R0,P0,Founder
 E49-02,E49,Founder & brand assets,Confirm public contact email and social handles,blocked,R0,P0,Founder
 E49-03,E49,Founder & brand assets,Decide on legal entity shown in footer/terms,blocked,R0,P0,Founder

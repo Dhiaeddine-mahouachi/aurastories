@@ -72,7 +72,10 @@ export async function searchStories(env: Env, params: URLSearchParams) {
   const stories = (await env.DB.prepare("SELECT "+storyColumns+" FROM stories WHERE " + clause + " ORDER BY published_at DESC, id DESC LIMIT ? OFFSET ?")
     .bind(...args, archivePageSize, (page - 1) * archivePageSize).all<StoryRow>()).results;
   const values = (result: D1Result) => result.results.map(r => String((r as {value: string}).value));
-  return { ...filters, page, pages, total, stories, cities: values(allCities!), categories: values(allCategories!) };
+  // Campaign records are already public editorial data; member briefs and creator profiles are never searched here.
+  const campaigns=filters.q&&!filters.city&&!filters.category?
+    (await env.DB.prepare("SELECT id,name,tagline,status,region,milestones_json,target_stories,sort_order FROM campaigns WHERE status<>'archived' AND instr(lower(coalesce(name,'')||' '||coalesce(tagline,'')||' '||coalesce(region,'')),lower(?))>0 ORDER BY sort_order,name LIMIT 12").bind(filters.q).all<CampaignRow>()).results:[];
+  return { ...filters, page, pages, total, stories, campaigns, cities: values(allCities!), categories: values(allCategories!) };
 }
 export type ArchiveResults = Awaited<ReturnType<typeof searchStories>>;
 

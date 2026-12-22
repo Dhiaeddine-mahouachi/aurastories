@@ -1,0 +1,28 @@
+import {DatabaseSync} from "node:sqlite";
+import {readFileSync,readdirSync} from "node:fs";
+import {expect,it} from "vitest";
+import {eventAccess} from "../../src/workspace-insights";
+it("delivers events exactly to scoped recipients, preserving message privacy and hiding expired invitation access",()=>{
+ const d=new DatabaseSync(":memory:");
+ for(const f of readdirSync("migrations").filter(f=>f.endsWith(".sql")).sort())d.exec(readFileSync("migrations/"+f,"utf8"));
+ d.exec(`INSERT INTO users(id,email) VALUES('b','b@test.example'),('c','c@test.example'),('x','x@test.example');
+ INSERT INTO members(id,digest,role,profile,review) VALUES('b','x','business','{}','approved'),('c','x','creator','{}','approved'),('x','x','creator','{}','approved');
+ INSERT INTO briefs(id,owner,details,due,status) VALUES('project','b','{"title":"Test only"}','2030-12-01','published');
+ INSERT INTO invitations(brief,creator) VALUES('project','c');`);
+ const list=(uid)=>d.prepare("SELECT kind FROM workspace_events e WHERE e.member=? AND "+eventAccess()+" ORDER BY id").all(uid).map(r=>r.kind);
+ expect(list("c")).toEqual(["invite"]);expect(list("x")).toEqual([]);
+ d.exec("INSERT INTO bids(brief,creator,proposal,quote) VALUES('project','c','private',100)");
+ expect(list("b")).toEqual(["proposal"]);
+ d.exec("UPDATE bids SET result='accepted' WHERE brief='project' AND creator='c'");
+ expect(list("c")).toEqual(["invite","accepted"]);
+ d.exec("INSERT INTO project_notes(brief,author,kind,body) VALUES('project','c','message','PRIVATE BODY')");
+ expect(list("b")).toEqual(["proposal","message"]);
+ expect(JSON.stringify(d.prepare("SELECT * FROM workspace_events").all())).not.toContain("PRIVATE BODY");
+ const high=d.prepare("SELECT max(id) n FROM workspace_events WHERE member='b'").get().n;
+ d.prepare("UPDATE workspace_events AS e SET read_at=datetime('now') WHERE e.member=? AND e.id<=? AND e.read_at IS NULL AND "+eventAccess()+" AND EXISTS(SELECT 1 FROM workspace_events a WHERE a.member=e.member AND a.id=?)").run("b",high,high);
+ d.exec("INSERT INTO project_notes(brief,author,kind,body) VALUES('project','c','message','new')");
+ expect(d.prepare("SELECT count(*) n FROM workspace_events WHERE member='b' AND read_at IS NULL").get().n).toBe(1);
+ d.exec("INSERT INTO briefs(id,owner,details,due,status) VALUES('other','b','{}','2030-12-01','published'); INSERT INTO invitations(brief,creator) VALUES('other','x'); UPDATE briefs SET status='closed' WHERE id='other'");
+ expect(list("x")).toEqual([]);
+ d.close();
+});

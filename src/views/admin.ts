@@ -95,7 +95,7 @@ export function applicationsList(a: AdminCtx, rows: AppRow[], f: { type: string;
   <nav class="pager" aria-label="Pages">${f.page > 1 ? html`<a href="${qs({ page: f.page - 1 })}">← Prev</a>` : ""}<span>Page ${f.page} / ${pages}</span>${f.page < pages ? html`<a href="${qs({ page: f.page + 1 })}">Next →</a>` : ""}</nav>`);
 }
 
-export function applicationDetail(a: AdminCtx, r: AppRow, notes: { author: string; body: string; created_at: string }[], history: { at: string; actor: string; action: string; detail_json: string }[], flash = ""): string {
+export function applicationDetail(a: AdminCtx, r: AppRow, notes: { author: string; body: string; created_at: string }[], history: { at: string; actor: string; action: string; detail_json: string }[], flash = "",similar:{id:string;ref:string;status:string}[]=[]): string {
   let payload: Record<string, unknown> = {};
   try { payload = JSON.parse(r.payload_json || "{}"); } catch { /* ignore */ }
   const next = applicationNext(r.status as ApplicationStatus);
@@ -105,7 +105,7 @@ export function applicationDetail(a: AdminCtx, r: AppRow, notes: { author: strin
     if (/^https?:\/\//.test(s)) return html`<a href="${s}" rel="noopener noreferrer nofollow" target="_blank">${s}</a>`;
     return html`${s}`;
   };
-  return adminShell(a, r.ref, html`<header class="adm-head"><p><a href="/admin/applications">← Applications</a></p><h1>${r.display_name} <small>${r.ref}</small></h1><p>${r.type} · ${pill(r.status)} · received ${r.created_at} · locale ${r.locale}</p></header>
+  return adminShell(a, r.ref, html`${similar.length?html`<section class="panel"><h2>Possible repeat applications</h2><p>Same email, application type and campaign. Review before deciding; this is not proof of abuse.</p><ul>${similar.map(x=>html`<li><a href="/admin/applications/${x.id}">${x.ref}</a> · ${x.status}</li>`)}</ul></section>`:""}<header class="adm-head"><p><a href="/admin/applications">← Applications</a></p><h1>${r.display_name} <small>${r.ref}</small></h1><p>${r.type} · ${pill(r.status)} · received ${r.created_at} · locale ${r.locale}</p></header>
   ${flash ? html`<p class="flash" role="status">${flash}</p>` : ""}
   <div class="detail">
     <section class="panel"><h2>Application</h2><dl class="dl">

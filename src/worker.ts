@@ -98,7 +98,7 @@ async function route(req: Request, env: Env, nonce: string, execution: Execution
   // --- API ---
   if (path.startsWith("/api/")) {
     if (path === "/api/health") {
-      const db = await env.DB.prepare("SELECT c.id,m.review,p.revision,n.kind,d.creator,i.brief,v.revision,sp.plan_json,sc.scene_json,cc.id,ci.creator,pd.revision,ps.id,pr.last_note,st.editorial_revision FROM campaigns c LEFT JOIN members m ON 0 LEFT JOIN story_previews p ON 0 LEFT JOIN project_notes n ON 0 LEFT JOIN creator_directory d ON 0 LEFT JOIN invitations i ON 0 LEFT JOIN story_versions v ON 0 LEFT JOIN studio_plans sp ON 0 LEFT JOIN scene_previews sc ON 0 LEFT JOIN creator_collections cc ON 0 LEFT JOIN creator_collection_items ci ON 0 LEFT JOIN profile_drafts pd ON 0 LEFT JOIN portfolio_stills ps ON 0 LEFT JOIN project_reads pr ON 0 LEFT JOIN stories st ON 0 LIMIT 1").first().then(row => row ? "ok" : "error", () => "error");
+      const db = await env.DB.prepare("SELECT c.id,m.review,p.revision,n.kind,d.creator,i.brief,v.revision,sp.plan_json,sc.scene_json,cc.id,ci.creator,pd.revision,ps.id,pr.last_note,st.editorial_revision,st.reel_creator,cv.scope,sch.revision,we.kind FROM campaigns c LEFT JOIN members m ON 0 LEFT JOIN story_previews p ON 0 LEFT JOIN project_notes n ON 0 LEFT JOIN creator_directory d ON 0 LEFT JOIN invitations i ON 0 LEFT JOIN story_versions v ON 0 LEFT JOIN studio_plans sp ON 0 LEFT JOIN scene_previews sc ON 0 LEFT JOIN creator_collections cc ON 0 LEFT JOIN creator_collection_items ci ON 0 LEFT JOIN profile_drafts pd ON 0 LEFT JOIN portfolio_stills ps ON 0 LEFT JOIN project_reads pr ON 0 LEFT JOIN stories st ON 0 LEFT JOIN creator_covers cv ON 0 LEFT JOIN project_schedule sch ON 0 LEFT JOIN workspace_events we ON 0 LIMIT 1").first().then(row => row ? "ok" : "error", () => "error");
       return json({ ok: db === "ok", service: "aurastories", env: env.APP_ENV, build: BUILD, db }, db === "ok" ? 200 : 503);
     }
     if (path === "/api/campaigns/100-stories/stats" && req.method === "GET") {
@@ -124,6 +124,7 @@ async function route(req: Request, env: Env, nonce: string, execution: Execution
   // --- Admin ---
   if (path === "/admin" || path.startsWith("/admin/")) return handleAdmin(req, env, nonce);
 
+  if (path === "/.well-known/security.txt" && ["GET","HEAD"].includes(req.method)) return new Response(req.method==="HEAD"?null:"Contact: https://aurastories.work/contact\nExpires: 2027-12-21T00:00:00Z\nPreferred-Languages: en, ar, tr, fr\nCanonical: https://aurastories.work/.well-known/security.txt\n",{headers:{"content-type":"text/plain; charset=utf-8","cache-control":"public, max-age=3600"}});
   if (path === "/robots.txt") return robots(env);
   if (path === "/sitemap.xml") return sitemap(env);
   if (path === "/healthz") return new Response("ok");
