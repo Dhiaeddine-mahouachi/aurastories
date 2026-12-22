@@ -24,7 +24,7 @@ const click = async (p, op) => {
   await p.click('button[value="' + op + '"]:visible');
   await p.waitForLoadState();
   assert.equal(
-    await p.locator(".market [role=alert]").count(),
+    await p.locator(".market [role=alert], .adm-main [role=alert]").count(),
     0,
     await p.locator("body").innerText(),
   );

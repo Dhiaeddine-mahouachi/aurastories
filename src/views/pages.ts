@@ -211,7 +211,7 @@ export function explorePage(c: PageCtx, r: ArchiveResults): string {
   const select = (name: string, label: string, values: string[], value: string) => html`<label>${label}<select name="${name}"><option value="">${t.all}</option>${[...new Set([...values, ...(value ? [value] : [])])].map(v => html`<option value="${v}"${v === value ? raw(" selected") : ""}>${v}</option>`)}</select></label>`;
   return layout(c, {
     title: c.t.nav.stories, description: c.t.home.storiesTitle,
-    body: html`<div class="archive">${pageHead(c, c.t.home.storiesEyebrow, c.t.nav.stories, t.intro, picture("still-interview"))}
+    body: html`<div class="archive">${pageHead(c, c.t.home.storiesEyebrow, c.t.nav.stories, t.intro, ambientVideo("montage-business",{className:"ph-video",label:""}))}
     ${section("ch-obsidian", html`<form class="archive-search" method="get" action="${href(c,"/explore")}" role="search">
       <label>${t.search}<input type="search" name="q" maxlength="100" value="${r.q}" placeholder="${t.placeholder}" /></label>
       ${select("city", t.city, r.cities, r.city)}${select("category", t.category, r.categories, r.category)}
@@ -219,7 +219,9 @@ export function explorePage(c: PageCtx, r: ArchiveResults): string {
     </form><p class="archive-count" aria-live="polite">${r.total.toLocaleString(c.locale)} · ${t.results}</p>
     ${r.stories.length ? html`<ul class="archive-grid" role="list">${r.stories.map(s => html`<li><a href="${href(c, `/stories/${s.slug}`)}"><div class="archive-meta">${[s.city, s.category].filter(Boolean).join(" · ")} ${s.duration_sec ? " / " + Math.floor(s.duration_sec / 60) + ":" + String(s.duration_sec % 60).padStart(2,"0") : ""}</div><h2>${s.title}</h2>${s.summary ? html`<p>${s.summary}</p>` : ""}<p>${[s.business_name,s.creator_credit].filter(Boolean).join(" · ")}</p><span>${t.watch} ${icon.arrow}</span></a></li>`)}</ul>
     ${r.pages > 1 ? html`<nav class="archive-pagination" aria-label="${t.results}">${r.page > 1 ? html`<a class="btn btn-ghost-light" href="${pageUrl(r.page-1)}">${t.previous}</a>` : ""}<span>${r.page} / ${r.pages}</span>${r.page < r.pages ? html`<a class="btn btn-ghost-light" href="${pageUrl(r.page+1)}">${t.next}</a>` : ""}</nav>` : ""}`
-    : html`<p class="lede">${filtered ? t.noMatch : c.t.home.storiesEmpty}</p><div class="archive-paths">${[["still-potter",c.t.nav.businesses,"/businesses"],["still-filmmaker",c.t.nav.creators,"/creators"],["still-editor",c.t.nav.studio,"/studio"]].map(([img,label,target])=>html`<a href="${href(c,target!)}">${picture(img!,{altOverride:""})}<span>${label} ${icon.arrow}</span></a>`)}</div>${cta(c,"/apply/business",c.t.home.storiesCta)}`}`)}
+    : html`<p class="lede">${filtered ? t.noMatch : c.t.home.storiesEmpty}</p>
+    ${!filtered&&r.total===0?html`<section class="pilot-preview" aria-labelledby="pilot-preview-title"><header><h2 id="pilot-preview-title" class="h-lg">${t.pilotHeading}</h2><p class="pilot-note">${t.pilotNote}</p></header><div class="pilot-slate">${[["still-potter",t.pilotCeramics],["still-baker",t.pilotBakery],["still-filmmaker",t.pilotLens]].map(([asset,title])=>html`<figure>${picture(asset!,{altOverride:""})}<figcaption>${title}</figcaption></figure>`)}</div></section>`:""}
+    <nav class="archive-actions" aria-label="${c.t.nav.stories}">${[[c.t.nav.businesses,"/businesses"],[c.t.nav.creators,"/creators"],[c.t.nav.studio,"/studio"]].map(([label,target])=>html`<a href="${href(c,target!)}">${label} ${icon.arrow}</a>`)}</nav>${cta(c,"/apply/business",c.t.home.storiesCta)}`}`)}
     </div>`,
   });
 }

@@ -180,6 +180,30 @@ await test("admin login → review application → status change is audited; CSR
   await p.screenshot({ path: `${SHOTS}/admin-application-detail.png`, fullPage: true });
   await p.goto(BASE + "/admin/audit");
   assert((await p.textContent("body")).includes("application.status"), "audit entry");
+  await p.goto(BASE + "/admin/audit?event=application.status");
+  assert(await p.locator(".event-label").count(), "filtered event present");
+  assert((await p.locator(".event-code").allTextContents()).every(x=>x==="application.status"),"event filter");
+  await p.goto(BASE + "/admin/audit?event=no-such-event");
+  assert(await p.locator(".empty").isVisible(),"audit empty state");
+  await p.goto(BASE + "/admin/applications?q=no-such-application");
+  assert(await p.getByRole("button",{name:"Export CSV"}).isDisabled(),"empty export disabled");
+  eq(await p.locator(".pager").count(),0,"no empty pagination");
+  await p.goto(BASE + "/admin");
+  eq(await p.locator(".pipeline li").count(),5,"five pipeline stages");
+  await p.screenshot({path:`${SHOTS}/admin-control-center.png`,fullPage:true});
+  await p.goto(BASE + "/admin/market");
+  assert(await p.locator('.adm-side a[href="/admin/market"][aria-current="page"]').isVisible(),"marketplace stays in admin shell");
+  eq(await p.locator(".site-header").count(),0,"public header absent");
+  await p.screenshot({path:`${SHOTS}/admin-marketplace.png`,fullPage:true});
+  await p.setViewportSize({width:390,height:844});
+  for(const route of ["/admin","/admin/market","/admin/audit"]){
+    await p.goto(BASE+route);
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"admin mobile overflow "+route);
+  }
+  assert(await p.locator(".admin-navigation").evaluate(el=>!el.open),"compact menu initially closed");
+  assert(await p.locator(".audit-table tbody tr").first().evaluate(el=>getComputedStyle(el).display==="grid"),"mobile audit card layout");
+  await p.screenshot({path:`${SHOTS}/admin-audit-mobile.png`,fullPage:true});
+  await p.setViewportSize({width:1360,height:900});
   for (const route of ["businesses","creators","collaborations","stories","media","ai","payments","analytics","moderation","settings"]) {
     const path = "/admin/"+route;
     const response = await p.goto(BASE+path);
@@ -191,6 +215,23 @@ await test("admin login → review application → status change is audited; CSR
 });
 
 console.log("\nBrowser journeys");
+await test("empty archive shows clearly disclosed illustrative pilot references in each locale",async()=>{
+  const ctx=await browser.newContext({viewport:{width:1360,height:900},reducedMotion:"reduce"});
+  const p=await ctx.newPage();watch(p,"pilot archive");
+  for(const lang of ["","/tr","/ar","/fr"]){
+    await p.goto(BASE+lang+"/explore");
+    eq(await p.locator(".pilot-slate figure").count(),3,"three references "+lang);
+    assert(await p.locator(".pilot-note").isVisible(),"illustrative disclosure "+lang);
+    eq(await p.locator(".archive-grid").count(),0,"no fabricated stories");
+  }
+  await p.goto(BASE+"/explore");
+  await p.screenshot({path:`${SHOTS}/archive-pilot.png`,fullPage:true});
+  await p.setViewportSize({width:390,height:844});
+  await p.goto(BASE+"/ar/explore");
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Arabic archive mobile overflow");
+  await p.screenshot({path:`${SHOTS}/archive-ar-mobile.png`,fullPage:true});
+  await ctx.close();
+});
 await test("homepage desktop: 12 chapters, hero video, no console errors", async () => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
   const p = await ctx.newPage(); watch(p, "home");

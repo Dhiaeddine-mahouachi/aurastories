@@ -487,10 +487,10 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
       </article>`;
     })
     .filter(Boolean);
-  return html`<div class="workspace-shell"><details open class="workspace-sidebar" data-workspace-menu><summary>${w.menu}</summary><nav aria-label="${w.menu}">
+  return html`<div class="workspace-shell">${admin?html`<nav class="workspace-nav" aria-label="Marketplace sections"><a href="#verification">Verification</a><a href="#campaigns">Campaigns</a><a href="#deadlines">Deadlines</a><a href="#workspace-metrics">Metrics</a></nav>`:html`<details open class="workspace-sidebar" data-workspace-menu><summary>${w.menu}</summary><nav aria-label="${w.menu}">
     ${admin ? html`<a href="#verification">Verification</a>` : ""}<a href="#campaigns">${ui.projects}</a>
     ${owner ? html`<a href="#directory">${ui.directory}</a>` : ""}<a href="#deadlines">${ui.deadlines}</a><a href="#workspace-metrics">${w.metrics}</a>
-    ${!admin ? html`<a href="#activity">${ui.activity}</a><a href="#inbox">${w.inbox}${totalUnread?html` <strong>${totalUnread.toLocaleString(locale)}</strong>`:""}</a>` : ""}</nav></details><div class="workspace-main">
+    ${!admin ? html`<a href="#activity">${ui.activity}</a><a href="#inbox">${w.inbox}${totalUnread?html` <strong>${totalUnread.toLocaleString(locale)}</strong>`:""}</a>` : ""}</nav></details>`}<div class="workspace-main">
     ${!admin?html`<p class="workspace-welcome">${owner?w.businessWelcome:w.creatorWelcome}</p>`:""}${overview}
     ${owner ? html`<section id="directory"><h2>${ui.directory}</h2><a class="btn btn-accent" href="${localePath(locale,"/creator-discovery")}">${ui.directory} →</a>
       <form method="get" action="${dashboardPath}#directory"><label>${ui.creatorSearch}<input name="creatorQuery" maxlength="100" value="${creatorQuery}" /></label><button class="btn btn-accent">${ui.search}</button><a href="${dashboardPath}#directory">${ui.clear}</a></form>
@@ -498,8 +498,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
       <div class="creator-grid">${visibleDirectory.map(person=>{const p=JSON.parse(person.profile!) as Row;return html`<section><h3>${p.name}</h3><p>${p.city} · ${p.niche}</p><p>${p.bio}</p><a href="${p.portfolio}" target="_blank" rel="noreferrer">Portfolio</a></section>`})}</div>
       ${!visibleDirectory.length ? html`<p>${ui.noCreators}</p>` : ""}</section>` : ""}
     ${admin
-        ? html`<a href="/admin">Control center</a>
-            <p>
+        ? html`<p>
               ${members.length} accounts · ${briefs.length} campaigns ·
               ${bids.length} proposals ·
               ${briefs.filter((b) => b.status === "completed").length} completed

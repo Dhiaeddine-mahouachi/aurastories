@@ -152,6 +152,7 @@ ${noindex ? raw('<meta name="robots" content="noindex, nofollow">') : ""}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/design-tokens.css?v=__BUILD__">
 <link rel="stylesheet" href="/assets/aura.css?v=__BUILD__">
 ${o.jsonLd ? html`<script type="application/ld+json" nonce="${c.nonce}">${o.jsonLd}</script>` : ""}
 </head>

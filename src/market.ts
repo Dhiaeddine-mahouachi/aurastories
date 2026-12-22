@@ -11,6 +11,7 @@ import { creatorDiscovery, directoryAction } from "./directory";
 import type { Env } from "./env";
 import { html, type SafeHtml } from "./lib/html";
 import { ctx, layout } from "./views/layout";
+import { adminShell } from "./views/admin";
 import { ApiError } from "./lib/http";
 import {
   hashPassword,
@@ -277,10 +278,8 @@ export async function marketplace(
         processMarketMail(env, execution);
         return go(path);
       }
-      return page(
-        "Marketplace",
-        html`${readiness(env)}${await board(env, { id: a.email, role: "admin" }, url, a.csrf)}`,
-      );
+      const content=html`<header class="adm-head"><h1>Marketplace</h1><p>Review participant profiles, campaign submissions, delivery and payment records.</p></header><div class="adm-market">${readiness(env)}${await board(env, { id: a.email, role: "admin" }, url, a.csrf)}</div>`;
+      return new Response(adminShell({email:a.email,csrf:a.csrf,path,nonce},"Marketplace",content).replaceAll("__BUILD__",BUILD),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"private, no-store","referrer-policy":"same-origin"}});
     }
     const m = await currentMember(env,token);
     if (!m) {
@@ -374,6 +373,10 @@ export async function marketplace(
         }`,
     );
   } catch (e) {
+    if(e instanceof ApiError && admin){
+      const a=await currentAdmin(req,env);
+      if(a)return new Response(adminShell({email:a.email,csrf:a.csrf,path,nonce},"Marketplace",html`<header class="adm-head"><h1>Marketplace</h1></header><p class="alert" role="alert">${e.message}</p><a href="/admin/market">Return to marketplace</a>`).replaceAll("__BUILD__",BUILD),{status:e.status,headers:{"content-type":"text/html; charset=utf-8","cache-control":"private, no-store","referrer-policy":"same-origin"}});
+    }
     if (e instanceof ApiError)
       return page(
         "Please check",

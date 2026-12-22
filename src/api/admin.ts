@@ -165,9 +165,17 @@ export async function handleAdmin(req: Request, env: Env, nonce: string): Promis
   }
 
   if (path === "/admin/audit") {
-    const p = Math.max(1, Math.min(10_000, Number(url.searchParams.get("page")) || 1));
-    const rows = (await env.DB.prepare("SELECT at, actor, action, entity_type, entity_id, detail_json FROM audit_log ORDER BY id DESC LIMIT 100 OFFSET ?").bind((p - 1) * 100).all()).results as Parameters<typeof V.auditView>[1];
-    return page(V.auditView(a, rows, p));
+    const get = (key:string) => (url.searchParams.get(key)||"").trim().slice(0,100);
+    const date = (key:string) => { const v=get(key); return /^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v?v:""; };
+    const f:V.AuditFilters = {q:get("q"),actor:get("actor"),event:get("event"),from:date("from"),to:date("to"),page:Math.max(1,Math.min(10_000,Math.floor(Number(get("page"))||1)))};
+    const where:string[]=[], binds:string[]=[];
+    if(f.q){where.push("(instr(lower(actor),lower(?))>0 OR instr(lower(action),lower(?))>0 OR instr(lower(coalesce(entity_id,'')),lower(?))>0 OR instr(lower(coalesce(entity_type,'')),lower(?))>0)");binds.push(f.q,f.q,f.q,f.q);}
+    if(f.actor){where.push("instr(lower(actor),lower(?))>0");binds.push(f.actor);}
+    if(f.event){where.push("instr(lower(action),lower(?))>0");binds.push(f.event);}
+    if(f.from){where.push("date(at)>=?");binds.push(f.from);}
+    if(f.to){where.push("date(at)<=?");binds.push(f.to);}
+    const rows = (await env.DB.prepare("SELECT at, actor, action, entity_type, entity_id, detail_json FROM audit_log "+(where.length?"WHERE "+where.join(" AND "):"")+" ORDER BY id DESC LIMIT 101 OFFSET ?").bind(...binds,(f.page-1)*100).all()).results as Parameters<typeof V.auditView>[1];
+    return page(V.auditView(a, rows.slice(0,100), f, rows.length>100));
   }
 
   const exp=path.match(/^\/admin\/(businesses|creators)\/export\.csv$/);

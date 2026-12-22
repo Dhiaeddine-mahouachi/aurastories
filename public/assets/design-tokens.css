@@ -1,0 +1,16 @@
+/* Shared cinematic palette — public editorial canvas and admin workspace. */
+:root {
+  --as-obsidian: #090909;
+  --as-surface: #131210;
+  --as-elevated: #1C1916;
+  --as-hover: #27221D;
+  --as-amber: #E8A65D;
+  --as-amber-bright: #FFC88A;
+  --as-ivory: #F5F1E8;
+  --as-paper: #ECE6D8;
+  --as-muted-dark: #C9BFB1;
+  --as-success: #2F6B45;
+  --as-danger: #A3261A;
+  --as-glow: rgba(232,166,93,.14);
+  --as-radius: 6px;
+}

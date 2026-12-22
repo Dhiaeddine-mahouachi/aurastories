@@ -68,10 +68,20 @@ export async function operations(env: Env, path: string, params=new URLSearchPar
       await table("Outstanding decisions",["Queue","Count"],"SELECT 'Complete profiles awaiting review',count(*) FROM members WHERE review='pending' AND profile IS NOT NULL UNION ALL SELECT 'Campaigns awaiting approval',count(*) FROM briefs WHERE status='pending' UNION ALL SELECT 'New applications',count(*) FROM applications WHERE status='new'"),profiles,campaigns]};
   }
   const provider=storyProvider(env);
+  const dbStart=performance.now();
   const db = await env.DB.prepare("SELECT 1 AS ready").first<{ready:number}>();
+  const dbMs=Math.max(0,Math.round(performance.now()-dbStart));
+  const checked=new Date().toISOString().slice(0,19).replace("T"," ")+" UTC";
   const ai=await table("AI evidence",["Last successful request (UTC)"],"SELECT max(at) FROM ai_usage WHERE provider=? AND outcome='ok'",[provider?.name||""]);
   const mail=await table("Mail evidence",["Last accepted proposal email (UTC)"],"SELECT datetime(max(sent),'unixepoch') FROM market_mail");
   return {title:"Platform health",description:"Current configuration and notification queue. Configured credentials do not prove successful delivery; no secret values are shown.",links:[{label:"AI usage",href:"/admin/ai"},{label:"Audit log",href:"/admin/audit"}],tables:[
+    {title:"Service checks",columns:["Service","Status","Latency","Last check / evidence"],detail:"Only the database runs a live readiness query. AI and email use stored evidence; no external provider calls or mail are triggered by refreshing this page.",rows:[
+      ["Database",db?.ready===1?"Reachable":"Unavailable",dbMs+" ms",checked],
+      ["Static media",env.ASSETS?"Configured; unverified":"Missing binding","—","Binding inspection: "+checked],
+      ["Auri AI",env.STORY_AI==="enabled"&&provider?.ready?(ai.rows[0]?.[0]?"Recorded success":"Configured; unverified"):"Disabled or missing binding","—",ai.rows[0]?.[0]||"No recorded success"],
+      ["Email",mailEnabled(env)?(mail.rows[0]?.[0]?"Provider accepted":"Configured; unverified"):"Disabled or missing key","—",mail.rows[0]?.[0]||"No recorded proposal acceptance"],
+      ["Admin authentication",env.ADMIN_EMAIL&&env.ADMIN_PASSWORD_HASH?"Configured":"Missing configuration","—","Configuration inspection: "+checked]
+    ]},
     {title:"Runtime",columns:["Component","Status"],rows:[["Build",BUILD],["Environment",env.APP_ENV],["D1",db?.ready===1?"Reachable":"Unavailable"],["Workers AI / story provider",provider?.label||"Unknown"],["AI generation",env.STORY_AI==="enabled"&&provider?.ready?(ai.rows[0]?.[0]?"Configured; last success "+ai.rows[0]?.[0]+" UTC":"Configured; unverified"):"Disabled or missing binding"],["Resend",mailEnabled(env)?(mail.rows[0]?.[0]?"Configured; last proposal accepted "+mail.rows[0]?.[0]+" UTC":"Configured; unverified"):"Disabled or missing key"],["Staging recipient",env.APP_ENV!=="staging"?"Not applicable":env.STAGING_EMAIL_TO?"Configured":"Missing"]]},
     ai,mail,
     await table("Proposal mail queue",["State","Messages"],"SELECT CASE WHEN sent IS NOT NULL THEN 'Provider accepted' WHEN attempts>=4 THEN 'Retry limit reached' ELSE 'Pending' END AS state,count(*) FROM market_mail GROUP BY state")]};
