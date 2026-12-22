@@ -14,3 +14,10 @@ Date: 2026-12-22.
 Owner requirements remain: approved original films/posters/captions and rights/consent references; consented production stills/interviews; visual review and logo selection; native-language review; provider test using authorized accounts; merge and final acceptance of individual tickets. Production data remains real and no test fixture is published.
 
 Marketplace regression passed, including cover persistence, permissions, directory revocation, private draft reel exclusion and existing project/payment journeys.
+
+## Verified release
+- GitHub code commit: e840229dc1fbad34c95520ebd10a1dcf04ef2723; branch codex/aurastories-r20-e840229d. 
+- Staging Worker: 3e5e4cfe-07cd-4678-bc40-da29f88b8a35; production Worker: 80e26a4c-09de-431a-b8d8-7cd16e618aec. Both are serving build mvp-20261222-r20.
+- Migration 0013 applied and verified on staging and production: creator_covers, owner triggers, directory revocation triggers, reel association fields. Time Travel bookmarks present; credentials, database/AI bindings and routes not changed.
+- 14/14 read-only smoke checks passed in each live environment (current health/build, homepage EN/AR, Studio, archive, 401 on admin/story desk, 404 for missing story and gated film, 404 for unauthenticated directory cover, sign-in redirect for directory, four current CSS/JS assets).
+- 100/100 design tickets have been addressed in code/review. Status distribution: 49 Review, 51 In progress, 0 Open, 0 Done under the repository rule requiring merge and verified acceptance. The code is deployed, but not merged into the default branch; no claim of full production acceptance.
