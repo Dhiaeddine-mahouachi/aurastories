@@ -1,6 +1,7 @@
 import type { Env } from "../env";
 /** Optional internal notification email (Resend, as in AuraDigital). Never blocks or fails the request. */
 export async function notifyTeam(env: Env, subject: string, text: string, idempotencyKey: string): Promise<void> {
+  if (env.APP_ENV === "staging") return;
   if (env.NOTIFY_EMAIL_ENABLED !== "true" || !env.RESEND_API_KEY || !env.NOTIFY_EMAIL_TO) return;
   try {
     const r = await fetch("https://api.resend.com/emails", {

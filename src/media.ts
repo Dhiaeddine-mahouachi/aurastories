@@ -22,13 +22,37 @@ export function picture(id: string, opts: { className?: string; sizes?: string; 
 }
 
 /** Muted ambient loop. `data-autoplay` lets app.js start it only when visible and motion is allowed. */
-export function ambientVideo(id: string, opts: { className?: string; label: string; hero?: boolean }): SafeHtml {
+export function ambientVideo(id: string, opts: { className?: string; label: string; hero?: boolean; posterId?:string }): SafeHtml {
   const a = media(id);
   if (!a) return html`<div class="${`ph ${opts.className || ""}`}" aria-hidden="true"></div>`;
   const f = a.files;
-  return html`<video class="${opts.className || ""}" muted loop playsinline preload="${opts.hero ? "auto" : "none"}" data-autoplay="${opts.hero ? "hero" : "inview"}" poster="${f.posterWebp || f.posterJpg || ""}" ${f.posterPortraitWebp ? html`data-poster-portrait="${f.posterPortraitWebp}"` : ""} aria-label="${opts.label}" width="${a.width}" height="${a.height}">
-    ${f.mp4Portrait ? html`<source src="${f.mp4Portrait}" type="video/mp4" media="(orientation: portrait) and (max-width: 900px)">` : ""}
-    ${f.webm ? html`<source src="${f.webm}" type="video/webm">` : ""}
-    ${f.mp4 ? html`<source src="${f.mp4}" type="video/mp4">` : ""}
+  const artwork=opts.posterId?media(opts.posterId):null;
+  const poster=artwork?.files.webp||artwork?.files.jpg||f.posterWebp||f.posterJpg||"";
+  return html`<video class="${opts.className || ""}" muted loop playsinline preload="none" data-autoplay="${opts.hero ? "hero" : "inview"}" poster="${poster}" ${!artwork&&f.posterPortraitWebp ? html`data-poster-portrait="${f.posterPortraitWebp}"` : ""} aria-label="${opts.label}" width="${a.width}" height="${a.height}">
+    ${f.mp4Portrait ? html`<source data-src="${f.mp4Portrait}" type="video/mp4" media="(orientation: portrait) and (max-width: 900px)">` : ""}
+    ${f.webm ? html`<source data-src="${f.webm}" type="video/webm">` : ""}
+    ${f.mp4 ? html`<source data-src="${f.mp4}" type="video/mp4">` : ""}
   </video>`;
+}
+
+/** Released work must use a manifest-approved original or collaboration asset.
+ * Illustrative stock and generated art never become participant portfolios. */
+export function storyAsset(id: unknown, kind?: MediaAsset["kind"]): MediaAsset | null {
+  if (typeof id !== "string") return null;
+  const a=media(id);
+  return a && (a.origin==="original" || a.origin==="collaboration") && (!kind || a.kind===kind)
+    && (a.kind==="video"?!!((a.files.mp4||a.files.webm)&&(a.files.posterWebp||a.files.posterJpg)):!!(a.files.jpg||a.files.webp||a.files.avif))
+    && Object.values(a.files).every(f=>/^\/editorial-files\/[a-zA-Z0-9_/-]+\.[a-zA-Z0-9]+$/.test(f)) ? a : null;
+}
+export function storyAssetOptions(kind: MediaAsset["kind"]): MediaAsset[] {
+  return [...assets.values()].filter(a=>storyAsset(a.id,kind)!==null);
+}
+
+export function storyMediaUrl(file:string|undefined,slug:string):string {
+  return file?file+"?story="+encodeURIComponent(slug):"";
+}
+export function storyPicture(id:string,slug:string):SafeHtml {
+  const a=storyAsset(id,"image");if(!a)return html``;
+  const f=a.files;
+  return html`<picture>${f.avif?html`<source type="image/avif" srcset="${storyMediaUrl(f.avif,slug)}">`:""}${f.webp?html`<source type="image/webp" srcset="${storyMediaUrl(f.webp,slug)}">`:""}<img src="${storyMediaUrl(f.jpg||f.webp||f.avif,slug)}" alt="${a.alt}" width="${a.width}" height="${a.height}" loading="lazy" decoding="async"></picture>`;
 }

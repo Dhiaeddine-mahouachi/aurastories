@@ -1,0 +1,9 @@
+/* Shared interaction states for public, member, and administrative surfaces. */
+:root{--interaction-ink:#101612;--interaction-paper:#F5F1E8;--interaction-accent:#E1E100;--interaction-error:#A3261A}
+:where(a,button,input,select,textarea,summary):focus-visible{outline-width:3px;outline-style:solid;outline-offset:3px}
+:where(button,.btn,input,select,textarea):disabled{cursor:not-allowed;opacity:.65}
+:where(input,select,textarea)[aria-invalid=true]{border-color:var(--interaction-error);outline:2px solid var(--interaction-error);outline-offset:1px}
+:where(.site-header,.hero,.ch-obsidian,.ch-forest,.ch-forest-deep,.market,.adm-side,.reel-viewer) :where(a,button,input,select,textarea,summary):focus-visible{outline-color:var(--interaction-accent)}
+:where(.ch-ivory,.ch-paper,.page-head.ph-light,.adm-main) :where(a,button,input,select,textarea,summary):focus-visible{outline-color:var(--interaction-ink)}
+@media(pointer:coarse){:where(button[type=submit],input[type=submit],.btn,summary){min-height:44px}}
+@media(prefers-reduced-motion:reduce){:where(button,a,summary){transition:none!important}}

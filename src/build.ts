@@ -1,1 +1,1 @@
-export const BUILD = "r0-2026-12-10";
+export const BUILD = "mvp-20261222-r21";

@@ -1,3 +1,5 @@
+> Marketplace update, 20 December 2026. See [current staging and release runbook](MARKETPLACE_RELEASE.md) and [progress](../PROGRESS.md). The R0 deployment snapshot below is historical.
+
 # AuraStories — Deployment
 
 ## Current state (2026-12-10)

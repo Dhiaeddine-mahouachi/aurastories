@@ -25,7 +25,13 @@ async function startServer() {
   const persist = ".wrangler/e2e";
   rmSync(persist, { recursive: true, force: true });
   execFileSync("npx", ["wrangler", "d1", "migrations", "apply", "aurastories-db", "--local", "--persist-to", persist], { stdio: "ignore", env: { ...process.env, CI: "1" } });
-  server = spawn("npx", ["wrangler", "dev", "--local", "--port", "8788", "--persist-to", persist, "--var", "APP_ENV:test"], { stdio: ["ignore", "pipe", "pipe"], detached: true });
+  // Local isolated test data; never used when E2E_BASE is supplied.
+  const edition=JSON.stringify({chapters:{process:"E2E public process"},credits:[{name:"E2E consented credit",role:"Test director",consented:true},{name:"E2E private credit",role:"Test",consented:false}]}).replaceAll("'","''");
+  const rows=Array.from({length:5},(_,i)=>"('test-release-"+i+"','test-release-"+i+"','E2E release "+i+"','Local test only','published',1,1,datetime('now'),'"+edition+"','PRIVATE-TEST-RELEASE-REFERENCE')").join(",");
+  execFileSync("npx",["wrangler","d1","execute","aurastories-db","--local","--persist-to",persist,"--command","INSERT INTO stories(id,slug,title,summary,status,rights_approved,consent_complete,published_at,editorial_json,release_evidence) VALUES "+rows],{stdio:"ignore",env:{...process.env,CI:"1"}});
+  const duplicateRows = [1,2].map(i=>`('00000000-0000-4000-8000-00000000000${i}','AS-LOCAL${i}','partner','en','Local moderation fixture','Local fixture','repeat@example.invalid','{}',1,'test','2000-01-01 00:00:00')`).join(",");
+  execFileSync("npx",["wrangler","d1","execute","aurastories-db","--local","--persist-to",persist,"--command","INSERT INTO applications(id,ref,type,locale,display_name,contact_name,email,payload_json,consent_data,consent_version,created_at) VALUES "+duplicateRows],{stdio:"ignore",env:{...process.env,CI:"1"}});
+  server = spawn("npx", ["wrangler", "dev", "--local", "--port", "8788", "--persist-to", persist, "--var", "APP_ENV:test", "--var", "ADMIN_EMAIL:"+ADMIN_EMAIL, "--var", "ADMIN_PASSWORD_HASH:"+execFileSync(process.execPath, ["scripts/hash-password.mjs", ADMIN_PASSWORD], {encoding:"utf8"}).trim()], { stdio: ["ignore", "pipe", "pipe"], detached: true });
   let log = ""; server.stdout.on("data", (d) => (log += d)); server.stderr.on("data", (d) => (log += d));
   BASE = "http://localhost:8788";
   for (let i = 0; i < 120; i++) {
@@ -68,6 +74,11 @@ await test("all public pages return 200 in every locale", async () => {
     eq(r.status, 200, `${l}${p}`);
   }
 });
+await test("public security disclosure is present without exposing credentials",async()=>{
+ const r=await fetch(BASE+"/.well-known/security.txt");eq(r.status,200,"security.txt");
+ assert((r.headers.get("content-type")||"").startsWith("text/plain"),"plain text");
+ const body=await r.text();assert(body.includes("Contact: https://aurastories.work/contact")&&body.includes("Expires:"),"disclosure contact");
+});
 await test("unknown routes 404; trailing slash 301", async () => {
   eq((await fetch(BASE + "/nope")).status, 404, "/nope");
   eq((await fetch(BASE + "/stories/does-not-exist")).status, 404, "story");
@@ -95,6 +106,18 @@ await test("Arabic pages are RTL; hreflang alternates present", async () => {
 await test("campaign stats are real (zero before any published story)", async () => {
   const j = await (await fetch(BASE + "/api/campaigns/100-stories/stats")).json();
   eq(j.progress?.published, 0, "published"); eq(j.paidCollaborations, 0, "paid");
+});
+
+await test("archive search preserves filters and never invents results", async () => {
+  for (const lang of ["", "/ar", "/tr", "/fr"]) {
+    const r = await fetch(BASE + lang + "/explore?q=not-a-published-story&city=missing&page=99");
+    eq(r.status, 200, "archive status");
+    const body = await r.text();
+    assert(body.includes('class="archive-search"'), "search form");
+    assert(body.includes('value="not-a-published-story"'), "query retained");
+    assert(body.includes('value="missing" selected'), "city retained");
+    assert(!body.includes('class="archive-grid"'), "no synthetic stories");
+  }
 });
 
 console.log("\nApplications API");
@@ -142,7 +165,7 @@ await test("wrong password is rejected", async () => {
   assert(!(r.headers.get("set-cookie") || "").includes("__Host-as_admin=") || r.status >= 400, "session issued for wrong password");
 });
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
 const consoleErrors = [];
 const watch = (p, label) => { p.on("pageerror", (e) => consoleErrors.push(`${label}: ${e.message}`)); p.on("console", (m) => { if (m.type() === "error") consoleErrors.push(`${label}: ${m.text()}`); }); };
 
@@ -168,18 +191,88 @@ await test("admin login → review application → status change is audited; CSR
   await p.screenshot({ path: `${SHOTS}/admin-application-detail.png`, fullPage: true });
   await p.goto(BASE + "/admin/audit");
   assert((await p.textContent("body")).includes("application.status"), "audit entry");
+  for (const route of ["businesses","creators","collaborations","stories","media","ai","payments","analytics","moderation","settings"]) {
+    const path = "/admin/"+route;
+    const response = await p.goto(BASE+path);
+    eq(response.status(),200,path);
+    assert(await p.locator(route==="stories"?"form[action='/admin/stories/new']":".ops-table").count(), "real operational view "+route);
+    eq((await fetch(BASE+path)).status,401,"unauthenticated "+route);
+  }
+  if(server){
+    const duplicatePath="/admin/applications/00000000-0000-4000-8000-000000000001";
+    eq((await fetch(BASE+duplicatePath)).status,401,"private repeat applications");
+    eq((await p.goto(BASE+duplicatePath)).status(),200,"repeat detail");
+    assert(await p.getByRole("heading",{name:"Possible repeat applications"}).isVisible(),"review hint");
+    assert(await p.getByRole("link",{name:"AS-LOCAL2"}).isVisible(),"related record link");
+  }
   await ctx.close();
 });
 
+await test("unified public discovery includes editorial campaigns but no private archive records",async()=>{
+ const r=await fetch(BASE+"/explore?q=100%20Stories");const html=await r.text();
+ assert(html.includes('class="archive-campaigns"'),"public campaign matches");
+ assert(html.includes('href="/campaigns/100-stories"'),"campaign destination");
+ const none=await (await fetch(BASE+"/explore?q=nonexistent-r21")).text();assert(!none.includes('class="archive-campaigns"'),"empty search honest");
+});
+await test("editorial drafts and approval gate, private evidence, stale revisions and CSRF",async()=>{
+ const ctx=await browser.newContext();const p=await ctx.newPage();
+ await p.goto(BASE+"/admin");
+ await p.fill('[name=email]',ADMIN_EMAIL);await p.fill('[name=password]',ADMIN_PASSWORD);
+ await Promise.all([p.waitForURL(/\/admin$/),p.locator('button[type=submit]').click()]);
+ await p.goto(BASE+"/admin/stories");
+ const create=p.locator('form[action="/admin/stories/new"]');
+ await create.locator('[name=title]').fill("E2E editorial draft");await create.locator('[name=slug]').fill("e2e-editorial-draft");
+ await Promise.all([p.waitForURL(/e2e-editorial-draft/),create.locator('button').click()]);
+ const csrf=await p.locator('[name=csrf]').first().inputValue();
+ const saved=await p.request.post(BASE+"/admin/stories/e2e-editorial-draft",{form:{csrf,revision:"0",op:"save",title:"E2E editorial draft",summary:"Local test synopsis",process:"Test process",rightsEvidence:"PRIVATE-RIGHTS-EVIDENCE",consentEvidence:"PRIVATE-CONSENT-EVIDENCE"},headers:{origin:BASE},maxRedirects:0});
+ eq(saved.status(),303,"save draft");
+ const stale=await p.request.post(BASE+"/admin/stories/e2e-editorial-draft",{form:{csrf,revision:"0",op:"save",title:"stale"},headers:{origin:BASE},maxRedirects:0});eq(stale.status(),409,"reject stale edits");
+ const release=await p.request.post(BASE+"/admin/stories/e2e-editorial-draft",{form:{csrf,revision:"1",op:"publish",release:"yes"},headers:{origin:BASE},maxRedirects:0});eq(release.status(),409,"no rights-approved film, no release");
+ const forged=await p.request.post(BASE+"/admin/stories/e2e-editorial-draft",{form:{revision:"1",op:"publish",release:"yes"},headers:{origin:BASE},maxRedirects:0});eq(forged.status(),403,"editorial CSRF");
+ const pub=await fetch(BASE+"/stories/e2e-editorial-draft");eq(pub.status,404,"draft inaccessible");
+ assert(!(await pub.text()).includes("PRIVATE-RIGHTS-EVIDENCE"),"no disclosure");
+ const search=await fetch(BASE+"/explore?q=e2e-editorial-draft");assert(!(await search.text()).includes("E2E editorial draft"),"draft omitted from search");
+ eq((await fetch(BASE+"/editorial-files/hidden.mp4?story=e2e-editorial-draft")).status,404,"draft media inaccessible");
+ await ctx.close();
+});
+if(!process.env.E2E_BASE)await test("story chapters, private credits, gallery direction and immediate withdrawal",async()=>{
+ const ctx=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"reduce"});const p=await ctx.newPage();
+ for(const l of ["","/ar"]){await p.goto(BASE+l+"/stories/test-release-0");assert((await p.locator("main").innerText()).includes("E2E public process"),"chapter renders");assert((await p.content()).includes("E2E consented credit"),"consented credit visible");assert(!(await p.content()).includes("E2E private credit"),"unconsented credit hidden");assert(!(await p.content()).includes("PRIVATE-TEST-RELEASE-REFERENCE"),"private release evidence hidden");await p.goto(BASE+l+"/");const rail=p.locator("[data-gallery-track]");await rail.scrollIntoViewIfNeeded();const next=p.locator("[data-gallery-next]");assert(await next.isEnabled(),"next enabled");await next.scrollIntoViewIfNeeded();const before=await p.evaluate(()=>scrollY);await next.click();await p.waitForTimeout(350);assert(Math.abs(await rail.evaluate(e=>e.scrollLeft))>5,"rail scrolls horizontally");assert(Math.abs(await p.evaluate(()=>scrollY)-before)<5,"rail does not jump vertically");}
+ await p.goto(BASE+"/admin");await p.fill('[name=email]',ADMIN_EMAIL);await p.fill('[name=password]',ADMIN_PASSWORD);await Promise.all([p.waitForURL(/\/admin$/),p.locator('button[type=submit]').click()]);
+ await p.goto(BASE+"/admin/stories/test-release-0");const csrf=await p.locator('[name=csrf]').first().inputValue();
+ const result=await p.request.post(BASE+"/admin/stories/test-release-0",{form:{csrf,revision:"0",op:"withdraw"},headers:{origin:BASE},maxRedirects:0});eq(result.status(),303,"withdraw");
+ eq((await fetch(BASE+"/stories/test-release-0")).status,404,"withdrawn story no longer public");assert(!(await (await fetch(BASE+"/explore?q=test-release-0")).text()).includes('E2E release 0'),"withdrawn result not searchable");
+ await ctx.close();
+});
 console.log("\nBrowser journeys");
 await test("homepage desktop: 12 chapters, hero video, no console errors", async () => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
   const p = await ctx.newPage(); watch(p, "home");
   await p.goto(BASE + "/", { waitUntil: "networkidle" });
   eq(await p.locator("main [data-chapter]").count(), 12, "chapters");
+  assert(await p.locator(".premiere .film-entry").count() === 1, "Studio route");
   assert(await p.locator(".hero video").count() >= 1, "hero video");
+  assert(await p.locator(".hero-editorial img").evaluate(img=>img.complete&&img.naturalWidth===1493),"original editorial image loaded");
+  eq(await p.locator(".hero video source[src]").count(),0,"video opt-in only");
+  assert((await p.locator(".hero-foot .credit").innerText()).includes("AI-generated"),"honest source disclosure");
   await p.screenshot({ path: `${SHOTS}/home-desktop-hero.png` });
   await ctx.close();
+});
+await test("R9 film overlay, locale links and mobile navigation", async () => {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  await p.goto(BASE + "/");
+  const box = await p.locator(".hero-media").boundingBox();
+  assert(box.width === 390 && box.height >= 844,"edge-to-edge hero");
+  await p.locator("[data-open-film]").click();
+  assert(await p.locator("#vision-film").isVisible(),"film opened");
+  await p.keyboard.press("Escape");
+  await p.waitForSelector("#vision-film",{state:"hidden"});
+  await p.goto(BASE+"/register?role=creator");
+  assert((await p.locator('.lang a[hreflang=ar]').getAttribute("href")).endsWith("?role=creator"),"role retained");
+  await p.locator(".mobile-menu summary").click();
+  await p.keyboard.press("Escape");
+  eq(await p.locator(".mobile-menu[open]").count(),0,"menu closed");
+  await p.close();
 });
 await test("creator applies through the browser form (mobile)", async () => {
   const ctx = await browser.newContext({ ...devices["iPhone 13"] });
@@ -207,7 +300,7 @@ await test("Arabic homepage renders RTL (mobile)", async () => {
 await test("no horizontal overflow on mobile for key pages", async () => {
   const ctx = await browser.newContext({ ...devices["iPhone SE"] || devices["iPhone 13"] });
   const p = await ctx.newPage(); watch(p, "overflow");
-  for (const path of ["/", "/studio", "/apply/business", "/studio/filming", "/campaigns/100-stories", "/tr", "/fr/creators"]) {
+  for (const path of ["/", "/explore", "/register", "/studio", "/apply/business", "/studio/filming", "/campaigns/100-stories", "/tr", "/fr/creators"]) {
     await p.goto(BASE + path, { waitUntil: "load" });
     const o = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert(o <= 1, `${path} overflows by ${o}px`);
@@ -218,6 +311,8 @@ await test("Studio demo generates a kit in the browser", async () => {
   const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 } });
   const p = await ctx.newPage(); watch(p, "studio");
   await p.goto(BASE + "/studio");
+  assert(await p.locator(".studio-opening a[href*=dashboard]").count() === 1, "AI entry");
+  assert(await p.locator(".shot-roll img").count() === 3, "Studio frames");
   const form = p.locator("#studio-form");
   assert(await form.count() === 1, "studio form");
   await form.locator('[name="businessName"]').fill("Sample Barber (fictional)");
@@ -239,6 +334,103 @@ await test("filming mode: progress persists and teleprompter opens (mobile)", as
   assert(await p.locator("[data-prompter-view]").isVisible(), "teleprompter visible");
   await p.screenshot({ path: `${SHOTS}/filming-teleprompter-mobile.png` });
   await ctx.close();
+});
+await test("mobile quick navigation, safe focus, and localized 404",async()=>{
+  const ctx=await browser.newContext({viewport:{width:320,height:780},reducedMotion:"reduce"});
+  const p=await ctx.newPage();watch(p,"r16");
+  for(const width of [320,390,430]){
+    await p.setViewportSize({width,height:780});
+    for(const path of ["/","/ar/register?role=creator","/login","/studio","/explore"]){
+      await p.goto(BASE+path);
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"overflow "+path+" "+width);
+      assert(await p.locator(".quick-nav").isVisible(),"quick navigation "+path);
+      eq(await p.locator(".quick-nav [aria-current=page]").count(),1,"active item");
+    }
+  }
+  await p.goto(BASE+"/login");
+  await p.locator('[name=email]').focus();
+  assert(!(await p.locator(".quick-nav").isVisible()),"navigation hides while editing");
+  await p.locator('[name=email]').blur();
+  assert(await p.locator(".quick-nav").isVisible(),"navigation restores");
+  await p.setViewportSize({width:780,height:390});
+  assert(!(await p.locator(".quick-nav").isVisible()),"landscape navigation");
+  // A deliberate HTTP 404 is logged by Chromium as a resource error; monitor its actual subresources instead.
+  const missing=await ctx.newPage();
+  missing.on("pageerror",e=>consoleErrors.push("missing page: "+e.message));
+  missing.on("response",r=>{if(r.status()>=400&&r.request().resourceType()!=="document")consoleErrors.push("missing page subresource: "+r.status()+" "+r.url());});
+  for(const [locale,heading] of [["en","This story has not been published here."],["ar","هذه الحكاية غير منشورة هنا."],["fr","Cette histoire n’est pas publiée ici."],["tr","Bu hikâye burada yayınlanmadı."]]){
+    const response=await missing.goto(BASE+(locale==="en"?"":"/"+locale)+"/dashboard/not-a-real-route");
+    eq(response.status(),404,"missing route "+locale);
+    eq(await missing.locator("h1").innerText(),heading,"localized missing page");
+  }
+  await ctx.close();
+});
+await test("navigation has persistent chapter and keyboard focus indicators",async()=>{
+ const p=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:"reduce"});
+ await p.goto(BASE+"/campaigns");
+ const chapter=p.locator(".nav-main a[aria-current=location]");
+ eq(await chapter.count(),1,"active campaign chapter");
+ eq(await chapter.getAttribute("href"),"/campaigns/100-stories","chapter destination");
+ await p.goto(BASE+"/studio");
+ const studio=p.locator(".nav-main a[aria-current=page]");
+ eq(await studio.getAttribute("href"),"/studio","current page");
+ eq(await studio.evaluate(a=>getComputedStyle(a,"::after").height),"3px","persistent indicator");
+ await studio.focus();
+ assert(await studio.evaluate(a=>getComputedStyle(a).outlineStyle!=="none"),"keyboard focus visible");
+ await p.goto(BASE+"/fr/login");
+ eq(await p.locator(".hdr-cta[aria-current=location]").count(),1,"workspace location");
+ await p.setViewportSize({width:390,height:844});
+ await p.goto(BASE+"/ar/academy");
+ await p.locator(".mobile-menu summary").click();
+ eq(await p.locator(".mobile-sheet nav a[aria-current=page]").getAttribute("href"),"/ar/academy","localized menu marker");
+ await p.close();
+});
+await test("editorial artwork is accessible without JavaScript and labeled in RTL",async()=>{
+ const ctx=await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled:false});
+ const p=await ctx.newPage();await p.goto(BASE+"/ar");
+ assert(await p.locator(".hero-editorial img").isVisible(),"hero shows with JS disabled");
+ assert((await p.locator(".hero-foot .credit").innerText()).includes("الذكاء الاصطناعي"),"Arabic disclosure");
+ assert(!(await p.locator("[data-video-toggle]").isVisible()),"no inert film toggle without JS");
+ const img=await p.locator(".hero-editorial img").evaluate(el=>({complete:el.complete,width:el.naturalWidth}));
+ assert(img.complete&&img.width===1493,"image loads on mobile");
+ await ctx.close();
+});
+await test("reduced motion keeps ambient media poster-first",async()=>{
+ const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:"reduce"});
+ const p=await ctx.newPage();watch(p,"poster-first");
+ await p.goto(BASE+"/");
+ eq(await p.locator("video[data-autoplay] source[src]").count(),0,"ambient video sources not requested");
+ await p.locator("[data-video-toggle]").click();
+ await p.waitForFunction(()=>document.querySelector('video[data-autoplay="hero"] source[src]'));
+ assert(await p.locator('video[data-autoplay="hero"] source[src]').count()>0,"explicit play loads sources");
+ await ctx.close();
+});
+await test("shared focus, editorial contrast, desktop navigation previews and fallback",async()=>{
+ const ctx=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"reduce"});
+ const p=await ctx.newPage();await p.goto(BASE+"/");
+ eq(await p.locator("h1#hero-title").count(),1,"one accessible headline");
+ assert(await p.locator("h1#hero-title").isVisible(),"headline visible with reduced motion");
+ const ratios=await p.evaluate(()=>{const css=getComputedStyle(document.documentElement),v=k=>css.getPropertyValue(k).trim();const l=c=>{const rgb=c.replace("#","").match(/../g).map(n=>parseInt(n,16)/255).map(x=>x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]};const contrast=(a,b)=>(Math.max(l(a),l(b))+.05)/(Math.min(l(a),l(b))+.05);return [["--muted","--ivory"],["--muted","--paper"],["--on-dark-muted","--obsidian"],["--on-dark-muted","--forest"],["--interaction-accent","--obsidian"],["--interaction-ink","--ivory"]].map(([a,b])=>contrast(v(a),v(b)));});
+ assert(ratios.every((x,i)=>x>=(i<4?4.5:3)),"caption and focus contrast");
+ const a=p.locator('.nav-main [data-nav-art="lens"]');await a.hover();assert((await a.evaluate(e=>getComputedStyle(e,"::before").backgroundImage)).includes("still-lens.webp"),"desktop hover preview");
+ await a.click();await p.waitForURL(/\/explore/);await p.goBack();eq(new URL(p.url()).pathname,"/","native back");
+ await p.reload();assert(await p.locator("h1#hero-title").isVisible(),"reload");
+ await p.goto(BASE+"/login");eq(await p.locator('link[href*="editorial-motion.css"]').count(),0,"account pages no editorial transition");
+ await p.goto(BASE+"/admin");eq(await p.locator('link[href*="interaction.css"]').count(),1,"admin shared interaction stylesheet");
+ await ctx.close();
+ const mobile=await browser.newContext({...devices["iPhone 13"],javaScriptEnabled:false,reducedMotion:"reduce"});const m=await mobile.newPage();await m.goto(BASE+"/");assert(await m.locator("#hero-title").isVisible(),"touch/no JS title");eq(await m.locator(".nav-main").isVisible(),false,"desktop art not active on touch");await mobile.close();
+});
+await test("reel viewer preserves focus and position with no eager playback",async()=>{
+ const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:"reduce"});
+ await p.setContent('<div style="height:900px"></div><section data-reels><a id="reel-one" href="#one" data-reel data-title="Local test one" data-video="data:video/mp4;base64,AA==" data-poster="">One</a><a href="#two" data-reel data-title="Local test two" data-video="data:video/mp4;base64,AA==" data-poster="">Two</a></section><dialog data-reel-viewer><h2 data-reel-title></h2><button data-reel-close>Close</button><video data-reel-video controls preload="none"></video><button data-reel-prev>Previous</button><a data-reel-full>Story</a><button data-reel-next>Next</button></dialog><div style="height:900px"></div>');
+ await p.addScriptTag({path:"public/assets/app.js"});
+ eq(await p.locator("[data-reel-video]").getAttribute("src"),null,"no eager media");
+ await p.locator("#reel-one").scrollIntoViewIfNeeded();const y=await p.evaluate(()=>scrollY);
+ await p.locator("#reel-one").click();assert(await p.locator("dialog").isVisible(),"viewer open");assert(await p.locator("[data-reel-video]").evaluate(v=>v.paused),"selected video remains paused");
+ eq(await p.locator("[data-reel-prev]").isDisabled(),true,"first previous disabled");await p.locator("[data-reel-next]").click();eq(await p.locator("[data-reel-title]").textContent(),"Local test two","next title");eq(await p.locator("[data-reel-next]").isDisabled(),true,"last next disabled");
+ await p.locator("[data-reel-close]").click();eq(await p.locator("dialog").isVisible(),false,"viewer closed");await p.waitForTimeout(100);
+ eq(await p.locator("[data-reel-video]").getAttribute("src"),null,"media cleared");eq(await p.evaluate(()=>document.activeElement.id),"reel-one","focus restored");assert(Math.abs(await p.evaluate(()=>scrollY)-y)<5,"scroll restored");
+ await p.close();
 });
 await test("no browser console errors across journeys", async () => {
   assert(consoleErrors.length === 0, consoleErrors.join("\n"));

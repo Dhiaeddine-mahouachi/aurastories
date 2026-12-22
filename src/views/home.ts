@@ -1,7 +1,8 @@
 import { html, raw, type SafeHtml } from "../lib/html";
 import { href, icon, layout, type PageCtx } from "./layout";
-import { ambientVideo, media, picture } from "../media";
+import { ambientVideo, media, picture, storyAsset, storyMediaUrl } from "../media";
 import { generateKit, type Brief } from "../domain/creator-kit";
+import { readEdition } from "../domain/editorial";
 import type { StoryRow } from "../repo";
 
 export interface HomeData {
@@ -43,27 +44,34 @@ export function homePage(c: PageCtx, d: HomeData): string {
   const published = s?.progress.published ?? 0;
   const target = s?.progress.target ?? 100;
   const vision = media("vision");
+  const editorialHero = media("aura-editorial-hero");
   const kit = generateKit(SAMPLE_BRIEF);
 
   // 1 — Cinematic entrance
-  const hero = html`<section id="hero" class="hero" aria-labelledby="hero-title" data-chapter="01">
+  const hero = html`<section id="hero" class="hero premiere${editorialHero?" has-editorial-art":""}" aria-labelledby="hero-title" data-chapter="01">
     <div class="hero-media">
-      ${ambientVideo("hero", { className: "hero-video", label: c.t.common.licensedFootage, hero: true })}
+      ${editorialHero?picture("aura-editorial-hero",{eager:true,className:"hero-editorial",altOverride:""}):""}
+      ${ambientVideo("hero", { className: "hero-video", label: c.t.common.licensedFootage, hero: true, posterId:editorialHero?.id })}
       <div class="hero-shade" aria-hidden="true"></div>
     </div>
     <div class="wrap hero-copy">
       <p class="eyebrow eyebrow-light">${t.heroEyebrow}</p>
-      <h1 id="hero-title" class="display">${t.heroTitle}</h1>
-      <p class="lede">${t.heroText}</p>
+      <h1 id="hero-title" class="display">${c.t.cinema.opening} <em>${c.t.cinema.signature}</em></h1>
+      <p class="lede">${c.t.cinema.intro}</p>
       <div class="cta-row">
-        <a class="btn btn-accent" href="${href(c, "/apply/business")}">${t.heroPrimary} ${icon.arrow}</a>
-        <a class="btn btn-ghost-light" href="${href(c, "/apply/creator")}">${t.heroSecondary}</a>
+        <a class="btn btn-accent" href="${href(c, "/register?role=business")}">${c.t.cinema.business} ${icon.arrow}</a>
+        <a class="btn btn-ghost-light" href="${href(c, "/register?role=creator")}">${c.t.cinema.creator}</a>
         ${vision ? html`<a class="btn-text btn-text-light" href="${href(c, "/mission#vision")}" data-open-film>${icon.play}<span>${t.heroVision}</span></a>` : ""}
       </div>
     </div>
+    <nav class="film-index" aria-label="${c.t.nav.stories}">
+      ${[["still-potter-hands",c.t.nav.businesses,"business"],["still-photographer",c.t.nav.creators,"creators"],["still-lens",c.t.nav.studio,"studio"]].map(([id,title,target],i)=>html`<a href="#${target}">${picture(id!,{altOverride:""})}<span>0${i+1}</span><b>${title}</b></a>`)}
+    </nav>
     <div class="hero-foot wrap">
-      <button type="button" class="vid-toggle" data-video-toggle aria-pressed="false" aria-label="${c.t.common.pause}" data-label-pause="${c.t.common.pause}" data-label-play="${c.t.common.play}">${icon.pause}${icon.play}</button>
-      <p class="credit">${c.t.common.licensedFootage}</p>
+      <a class="chapter-jump" href="#mission">${t.scroll} <span aria-hidden="true">↓</span></a>
+      <a class="film-entry" href="${href(c,"/studio")}">${c.t.cinema.studio} ${icon.arrow}</a>
+      <button type="button" class="vid-toggle" data-video-toggle aria-pressed="true" aria-label="${c.t.common.play}" data-label-pause="${c.t.common.pause}" data-label-play="${c.t.common.play}">${icon.pause}${icon.play}</button>
+      <progress class="reel-progress" hidden aria-label="${t.heroVision}"></progress><p class="credit">${editorialHero?c.t.common.editorialHeroCredit:c.t.common.licensedFootage}</p>
     </div>
   </section>`;
 
@@ -152,8 +160,8 @@ export function homePage(c: PageCtx, d: HomeData): string {
     <h2 id="studio-title" class="h-xl measure-wide">${t.studioTitle}</h2>
     <p class="lede lede-light measure">${t.studioText}</p>
     ${studioShowcase(c, kit)}
-    <p class="label-note label-dark"><span class="tag tag-accent">${c.t.common.demoLabel}</span> ${t.studioLabel}</p>
-    <a class="btn btn-accent" href="${href(c, "/studio")}">${t.studioCta} ${icon.arrow}</a>
+    <p class="label-note label-dark"><span class="tag tag-accent">${c.t.common.demoLabel}</span> ${c.t.cinema.help}</p>
+    <a class="btn btn-accent" href="${href(c, "/studio")}">${c.t.nav.studio} ${icon.arrow}</a>
   </div>`);
 
   // 8 — Business journey
@@ -215,7 +223,7 @@ export function homePage(c: PageCtx, d: HomeData): string {
 
   const film = vision ? html`<dialog class="film" id="vision-film" aria-label="${t.heroVision}">
     <form method="dialog"><button class="film-close" aria-label="${c.t.nav.close}">×</button></form>
-    <video controls playsinline preload="none" poster="${vision.files.posterWebp || ""}" width="1280" height="720">
+    <video controls muted playsinline preload="none" poster="${vision.files.posterWebp || ""}" width="1280" height="720">
       ${vision.files.webm ? html`<source src="${vision.files.webm}" type="video/webm">` : ""}<source src="${vision.files.mp4 || ""}" type="video/mp4">
       ${(["en", "tr", "ar", "fr"] as const).map((l) => html`<track kind="captions" srclang="${l}" label="${l.toUpperCase()}" src="${`/media/vision-film.${l}.vtt`}"${l === c.locale ? raw(" default") : ""}>`)}
     </video>
@@ -240,14 +248,14 @@ export function statusLabel(status: string, c: PageCtx): string {
 function storyGallery(c: PageCtx, stories: StoryRow[]): SafeHtml {
   const [lead, ...rest] = stories;
   const card = (s: StoryRow, big = false) => {
-    let poster = "";
-    try { poster = (JSON.parse(s.media_json) as { poster?: string }).poster || ""; } catch { /* no poster */ }
+    const film=storyAsset(readEdition(s.editorial_json).film,"video");
+    const poster=storyMediaUrl(film?.files.posterWebp||film?.files.posterJpg,s.slug);
     return html`<a class="${`story${big ? " story-lead" : ""}`}" href="${href(c, `/stories/${s.slug}`)}">
       ${poster ? html`<img src="${poster}" alt="" loading="lazy">` : html`<span class="ph" aria-hidden="true"></span>`}
       <span class="story-meta"><span class="tag">${s.category || ""}</span><b>${s.title}</b><span>${[s.city, s.duration_sec ? `${Math.round(s.duration_sec / 60) || 1} min` : "", s.creator_credit].filter(Boolean).join(" · ")}</span>${s.is_sponsored ? html`<span class="tag tag-accent">Sponsored</span>` : ""}</span>
     </a>`;
   };
-  return html`<div class="gallery">${lead ? card(lead, true) : ""}<div class="gallery-rest">${rest.slice(0, 4).map((s) => card(s))}</div></div>`;
+  return html`<div class="gallery">${lead ? card(lead, true) : ""}${rest.length?html`<div class="gallery-secondary" data-gallery><div class="gallery-rest" data-gallery-track tabindex="0" aria-label="${c.t.nav.stories}">${rest.slice(0, 4).map((s) => card(s))}</div>${rest.length>1?html`<div class="gallery-controls" hidden><button type="button" class="btn btn-ghost-light btn-sm" data-gallery-prev>${c.t.launch.previousStory}</button><p role="status" data-gallery-status></p><button type="button" class="btn btn-ghost-light btn-sm" data-gallery-next>${c.t.launch.nextStory}</button></div>`:""}</div>`:""}</div>`;
 }
 
 export function studioShowcase(c: PageCtx, kit: ReturnType<typeof generateKit>, interactive = false, brief: Brief = SAMPLE_BRIEF): SafeHtml {

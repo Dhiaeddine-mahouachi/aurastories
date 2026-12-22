@@ -33,10 +33,52 @@ export async function campaignStats(env: Env, id: string) {
   };
 }
 
-export interface StoryRow { id: string; slug: string; title: string; summary: string | null; city: string | null; category: string | null; duration_sec: number | null; business_name: string | null; creator_credit: string | null; published_at: string | null; media_json: string; transcript: string | null; is_sponsored: number; sponsor_disclosure: string | null; campaign_id: string | null }
+export interface StoryRow { id: string; slug: string; title: string; summary: string | null; city: string | null; category: string | null; duration_sec: number | null; business_name: string | null; creator_credit: string | null; published_at: string | null; media_json: string; transcript: string | null; is_sponsored: number; sponsor_disclosure: string | null; campaign_id: string | null; editorial_json:string }
+const storyColumns="id,slug,title,summary,city,category,duration_sec,business_name,creator_credit,published_at,media_json,transcript,is_sponsored,sponsor_disclosure,campaign_id,editorial_json";
 export async function publishedStories(env: Env, limit = 24) {
-  return (await env.DB.prepare("SELECT * FROM stories WHERE status = 'published' AND rights_approved = 1 AND consent_complete = 1 ORDER BY published_at DESC LIMIT ?").bind(limit).all<StoryRow>()).results;
+  return (await env.DB.prepare("SELECT "+storyColumns+" FROM stories WHERE status = 'published' AND rights_approved = 1 AND consent_complete = 1 ORDER BY published_at DESC LIMIT ?").bind(limit).all<StoryRow>()).results;
 }
 export async function storyBySlug(env: Env, slug: string) {
-  return env.DB.prepare("SELECT * FROM stories WHERE slug = ? AND status = 'published' AND rights_approved = 1 AND consent_complete = 1").bind(slug).first<StoryRow>();
+  return env.DB.prepare("SELECT "+storyColumns+" FROM stories WHERE slug = ? AND status = 'published' AND rights_approved = 1 AND consent_complete = 1").bind(slug).first<StoryRow>();
+}
+
+export const archivePageSize = 12;
+const publicStory = "status = 'published' AND rights_approved = 1 AND consent_complete = 1";
+export function archiveFilters(params: URLSearchParams) {
+  const string = (key: string) => (params.get(key) || "").trim().slice(0, 100);
+  const n = Number(params.get("page"));
+  return { q: string("q"), city: string("city"), category: string("category"), page: Number.isSafeInteger(n) && n > 0 ? Math.min(n, 10000) : 1 };
+}
+export async function searchStories(env: Env, params: URLSearchParams) {
+  const filters = archiveFilters(params);
+  const where = [publicStory];
+  const args: string[] = [];
+  if (filters.q) {
+    where.push("instr(lower(coalesce(title,'') || ' ' || coalesce(summary,'') || ' ' || coalesce(business_name,'') || ' ' || coalesce(creator_credit,'')), lower(?)) > 0");
+    args.push(filters.q);
+  }
+  for (const key of ["city", "category"] as const) if (filters[key]) {
+    where.push(key + " = ?"); args.push(filters[key]);
+  }
+  const clause = where.join(" AND ");
+  const [count, allCities, allCategories] = await env.DB.batch([
+    env.DB.prepare("SELECT count(*) AS n FROM stories WHERE " + clause).bind(...args),
+    env.DB.prepare("SELECT DISTINCT city AS value FROM stories WHERE " + publicStory + " AND city IS NOT NULL AND city <> '' ORDER BY city"),
+    env.DB.prepare("SELECT DISTINCT category AS value FROM stories WHERE " + publicStory + " AND category IS NOT NULL AND category <> '' ORDER BY category"),
+  ]);
+  const total = Number((count!.results[0] as {n: number}).n);
+  const pages = Math.max(1, Math.ceil(total / archivePageSize));
+  const page = Math.min(filters.page, pages);
+  const stories = (await env.DB.prepare("SELECT "+storyColumns+" FROM stories WHERE " + clause + " ORDER BY published_at DESC, id DESC LIMIT ? OFFSET ?")
+    .bind(...args, archivePageSize, (page - 1) * archivePageSize).all<StoryRow>()).results;
+  const values = (result: D1Result) => result.results.map(r => String((r as {value: string}).value));
+  // Campaign records are already public editorial data; member briefs and creator profiles are never searched here.
+  const campaigns=filters.q&&!filters.city&&!filters.category?
+    (await env.DB.prepare("SELECT id,name,tagline,status,region,milestones_json,target_stories,sort_order FROM campaigns WHERE status<>'archived' AND instr(lower(coalesce(name,'')||' '||coalesce(tagline,'')||' '||coalesce(region,'')),lower(?))>0 ORDER BY sort_order,name LIMIT 12").bind(filters.q).all<CampaignRow>()).results:[];
+  return { ...filters, page, pages, total, stories, campaigns, cities: values(allCities!), categories: values(allCategories!) };
+}
+export type ArchiveResults = Awaited<ReturnType<typeof searchStories>>;
+
+export async function nextStory(env:Env,slug:string){
+ return env.DB.prepare("SELECT slug,title FROM stories WHERE "+publicStory+" AND slug<>? ORDER BY published_at DESC,id DESC LIMIT 1").bind(slug).first<{slug:string;title:string}>();
 }
