@@ -6,6 +6,7 @@ import { searchStories, archiveFilters } from "../../src/repo";
 it("searches the real archive without exposing drafts, facets or unsafe query syntax", async () => {
   const db = new DatabaseSync(":memory:");
   db.exec(readFileSync("migrations/0001_r0_foundation.sql", "utf8"));
+  db.exec(readFileSync("migrations/0012_editorial_release.sql","utf8"));
   const insert = db.prepare("INSERT INTO stories(id,slug,title,city,category,creator_credit,status,rights_approved,consent_complete,published_at) VALUES(?,?,?,?,?,?,?,?,?,?)");
   for (let i=0;i<14;i++) insert.run("s"+i,"s"+i,"Coffee story "+i,"Istanbul","Food","Creator A","published",1,1,"2026-01-01");
   insert.run("hidden","hidden","Secret coffee","Secret city","Secret category","Hidden creator","draft",0,0,null);

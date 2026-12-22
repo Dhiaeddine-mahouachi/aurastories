@@ -33,12 +33,13 @@ export async function campaignStats(env: Env, id: string) {
   };
 }
 
-export interface StoryRow { id: string; slug: string; title: string; summary: string | null; city: string | null; category: string | null; duration_sec: number | null; business_name: string | null; creator_credit: string | null; published_at: string | null; media_json: string; transcript: string | null; is_sponsored: number; sponsor_disclosure: string | null; campaign_id: string | null }
+export interface StoryRow { id: string; slug: string; title: string; summary: string | null; city: string | null; category: string | null; duration_sec: number | null; business_name: string | null; creator_credit: string | null; published_at: string | null; media_json: string; transcript: string | null; is_sponsored: number; sponsor_disclosure: string | null; campaign_id: string | null; editorial_json:string }
+const storyColumns="id,slug,title,summary,city,category,duration_sec,business_name,creator_credit,published_at,media_json,transcript,is_sponsored,sponsor_disclosure,campaign_id,editorial_json";
 export async function publishedStories(env: Env, limit = 24) {
-  return (await env.DB.prepare("SELECT * FROM stories WHERE status = 'published' AND rights_approved = 1 AND consent_complete = 1 ORDER BY published_at DESC LIMIT ?").bind(limit).all<StoryRow>()).results;
+  return (await env.DB.prepare("SELECT "+storyColumns+" FROM stories WHERE status = 'published' AND rights_approved = 1 AND consent_complete = 1 ORDER BY published_at DESC LIMIT ?").bind(limit).all<StoryRow>()).results;
 }
 export async function storyBySlug(env: Env, slug: string) {
-  return env.DB.prepare("SELECT * FROM stories WHERE slug = ? AND status = 'published' AND rights_approved = 1 AND consent_complete = 1").bind(slug).first<StoryRow>();
+  return env.DB.prepare("SELECT "+storyColumns+" FROM stories WHERE slug = ? AND status = 'published' AND rights_approved = 1 AND consent_complete = 1").bind(slug).first<StoryRow>();
 }
 
 export const archivePageSize = 12;
@@ -68,9 +69,13 @@ export async function searchStories(env: Env, params: URLSearchParams) {
   const total = Number((count!.results[0] as {n: number}).n);
   const pages = Math.max(1, Math.ceil(total / archivePageSize));
   const page = Math.min(filters.page, pages);
-  const stories = (await env.DB.prepare("SELECT * FROM stories WHERE " + clause + " ORDER BY published_at DESC, id DESC LIMIT ? OFFSET ?")
+  const stories = (await env.DB.prepare("SELECT "+storyColumns+" FROM stories WHERE " + clause + " ORDER BY published_at DESC, id DESC LIMIT ? OFFSET ?")
     .bind(...args, archivePageSize, (page - 1) * archivePageSize).all<StoryRow>()).results;
   const values = (result: D1Result) => result.results.map(r => String((r as {value: string}).value));
   return { ...filters, page, pages, total, stories, cities: values(allCities!), categories: values(allCategories!) };
 }
 export type ArchiveResults = Awaited<ReturnType<typeof searchStories>>;
+
+export async function nextStory(env:Env,slug:string){
+ return env.DB.prepare("SELECT slug,title FROM stories WHERE "+publicStory+" AND slug<>? ORDER BY published_at DESC,id DESC LIMIT 1").bind(slug).first<{slug:string;title:string}>();
+}

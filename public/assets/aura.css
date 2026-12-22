@@ -857,3 +857,47 @@ html:not(.js) .vid-toggle{display:none}
  .premiere.has-editorial-art .hero-shade,.premiere.has-editorial-art[dir=rtl] .hero-shade,[dir=rtl] .premiere.has-editorial-art .hero-shade{background:linear-gradient(0deg,#090909f2 0%,#090909a3 39%,#09090938 70%,#09090930 100%)}
 }
 @media(prefers-reduced-motion:reduce){.has-editorial-art .hero-video{transition:none}}
+
+/* R19: story cinema and readable optional editorial chapters. */
+.story-page.editorial-film{background:#15110e;color:var(--ivory);padding-block-end:80px}
+.story-opening{padding-block:32px 18px;display:grid;gap:16px}.story-opening .lede{max-width:62ch;margin:0}
+.story-back,.editorial-index a,.editorial-next a,.editorial-credits a{color:#f3bd83;text-underline-offset:4px}
+.story-opening h1{margin:0}
+.film-frame video{display:block;margin:0;max-height:80vh;background:#000;border:1px solid #5f4935}
+.editorial-note{padding-block:18px;color:#d9ccc0}
+.editorial-index{display:flex;flex-wrap:wrap;gap:10px 26px;padding-block:30px;border-block-end:1px solid #594736}
+.editorial-index a{min-height:44px;display:flex;align-items:center}
+.editorial-chapter{padding-block:clamp(32px,6vw,90px);scroll-margin-block-start:100px}
+.editorial-chapter h2{font:italic 400 clamp(2rem,4vw,4.2rem)/1.1 var(--f-serif);margin:0 0 22px;color:inherit}
+.editorial-chapter p{font-size:clamp(1rem,1.2vw,1.2rem);white-space:pre-wrap;max-width:70ch;line-height:1.7}
+.editorial-ivory{background:#f3ece1;color:#221b15}
+.editorial-ivory a{color:#673d13}
+.editorial-ivory :focus-visible{outline-color:#673d13}
+.editorial-stills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:24px}
+.editorial-stills figure,.comparison-images figure{margin:0;min-width:0}
+.editorial-stills img,.comparison-images img{width:100%;height:auto;object-fit:cover;display:block}
+.editorial-stills figcaption,.comparison-images figcaption{padding:10px 0;color:#d9ccc0}
+.comparison-images{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.comparison-enhanced .comparison-images{display:grid;grid-template-columns:minmax(0,1fr);gap:0;position:relative;--reveal:50%}
+.comparison-enhanced .comparison-images figure{grid-area:1/1}
+.comparison-enhanced .comparison-images img{aspect-ratio:16/9;object-fit:cover}
+.comparison-enhanced .comparison-images figure+figure picture{display:block;clip-path:inset(0 0 0 var(--reveal))}
+.comparison-enhanced .comparison-images figure+figure figcaption{text-align:end}
+[data-comparison-control]{display:grid;gap:8px;margin:18px 0;max-width:540px}
+[data-comparison-control] input{width:100%;accent-color:#efb26c;height:44px}
+.editorial-chapter blockquote{font:italic 400 clamp(1.7rem,3vw,3.6rem)/1.35 var(--f-serif);margin:0 0 24px;max-width:30ch}
+.editorial-credits{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+.editorial-credits dt{font-size:.9rem;color:#d9ccc0}.editorial-credits dd{margin:8px 0;font-size:1.25rem}
+.editorial-next{border-block-start:1px solid #594736;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;padding-block:24px}
+
+/* Direction-aware horizontal story rail, with progressive controls. */
+.chapter-jump{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:inherit;font-size:var(--text-sm, .86rem);text-decoration:none}
+#mission{scroll-margin-block-start:92px}
+.chapter-jump:focus-visible,.gallery-rest:focus-visible,.story:focus-visible{outline:2px solid var(--accent,#e0e000);outline-offset:3px}
+.gallery-rest{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(46%,1fr);grid-template-columns:none;grid-template-rows:1fr;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;scrollbar-width:thin;padding-block-end:8px}
+.gallery-rest>.story{min-width:0;scroll-snap-align:start}
+.gallery-controls:not([hidden]){display:flex;justify-content:space-between;gap:8px;align-items:center}
+.gallery-controls button{white-space:normal;min-height:44px}.gallery-controls p{margin:0;white-space:nowrap}
+.gallery-controls button:disabled{opacity:.5;cursor:default}
+@media(max-width:760px){.gallery-rest{grid-auto-columns:minmax(82%,1fr)}}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.story img{transition:transform .5s var(--ease)}.story:hover img{transform:scale(1.035)}}

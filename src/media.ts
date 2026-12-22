@@ -34,3 +34,25 @@ export function ambientVideo(id: string, opts: { className?: string; label: stri
     ${f.mp4 ? html`<source data-src="${f.mp4}" type="video/mp4">` : ""}
   </video>`;
 }
+
+/** Released work must use a manifest-approved original or collaboration asset.
+ * Illustrative stock and generated art never become participant portfolios. */
+export function storyAsset(id: unknown, kind?: MediaAsset["kind"]): MediaAsset | null {
+  if (typeof id !== "string") return null;
+  const a=media(id);
+  return a && (a.origin==="original" || a.origin==="collaboration") && (!kind || a.kind===kind)
+    && (a.kind==="video"?!!((a.files.mp4||a.files.webm)&&(a.files.posterWebp||a.files.posterJpg)):!!(a.files.jpg||a.files.webp||a.files.avif))
+    && Object.values(a.files).every(f=>/^\/editorial-files\/[a-zA-Z0-9_/-]+\.[a-zA-Z0-9]+$/.test(f)) ? a : null;
+}
+export function storyAssetOptions(kind: MediaAsset["kind"]): MediaAsset[] {
+  return [...assets.values()].filter(a=>storyAsset(a.id,kind)!==null);
+}
+
+export function storyMediaUrl(file:string|undefined,slug:string):string {
+  return file?file+"?story="+encodeURIComponent(slug):"";
+}
+export function storyPicture(id:string,slug:string):SafeHtml {
+  const a=storyAsset(id,"image");if(!a)return html``;
+  const f=a.files;
+  return html`<picture>${f.avif?html`<source type="image/avif" srcset="${storyMediaUrl(f.avif,slug)}">`:""}${f.webp?html`<source type="image/webp" srcset="${storyMediaUrl(f.webp,slug)}">`:""}<img src="${storyMediaUrl(f.jpg||f.webp||f.avif,slug)}" alt="${a.alt}" width="${a.width}" height="${a.height}" loading="lazy" decoding="async"></picture>`;
+}

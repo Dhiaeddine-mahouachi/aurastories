@@ -1,7 +1,8 @@
 import { html, raw, type SafeHtml } from "../lib/html";
 import { href, icon, layout, type PageCtx } from "./layout";
-import { ambientVideo, media, picture } from "../media";
+import { ambientVideo, media, picture, storyAsset, storyMediaUrl } from "../media";
 import { generateKit, type Brief } from "../domain/creator-kit";
+import { readEdition } from "../domain/editorial";
 import type { StoryRow } from "../repo";
 
 export interface HomeData {
@@ -67,6 +68,7 @@ export function homePage(c: PageCtx, d: HomeData): string {
       ${[["still-potter-hands",c.t.nav.businesses,"business"],["still-photographer",c.t.nav.creators,"creators"],["still-lens",c.t.nav.studio,"studio"]].map(([id,title,target],i)=>html`<a href="#${target}">${picture(id!,{altOverride:""})}<span>0${i+1}</span><b>${title}</b></a>`)}
     </nav>
     <div class="hero-foot wrap">
+      <a class="chapter-jump" href="#mission">${t.scroll} <span aria-hidden="true">↓</span></a>
       <a class="film-entry" href="${href(c,"/studio")}">${c.t.cinema.studio} ${icon.arrow}</a>
       <button type="button" class="vid-toggle" data-video-toggle aria-pressed="true" aria-label="${c.t.common.play}" data-label-pause="${c.t.common.pause}" data-label-play="${c.t.common.play}">${icon.pause}${icon.play}</button>
       <progress class="reel-progress" hidden aria-label="${t.heroVision}"></progress><p class="credit">${editorialHero?c.t.common.editorialHeroCredit:c.t.common.licensedFootage}</p>
@@ -246,14 +248,14 @@ export function statusLabel(status: string, c: PageCtx): string {
 function storyGallery(c: PageCtx, stories: StoryRow[]): SafeHtml {
   const [lead, ...rest] = stories;
   const card = (s: StoryRow, big = false) => {
-    let poster = "";
-    try { poster = (JSON.parse(s.media_json) as { poster?: string }).poster || ""; } catch { /* no poster */ }
+    const film=storyAsset(readEdition(s.editorial_json).film,"video");
+    const poster=storyMediaUrl(film?.files.posterWebp||film?.files.posterJpg,s.slug);
     return html`<a class="${`story${big ? " story-lead" : ""}`}" href="${href(c, `/stories/${s.slug}`)}">
       ${poster ? html`<img src="${poster}" alt="" loading="lazy">` : html`<span class="ph" aria-hidden="true"></span>`}
       <span class="story-meta"><span class="tag">${s.category || ""}</span><b>${s.title}</b><span>${[s.city, s.duration_sec ? `${Math.round(s.duration_sec / 60) || 1} min` : "", s.creator_credit].filter(Boolean).join(" · ")}</span>${s.is_sponsored ? html`<span class="tag tag-accent">Sponsored</span>` : ""}</span>
     </a>`;
   };
-  return html`<div class="gallery">${lead ? card(lead, true) : ""}${rest.length?html`<div class="gallery-secondary" data-gallery><div class="gallery-rest" data-gallery-track>${rest.slice(0, 4).map((s) => card(s))}</div>${rest.length>1?html`<div class="gallery-controls" hidden><button type="button" class="btn btn-ghost-light btn-sm" data-gallery-prev>${c.t.launch.previousStory}</button><p role="status" data-gallery-status></p><button type="button" class="btn btn-ghost-light btn-sm" data-gallery-next>${c.t.launch.nextStory}</button></div>`:""}</div>`:""}</div>`;
+  return html`<div class="gallery">${lead ? card(lead, true) : ""}${rest.length?html`<div class="gallery-secondary" data-gallery><div class="gallery-rest" data-gallery-track tabindex="0" aria-label="${c.t.nav.stories}">${rest.slice(0, 4).map((s) => card(s))}</div>${rest.length>1?html`<div class="gallery-controls" hidden><button type="button" class="btn btn-ghost-light btn-sm" data-gallery-prev>${c.t.launch.previousStory}</button><p role="status" data-gallery-status></p><button type="button" class="btn btn-ghost-light btn-sm" data-gallery-next>${c.t.launch.nextStory}</button></div>`:""}</div>`:""}</div>`;
 }
 
 export function studioShowcase(c: PageCtx, kit: ReturnType<typeof generateKit>, interactive = false, brief: Brief = SAMPLE_BRIEF): SafeHtml {

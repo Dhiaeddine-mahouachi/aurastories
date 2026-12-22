@@ -4,6 +4,7 @@ import { ApiError } from "../lib/http";
 import { currentAdmin, login, logout, requireAdminWrite, type AdminSession } from "./admin-auth";
 import * as V from "../views/admin";
 import { operations } from "./operations";
+import { editorialWrite, editorialView } from "../editorial-admin";
 import { APPLICATION_STATUSES, APPLICATION_TYPES, canMoveApplication, type ApplicationStatus } from "../domain/applications";
 import { audit } from "../lib/audit";
 import { cleanText } from "../lib/validate";
@@ -58,6 +59,7 @@ export async function handleAdmin(req: Request, env: Env, nonce: string): Promis
     const form = await req.formData();
     await requireAdminWrite(req, env, form);
     if (path === "/admin/logout") return redirect("/admin", { "set-cookie": await logout(req, env, s) });
+    const editorial=await editorialWrite(env,path,form,s.email);if(editorial)return redirect(editorial);
 
     const st = path.match(/^\/admin\/applications\/([0-9a-f-]{36})\/status$/);
     if (st) {
@@ -179,6 +181,7 @@ export async function handleAdmin(req: Request, env: Env, nonce: string): Promis
     const csv=[t.columns.map(csvCell).join(","),...t.rows.map(row=>row.map(csvCell).join(","))].join("\r\n");
     return new Response(csv,{headers:{"content-type":"text/csv; charset=utf-8","content-disposition":'attachment; filename="aurastories-'+exp[1]+'.csv"',"cache-control":"private,no-store"}});
   }
+  const editorial=await editorialView(env,path,a);if(editorial)return page(editorial);
   const operational = await operations(env, path,url.searchParams);
   if (operational) return page(V.operationsView(a, operational));
   throw new ApiError(404, "Not found.");

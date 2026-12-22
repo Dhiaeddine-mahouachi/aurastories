@@ -79,13 +79,25 @@
     const track=gallery.querySelector("[data-gallery-track]"),cards=[...track.querySelectorAll(".story")];
     const prev=gallery.querySelector("[data-gallery-prev]"),next=gallery.querySelector("[data-gallery-next]"),controls=gallery.querySelector(".gallery-controls");
     if(!controls||!prev||!next)continue;
+    const rtl=()=>getComputedStyle(track).direction==="rtl";
     let index=0;
-    const refresh=()=>{prev.disabled=index===0;next.disabled=index===cards.length-1;gallery.querySelector("[data-gallery-status]").textContent=(index+1)+" / "+cards.length;};
-    const move=delta=>{index=Math.max(0,Math.min(cards.length-1,index+delta));cards[index].scrollIntoView({block:"nearest",inline:"start",behavior:reduced.matches?"instant":"smooth"});refresh();};
-    const sync=()=>{const left=track.getBoundingClientRect();const start=root.dir==="rtl"?left.right:left.left;let distance=Infinity;cards.forEach((card,i)=>{const r=card.getBoundingClientRect(),edge=root.dir==="rtl"?r.right:r.left;const delta=Math.abs(edge-start);if(delta<distance){distance=delta;index=i;}});refresh();};
+    const sync=()=>{
+      const r=track.getBoundingClientRect(),visible=cards.map((card,i)=>({i,r:card.getBoundingClientRect()})).filter(x=>x.r.right>r.left+2&&x.r.left<r.right-2);
+      if(visible.length)index=visible[0].i;
+      const first=cards[0].getBoundingClientRect(),last=cards[cards.length-1].getBoundingClientRect();
+      prev.disabled=rtl()?first.right<=r.right+2:first.left>=r.left-2;
+      next.disabled=rtl()?last.left>=r.left-2:last.right<=r.right+2;
+      const range=visible.length?visible[0].i+1+(visible.length>1?"–"+(visible.at(-1).i+1):""):"1";
+      const status=gallery.querySelector("[data-gallery-status]"),label=range+" / "+cards.length;
+      if(status.textContent!==label)status.textContent=label;
+    };
+    const move=delta=>{
+      const r=track.getBoundingClientRect(),target=cards[Math.max(0,Math.min(cards.length-1,index+delta))].getBoundingClientRect();
+      track.scrollBy({left:rtl()?target.right-r.right:target.left-r.left,behavior:reduced.matches?"instant":"smooth"});
+    };
     prev.addEventListener("click",()=>move(-1));next.addEventListener("click",()=>move(1));
-    track.addEventListener("scroll",sync,{passive:true});
-    controls.hidden=false;refresh();
+    track.addEventListener("scroll",sync,{passive:true});window.addEventListener("resize",sync,{passive:true});
+    controls.hidden=false;sync();
   }
 
   // Reveal on scroll.
@@ -243,3 +255,12 @@ document.querySelectorAll(".market form").forEach(form=>{
     });
   });
 });
+
+(() => {
+  for(const area of document.querySelectorAll("[data-comparison]")){
+    const control=area.querySelector("[data-comparison-control]"),input=control?.querySelector("input"),images=area.querySelector(".comparison-images");
+    if(!input||!images)continue;
+    const render=()=>images.style.setProperty("--reveal",input.value+"%");
+    input.addEventListener("input",render);render();area.classList.add("comparison-enhanced");control.hidden=false;
+  }
+})();

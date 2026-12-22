@@ -25,6 +25,10 @@ async function startServer() {
   const persist = ".wrangler/e2e";
   rmSync(persist, { recursive: true, force: true });
   execFileSync("npx", ["wrangler", "d1", "migrations", "apply", "aurastories-db", "--local", "--persist-to", persist], { stdio: "ignore", env: { ...process.env, CI: "1" } });
+  // Local isolated test data; never used when E2E_BASE is supplied.
+  const edition=JSON.stringify({chapters:{process:"E2E public process"},credits:[{name:"E2E consented credit",role:"Test director",consented:true},{name:"E2E private credit",role:"Test",consented:false}]}).replaceAll("'","''");
+  const rows=Array.from({length:5},(_,i)=>"('test-release-"+i+"','test-release-"+i+"','E2E release "+i+"','Local test only','published',1,1,datetime('now'),'"+edition+"','PRIVATE-TEST-RELEASE-REFERENCE')").join(",");
+  execFileSync("npx",["wrangler","d1","execute","aurastories-db","--local","--persist-to",persist,"--command","INSERT INTO stories(id,slug,title,summary,status,rights_approved,consent_complete,published_at,editorial_json,release_evidence) VALUES "+rows],{stdio:"ignore",env:{...process.env,CI:"1"}});
   server = spawn("npx", ["wrangler", "dev", "--local", "--port", "8788", "--persist-to", persist, "--var", "APP_ENV:test", "--var", "ADMIN_EMAIL:"+ADMIN_EMAIL, "--var", "ADMIN_PASSWORD_HASH:"+execFileSync(process.execPath, ["scripts/hash-password.mjs", ADMIN_PASSWORD], {encoding:"utf8"}).trim()], { stdio: ["ignore", "pipe", "pipe"], detached: true });
   let log = ""; server.stdout.on("data", (d) => (log += d)); server.stderr.on("data", (d) => (log += d));
   BASE = "http://localhost:8788";
@@ -184,12 +188,42 @@ await test("admin login → review application → status change is audited; CSR
     const path = "/admin/"+route;
     const response = await p.goto(BASE+path);
     eq(response.status(),200,path);
-    assert(await p.locator(".ops-table").count(), "real operational view "+route);
+    assert(await p.locator(route==="stories"?"form[action='/admin/stories/new']":".ops-table").count(), "real operational view "+route);
     eq((await fetch(BASE+path)).status,401,"unauthenticated "+route);
   }
   await ctx.close();
 });
 
+await test("editorial drafts and approval gate, private evidence, stale revisions and CSRF",async()=>{
+ const ctx=await browser.newContext();const p=await ctx.newPage();
+ await p.goto(BASE+"/admin");
+ await p.fill('[name=email]',ADMIN_EMAIL);await p.fill('[name=password]',ADMIN_PASSWORD);
+ await Promise.all([p.waitForURL(/\/admin$/),p.locator('button[type=submit]').click()]);
+ await p.goto(BASE+"/admin/stories");
+ const create=p.locator('form[action="/admin/stories/new"]');
+ await create.locator('[name=title]').fill("E2E editorial draft");await create.locator('[name=slug]').fill("e2e-editorial-draft");
+ await Promise.all([p.waitForURL(/e2e-editorial-draft/),create.locator('button').click()]);
+ const csrf=await p.locator('[name=csrf]').first().inputValue();
+ const saved=await p.request.post(BASE+"/admin/stories/e2e-editorial-draft",{form:{csrf,revision:"0",op:"save",title:"E2E editorial draft",summary:"Local test synopsis",process:"Test process",rightsEvidence:"PRIVATE-RIGHTS-EVIDENCE",consentEvidence:"PRIVATE-CONSENT-EVIDENCE"},headers:{origin:BASE},maxRedirects:0});
+ eq(saved.status(),303,"save draft");
+ const stale=await p.request.post(BASE+"/admin/stories/e2e-editorial-draft",{form:{csrf,revision:"0",op:"save",title:"stale"},headers:{origin:BASE},maxRedirects:0});eq(stale.status(),409,"reject stale edits");
+ const release=await p.request.post(BASE+"/admin/stories/e2e-editorial-draft",{form:{csrf,revision:"1",op:"publish",release:"yes"},headers:{origin:BASE},maxRedirects:0});eq(release.status(),409,"no rights-approved film, no release");
+ const forged=await p.request.post(BASE+"/admin/stories/e2e-editorial-draft",{form:{revision:"1",op:"publish",release:"yes"},headers:{origin:BASE},maxRedirects:0});eq(forged.status(),403,"editorial CSRF");
+ const pub=await fetch(BASE+"/stories/e2e-editorial-draft");eq(pub.status,404,"draft inaccessible");
+ assert(!(await pub.text()).includes("PRIVATE-RIGHTS-EVIDENCE"),"no disclosure");
+ const search=await fetch(BASE+"/explore?q=e2e-editorial-draft");assert(!(await search.text()).includes("E2E editorial draft"),"draft omitted from search");
+ eq((await fetch(BASE+"/editorial-files/hidden.mp4?story=e2e-editorial-draft")).status,404,"draft media inaccessible");
+ await ctx.close();
+});
+if(!process.env.E2E_BASE)await test("story chapters, private credits, gallery direction and immediate withdrawal",async()=>{
+ const ctx=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"reduce"});const p=await ctx.newPage();
+ for(const l of ["","/ar"]){await p.goto(BASE+l+"/stories/test-release-0");assert((await p.locator("main").innerText()).includes("E2E public process"),"chapter renders");assert((await p.content()).includes("E2E consented credit"),"consented credit visible");assert(!(await p.content()).includes("E2E private credit"),"unconsented credit hidden");assert(!(await p.content()).includes("PRIVATE-TEST-RELEASE-REFERENCE"),"private release evidence hidden");await p.goto(BASE+l+"/");const rail=p.locator("[data-gallery-track]");await rail.scrollIntoViewIfNeeded();const next=p.locator("[data-gallery-next]");assert(await next.isEnabled(),"next enabled");await next.scrollIntoViewIfNeeded();const before=await p.evaluate(()=>scrollY);await next.click();await p.waitForTimeout(350);assert(Math.abs(await rail.evaluate(e=>e.scrollLeft))>5,"rail scrolls horizontally");assert(Math.abs(await p.evaluate(()=>scrollY)-before)<5,"rail does not jump vertically");}
+ await p.goto(BASE+"/admin");await p.fill('[name=email]',ADMIN_EMAIL);await p.fill('[name=password]',ADMIN_PASSWORD);await Promise.all([p.waitForURL(/\/admin$/),p.locator('button[type=submit]').click()]);
+ await p.goto(BASE+"/admin/stories/test-release-0");const csrf=await p.locator('[name=csrf]').first().inputValue();
+ const result=await p.request.post(BASE+"/admin/stories/test-release-0",{form:{csrf,revision:"0",op:"withdraw"},headers:{origin:BASE},maxRedirects:0});eq(result.status(),303,"withdraw");
+ eq((await fetch(BASE+"/stories/test-release-0")).status,404,"withdrawn story no longer public");assert(!(await (await fetch(BASE+"/explore?q=test-release-0")).text()).includes('E2E release 0'),"withdrawn result not searchable");
+ await ctx.close();
+});
 console.log("\nBrowser journeys");
 await test("homepage desktop: 12 chapters, hero video, no console errors", async () => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });

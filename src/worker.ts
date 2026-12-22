@@ -10,10 +10,12 @@ import { splitLocale, localePath } from "./i18n";
 import { ctx, type PageCtx } from "./views/layout";
 import { homePage, studioShowcase, type HomeData } from "./views/home";
 import * as P from "./views/pages";
-import { campaignStats, listCampaigns, publishedStories, storyBySlug, searchStories } from "./repo";
+import { campaignStats, listCampaigns, publishedStories, storyBySlug, searchStories, nextStory } from "./repo";
 import { submitApplication } from "./api/applications";
 import { demoKit } from "./api/studio";
 import { handleAdmin } from "./api/admin";
+import { storyAsset } from "./media";
+import { readEdition } from "./domain/editorial";
 import { flagsFrom } from "./domain/flags";
 
 import { BUILD } from "./build";
@@ -55,7 +57,7 @@ async function publicPage(req: Request, env: Env, c: PageCtx): Promise<Response 
   const story = p.match(/^\/stories\/([a-z0-9-]{1,120})$/);
   if (story) {
     const s = await storyBySlug(env, story[1]!);
-    return s ? htmlResponse(P.storyPage(c, s)) : null;
+    return s ? htmlResponse(P.storyPage(c, s,await nextStory(env,s.slug))) : null;
   }
   return null;
 }
@@ -77,6 +79,18 @@ async function route(req: Request, env: Env, nonce: string, execution: Execution
   const url = new URL(req.url);
   const path = url.pathname;
   const flags = flagsFrom(env.FEATURE_FLAGS);
+  if(path.startsWith("/editorial-files/")){
+    if(!["GET","HEAD"].includes(req.method))throw new ApiError(405,"Method not allowed.");
+    const slug=url.searchParams.get("story")||"";
+    if(!/^[a-z0-9-]{1,120}$/.test(slug))throw new ApiError(404,"Media unavailable.");
+    const story=await storyBySlug(env,slug);
+    if(!story)throw new ApiError(404,"Media unavailable.");
+    const e=readEdition(story.editorial_json),ids=[e.film,...e.stills.map(s=>s.asset),e.comparison?.before,e.comparison?.after];
+    if(!ids.some(id=>{const a=storyAsset(id);return a&&Object.values(a.files).includes(path);}))throw new ApiError(404,"Media unavailable.");
+    const source=new URL(url);source.search="";const headers=new Headers();const range=req.headers.get("range");if(range)headers.set("range",range);
+    const r=await env.ASSETS.fetch(new Request(source,{method:req.method,headers}));
+    const output=new Headers(r.headers);output.set("cache-control","no-store");return new Response(r.body,{status:r.status,headers:output});
+  }
   const marketPath = splitLocale(path).path.replace(/\/+$/, "");
   if (marketPath==="/portfolio-media")return portfolioMedia(req,env,nonce);
   if (["/forgot-password","/verify-email","/dashboard", "/login", "/register", "/onboarding", "/creator-discovery", "/admin/market"].includes(marketPath)) return marketplace(req, env, nonce, marketPath, execution);
@@ -84,7 +98,7 @@ async function route(req: Request, env: Env, nonce: string, execution: Execution
   // --- API ---
   if (path.startsWith("/api/")) {
     if (path === "/api/health") {
-      const db = await env.DB.prepare("SELECT c.id,m.review,p.revision,n.kind,d.creator,i.brief,v.revision,sp.plan_json,sc.scene_json,cc.id,ci.creator,pd.revision,ps.id,pr.last_note FROM campaigns c LEFT JOIN members m ON 0 LEFT JOIN story_previews p ON 0 LEFT JOIN project_notes n ON 0 LEFT JOIN creator_directory d ON 0 LEFT JOIN invitations i ON 0 LEFT JOIN story_versions v ON 0 LEFT JOIN studio_plans sp ON 0 LEFT JOIN scene_previews sc ON 0 LEFT JOIN creator_collections cc ON 0 LEFT JOIN creator_collection_items ci ON 0 LEFT JOIN profile_drafts pd ON 0 LEFT JOIN portfolio_stills ps ON 0 LEFT JOIN project_reads pr ON 0 LIMIT 1").first().then(row => row ? "ok" : "error", () => "error");
+      const db = await env.DB.prepare("SELECT c.id,m.review,p.revision,n.kind,d.creator,i.brief,v.revision,sp.plan_json,sc.scene_json,cc.id,ci.creator,pd.revision,ps.id,pr.last_note,st.editorial_revision FROM campaigns c LEFT JOIN members m ON 0 LEFT JOIN story_previews p ON 0 LEFT JOIN project_notes n ON 0 LEFT JOIN creator_directory d ON 0 LEFT JOIN invitations i ON 0 LEFT JOIN story_versions v ON 0 LEFT JOIN studio_plans sp ON 0 LEFT JOIN scene_previews sc ON 0 LEFT JOIN creator_collections cc ON 0 LEFT JOIN creator_collection_items ci ON 0 LEFT JOIN profile_drafts pd ON 0 LEFT JOIN portfolio_stills ps ON 0 LEFT JOIN project_reads pr ON 0 LEFT JOIN stories st ON 0 LIMIT 1").first().then(row => row ? "ok" : "error", () => "error");
       return json({ ok: db === "ok", service: "aurastories", env: env.APP_ENV, build: BUILD, db }, db === "ok" ? 200 : 503);
     }
     if (path === "/api/campaigns/100-stories/stats" && req.method === "GET") {

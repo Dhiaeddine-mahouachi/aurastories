@@ -1,6 +1,7 @@
 import { html, raw, type SafeHtml } from "../lib/html";
 import { href, icon, layout, type PageCtx } from "./layout";
-import { picture, ambientVideo, media } from "../media";
+import { picture, ambientVideo, media, storyAsset, storyPicture, storyMediaUrl } from "../media";
+import { readEdition, CHAPTER_KEYS } from "../domain/editorial";
 import { generateKit } from "../domain/creator-kit";
 import { SAMPLE_BRIEF, studioShowcase, statusLabel, type HomeData } from "./home";
 import type { CampaignRow, StoryRow, ArchiveResults } from "../repo";
@@ -224,17 +225,26 @@ export function explorePage(c: PageCtx, r: ArchiveResults): string {
   });
 }
 
-export function storyPage(c: PageCtx, s: StoryRow): string {
-  let m: { mp4?: string; poster?: string; vtt?: string } = {};
-  try { m = JSON.parse(s.media_json); } catch { /* empty */ }
+export function storyPage(c: PageCtx, s: StoryRow, next: {slug:string;title:string}|null = null): string {
+  const t=c.t.editorial, e=readEdition(s.editorial_json), film=storyAsset(e.film,"video");
+  const chapters=CHAPTER_KEYS.filter(k=>!!e.chapters[k]);
+  const links=[...(film?[{id:"film",label:t.film}]:[]),...chapters.map(k=>({id:k,label:t[k]})),...(e.stills.length?[{id:"behind-scenes",label:t.behind}]:[]),...(e.comparison?[{id:"comparison",label:t.comparison}]:[]),...(e.interview?[{id:"interview",label:t.interview}]:[]),...(e.credits.length?[{id:"credits",label:t.credits}]:[])];
   return layout(c, {
     title: s.title, description: s.summary || s.title,
-    body: html`<article class="story-page"><header class="wrap"><p class="eyebrow">${[s.city, s.category].filter(Boolean).join(" · ")}</p><h1 class="h-xxl">${s.title}</h1>${s.is_sponsored ? html`<p class="tag tag-accent">Sponsored${s.sponsor_disclosure ? ` · ${s.sponsor_disclosure}` : ""}</p>` : ""}</header>
-      ${m.mp4 ? html`<div class="wrap"><video controls playsinline preload="metadata" poster="${m.poster || ""}" src="${m.mp4}">${m.vtt ? html`<track kind="captions" src="${m.vtt}" default>` : ""}</video></div>` : ""}
-      <div class="wrap prose"><p class="lede">${s.summary || ""}</p><p>${s.business_name ? html`Business: <b>${s.business_name}</b>` : ""} ${s.creator_credit ? html` · Creator: <b>${s.creator_credit}</b>` : ""}</p>${s.transcript ? html`<details class="transcript"><summary>Transcript</summary><p>${s.transcript}</p></details>` : ""}</div></article>`,
+    body: html`<article class="story-page editorial-film"><header class="wrap story-opening"><a class="story-back" href="${href(c,"/explore")}">${icon.back} ${c.t.nav.stories}</a><p class="eyebrow">${[s.city, s.category].filter(Boolean).join(" · ")}</p><h1 class="h-xxl" dir="auto">${s.title}</h1>
+    ${s.summary?html`<p class="lede" dir="auto">${s.summary}</p>`:""}${s.is_sponsored?html`<p class="tag tag-accent">${t.sponsored}${s.sponsor_disclosure?` · ${s.sponsor_disclosure}`:""}</p>`:""}
+    ${s.business_name||s.creator_credit?html`<p>${s.business_name?html`<b>${t.business}:</b> ${s.business_name}`:""} ${s.creator_credit?html`<b>${t.creator}:</b> ${s.creator_credit}`:""}</p>`:""}</header>
+    ${film?html`<section id="film" class="film-frame wrap"><h2 class="sr-only">${t.film}</h2><video controls playsinline preload="none" poster="${storyMediaUrl(film.files.posterWebp||film.files.posterJpg,s.slug)}" width="${film.width}" height="${film.height}" aria-label="${s.title}">${film.files.webm?html`<source src="${storyMediaUrl(film.files.webm,s.slug)}" type="video/webm">`:""}${film.files.mp4?html`<source src="${storyMediaUrl(film.files.mp4,s.slug)}" type="video/mp4">`:""}${film.files.vtt?html`<track kind="captions" label="${t.captions}" src="${storyMediaUrl(film.files.vtt,s.slug)}" default>`:""}</video></section>`:html`<p class="wrap editorial-note">${t.mediaUnavailable}</p>`}
+    ${links.length?html`<nav class="wrap editorial-index" aria-label="${t.chapters}">${links.map(x=>html`<a href="#${x.id}">${x.label}</a>`)}</nav>`:""}
+    ${chapters.map((k,i)=>html`<section id="${k}" class="editorial-chapter ${i%2?"editorial-ivory":""}"><div class="wrap"><h2>${t[k]}</h2><p dir="auto">${e.chapters[k]}</p></div></section>`)}
+    ${e.stills.length?html`<section class="editorial-chapter wrap" id="behind-scenes"><h2>${t.behind}</h2><div class="editorial-stills">${e.stills.map(still=>html`<figure>${storyPicture(still.asset,s.slug)}<figcaption dir="auto">${still.caption}</figcaption></figure>`)}</div></section>`:""}
+    ${e.comparison?html`<section class="editorial-chapter wrap" id="comparison" data-comparison><h2>${t.comparison}</h2><div class="comparison-images"><figure>${storyPicture(e.comparison.before,s.slug)}<figcaption>${e.comparison.beforeLabel}</figcaption></figure><figure>${storyPicture(e.comparison.after,s.slug)}<figcaption>${e.comparison.afterLabel}</figcaption></figure></div><label data-comparison-control hidden>${t.compare}<input type="range" min="0" max="100" value="50" aria-label="${t.compare}"></label></section>`:""}
+    ${e.interview?html`<section id="interview" class="editorial-chapter editorial-ivory"><div class="wrap"><h2>${t.interview}</h2><blockquote dir="auto">${e.interview.quote}</blockquote>${e.interview.transcript?html`<details><summary>${t.transcript}</summary><p dir="auto">${e.interview.transcript}</p></details>`:""}</div></section>`:""}
+    ${s.transcript?html`<section class="editorial-chapter wrap"><details class="transcript"><summary>${t.transcript}</summary><p dir="auto">${s.transcript}</p></details></section>`:""}
+    ${e.credits.length?html`<section id="credits" class="editorial-chapter wrap"><h2>${t.credits}</h2><dl class="editorial-credits">${e.credits.map(credit=>html`<div><dt>${credit.role}</dt><dd>${credit.link?html`<a href="${credit.link}" rel="noreferrer" target="_blank" dir="auto">${credit.name}</a>`:credit.name}</dd></div>`)}</dl></section>`:""}
+    <nav class="wrap editorial-next" aria-label="${t.next}"><a href="${href(c,"/explore")}">${icon.back} ${c.t.nav.stories}</a>${next?html`<a href="${href(c,"/stories/"+next.slug)}">${t.next}: ${next.title} ${icon.arrow}</a>`:""}</nav></article>`,
   });
 }
-
 export function aboutPage(c: PageCtx): string {
   const t = c.t.home;
   return layout(c, {
