@@ -48,13 +48,13 @@ export function homePage(c: PageCtx, d: HomeData): string {
   const target = s?.progress.target ?? 100;
   const vision = media("vision");
   const featured=d.stories.find(s=>s.campaign_id==="100-stories"&&readEdition(s.editorial_json).pick&&poster(s));
-  const editorialHero = media("aura-editorial-hero");
+  const editorialHero = media("hero");
   const kit = generateKit(SAMPLE_BRIEF);
 
   // 1 — Cinematic entrance
   const hero = html`<section id="hero" class="hero premiere${editorialHero?" has-editorial-art":""}" aria-labelledby="hero-title" data-chapter="01">
     <div class="hero-media">
-      ${featured?html`<picture class="hero-editorial"><img src="${poster(featured)}" alt="" fetchpriority="high"></picture>`:editorialHero?picture("aura-editorial-hero",{eager:true,className:"hero-editorial",altOverride:""}):""}
+      ${featured?html`<picture class="hero-editorial"><img src="${poster(featured)}" alt="" fetchpriority="high"></picture>`:editorialHero?html`<picture class="hero-editorial"><source media="(orientation:portrait)" srcset="/media/stills/hero-poster-portrait.webp"><img src="/media/stills/hero-poster.webp" width="1600" height="900" fetchpriority="high" alt=""></picture>`:""}
       ${featured?"":ambientVideo("hero", { className: "hero-video", label: c.t.common.licensedFootage, hero: true, posterId:editorialHero?.id })}
       <div class="hero-shade" aria-hidden="true"></div>
     </div>
@@ -73,7 +73,7 @@ export function homePage(c: PageCtx, d: HomeData): string {
       <a class="chapter-jump" href="#mission">${t.scroll} <span aria-hidden="true">↓</span></a>
       <a class="film-entry" href="${href(c,"/studio")}">${c.t.cinema.studio} ${icon.arrow}</a>
       ${featured?html`<a class="credit" href="${href(c,"/stories/"+featured.slug)}">${[featured.title,featured.creator_credit].filter(Boolean).join(" · ")} ${icon.arrow}</a>`:html`<button type="button" class="vid-toggle" data-video-toggle aria-pressed="true" aria-label="${c.t.common.play}" data-label-pause="${c.t.common.pause}" data-label-play="${c.t.common.play}">${icon.pause}${icon.play}</button>
-      <progress class="reel-progress" hidden aria-label="${t.heroVision}"></progress><p class="credit">${editorialHero?c.t.common.editorialHeroCredit:c.t.common.licensedFootage}</p>`}
+      <progress class="reel-progress" hidden aria-label="${t.heroVision}"></progress><p class="credit">${c.t.common.licensedFootage}</p>`}
     </div>
   </section>`;
 
@@ -193,18 +193,19 @@ export function homePage(c: PageCtx, d: HomeData): string {
   </div>`);
 
   // 10 — Founder
-  const founder = chapter("founder", "ch-forest-deep", "10", html`<div class="wrap founder">
-    <div class="founder-mark" aria-hidden="true"><span>DM</span></div>
-    <div>
+  const founder = chapter("founder", "ch-forest-deep", "10", html`<div class="wrap rushes">
+    <div class="director">
       <p class="eyebrow eyebrow-light">${t.founderEyebrow}</p>
       <h2 id="founder-title" class="h-xl">${t.founderTitle}</h2>
       <p class="lede lede-light">${t.founderText}</p>
-      <p class="sig"><b>${t.founderName}</b><span>${t.founderRole}</span></p>
-      <a class="btn-text btn-text-light" href="${c.parent}" rel="noopener">AuraDigital ${icon.arrow}</a>
+      <a class="btn-text btn-text-light" href="${href(c,"/studio/filming")}">${c.t.nav.studio} ${icon.arrow}</a>
     </div>
+    <div>${["potter-hands","tripod","editor"].map((id,i)=>html`<figure class="take">
+      <div>${picture("still-"+id,{altOverride:""})}<span aria-hidden="true" dir="ltr">AS / 0${i+1}</span></div>
+      <figcaption><b>${[t.sceneOne,t.sceneTwo,t.sceneThree][i]}</b><small dir="ltr" aria-hidden="true">00:00:00:00</small></figcaption>
+    </figure>`)}<p class="credit">${c.t.common.licensedFootage}</p></div>
   </div>`);
 
-  // 11 — Future
   const future = chapter("future", "ch-ivory", "11", html`<div class="wrap">
     <p class="eyebrow">${t.futureEyebrow}</p>
     <h2 id="future-title" class="h-xl">${t.futureTitle}</h2>
@@ -234,7 +235,7 @@ export function homePage(c: PageCtx, d: HomeData): string {
     <p class="film-note">${c.t.common.demoLabel} · ${c.t.common.licensedFootage}</p>
   </dialog>` : "";
 
-  const jsonLd = raw(JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: "AuraStories", url: c.origin, slogan: "Make the unseen seen.", parentOrganization: { "@type": "Organization", name: "AuraDigital", url: c.parent }, founder: { "@type": "Person", name: "Dhia Mahouachi" }, areaServed: "Istanbul, Türkiye" }).replace(/</g, "\\u003c"));
+  const jsonLd = raw(JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: "AuraStories", url: c.origin, slogan: "Make the unseen seen.", parentOrganization: { "@type": "Organization", name: "AuraDigital", url: c.parent }, areaServed: "Istanbul, Türkiye" }).replace(/</g, "\\u003c"));
 
   return layout(c, { body: html`${hero}${mission}${connect}${campaign}${stories}${creators}${studio}${business}${impact}${founder}${future}${final}${film}`, bodyClass: "home", jsonLd, scripts: [] });
 }

@@ -184,10 +184,23 @@ try {
   assert.equal(await b.locator(".approval-welcome").count(),0);
   // Private portfolio upload: approved creator, real PNG, no cross-account or anonymous access.
   await c.goto("/onboarding");
+  for(const client of [b,c]){
+    const initial=client.viewportSize();
+    for(const width of [320,390,768,1024,1440]){
+      await client.setViewportSize({width,height:844});
+      await client.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true)))));
+      assert.ok(await client.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"overflow "+client.url()+" "+width);
+    }
+    await client.setViewportSize(initial);
+  }
   const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aVQAAAABJRU5ErkJggg==","base64");
   await c.locator('[name=image]').setInputFiles({name:"still.png",mimeType:"image/png",buffer:png});
+  await c.route("**/portfolio-media",route=>route.abort(),{times:1});
+  await c.locator(".portfolio-desk button[type=submit]").first().click();
+  await c.locator(".portfolio-desk [role=status]").filter({hasText:"Upload failed"}).waitFor({timeout:5000});
+  assert.equal(await c.locator(".portfolio-desk progress").isVisible(),false);
   await c.locator('form[enctype="multipart/form-data"] button').click();
-  await c.waitForURL(/media=1/);
+  await c.waitForURL(/media=1/,{timeout:12000});
   const privateUrl=await c.locator(".portfolio-grid img").getAttribute("src");
   assert.equal((await c.request.get(privateUrl)).status(),200);
   assert.equal((await a.request.get(privateUrl)).status(),200);
@@ -196,7 +209,7 @@ try {
   assert.equal(await post(d,{op:"remove",id:new URL(privateUrl,base).searchParams.get("id")},"/portfolio-media"),404);
   assert.equal((await c.request.post("/portfolio-media",{multipart:{op:"upload",image:{name:"bad.svg",mimeType:"image/svg+xml",buffer:Buffer.from("<svg/>")}},headers:{origin:base},maxRedirects:0})).status(),422);
   await c.locator(".portfolio-grid form:has([name=op][value=remove]) button").click();
-  await c.waitForURL(/media=1/);
+  await c.waitForURL(/media=1/,{timeout:12000});
   assert.equal((await c.request.get(privateUrl)).status(),404);
   await b.locator(".market .new-brief summary").click();
   await fill(b, {
@@ -205,6 +218,7 @@ try {
     niche: "Food",
     brief: "A coffee story",
     deliverables: "1 reel",
+    skills: "Location sound",
     rights: "Organic only",
     budget: "500",
     due: "2030-12-01",
@@ -212,6 +226,7 @@ try {
   await b.locator(".new-brief [name=cover]").selectOption("still-chef");
   await click(b, "create");
   assert.match(await b.locator(".campaign-cover img").getAttribute("src"),/chef/);
+  assert.match(await b.locator("article").first().innerText(),/Location sound/);
   const id = await b.locator("article [name=id]").first().inputValue();
   await c.goto("/dashboard");
   assert.equal(await c.locator("article").count(), 0);
@@ -280,7 +295,7 @@ try {
   await c.goto("/onboarding");
   await c.locator('[name=image]').setInputFiles({name:"cover.png",mimeType:"image/png",buffer:png});
   await c.locator('form[enctype="multipart/form-data"] button').click();
-  await c.waitForURL(/media=1/);
+  await c.waitForURL(/media=1/,{timeout:12000});
   const coverUrl=await c.locator(".portfolio-grid img").getAttribute("src"), coverId=new URL(coverUrl,base).searchParams.get("id"), directoryUrl=coverUrl+"&cover=directory";
   assert.equal((await b.request.get(directoryUrl)).status(),404);
   assert.equal(await post(c,{op:"cover",id:coverId,scope:"directory"},"/portfolio-media"),422);

@@ -142,4 +142,36 @@ body .btn-accent:enabled:hover,body a.btn-accent:hover{color:#0b1712;background:
  .site-header .lang .pop{position:fixed;inset:72px 10px auto;width:auto;max-height:calc(100dvh - 90px);overflow:auto}
  .site-header .eco .pop{max-height:calc(100dvh - 90px);overflow:auto}
 }
+
+.rushes{display:grid;grid-template-columns:2fr 3fr;align-items:start;gap:6vw}
+.rushes .director{position:sticky;top:17vh}
+.director .h-xl{font-size:clamp(2.3rem,4vw,5rem);text-wrap:balance}
+.director .lede{margin:1.3em 0}
+.take{margin:0 0 7vh;color:#faf5e9}
+.take>div{position:relative;overflow:hidden;aspect-ratio:1.94;background:#10120f}
+.take picture,.take img{display:block;width:100%;height:100%;object-fit:cover}
+.take span,.take small{font:12px monospace;letter-spacing:.09em;color:#eeeada}
+.take span{position:absolute;top:6%;left:4%;padding:6px 10px;background:#080d0bd9;border-left:2px solid #e1e100}
+.take figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;border-bottom:1px solid #ffffff45}
+.take b{font:400 clamp(1.1rem,2vw,2rem) var(--f-serif)}
+.rushes .credit{color:#cccfc5}
+@media(max-width:850px),(max-height:630px){.rushes{grid-template-columns:1fr;gap:40px}.rushes .director{position:static}.take>div{aspect-ratio:1.35}}
+@media(prefers-reduced-motion:no-preference){
+.hero-editorial img{animation:establish 4s ease-out both}
+@keyframes establish{from{scale:1.09}to{scale:1.01}}
+.hero-editorial{translate:0 var(--lift,0px);scale:var(--zoom,1)}
+.take>div{clip-path:inset(0 var(--crop,0%) 0 0)}
+.take img,.duo-img img{scale:var(--zoom,1.01)}
+.take>div:after{content:"";position:absolute;bottom:0;left:0;height:2px;background:#e1e100;width:var(--run,0%)}
+}
+
+.share-campaign{margin-top:1em;color:#efeee8}
+.share-campaign a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.portfolio-desk progress{accent-color:var(--aura);width:100%}
+
+:is(.market,.admin,.studio) :is([role=alert],[role=status]):not(:empty){border-inline-start:3px solid currentColor;padding-inline-start:12px;overflow-wrap:anywhere}
+:is(button,.btn,[role=button]):active:not(:disabled){box-shadow:inset 0 0 0 2px currentColor}
+:is(button,.btn,[role=button]):focus-visible{outline:3px solid currentColor;outline-offset:4px}
+:is(button,.btn)[aria-busy=true],form[aria-busy=true] button[type=submit]{cursor:progress;text-decoration:underline;text-underline-offset:5px}
+@media(hover:hover){button[aria-label]:hover{outline:1px solid currentColor;outline-offset:2px}}
 `;

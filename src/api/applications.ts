@@ -64,7 +64,7 @@ export async function submitApplication(req: Request, env: Env, typeParam: strin
     env.DB.prepare("INSERT INTO consent_records (id, subject_type, subject_id, purpose, granted, policy_version) VALUES (?, 'application', ?, 'contact', ?, ?)").bind(crypto.randomUUID(), id, consentContact ? 1 : 0, CONSENT_VERSION),
     audit(env, "public", "application.submit", "application", id, { type, ref }, ipHash),
   ]);
-  await notifyTeam(env, `New ${type} application ${ref}`, `${s.display_name} (${s.city || "—"}) applied as ${type}. Review: ${env.PUBLIC_ORIGIN}/admin/applications/${id}`, ref);
+  await notifyTeam(env, `New ${type} application ${ref}`, `${s.display_name} (${s.city || "—"}) applied as ${type}. Reference ${ref}. Check eligibility and contact consent before following up. Record the review decision here: ${env.PUBLIC_ORIGIN}/admin/applications/${id}`, ref);
 
   if (isForm) {
     const prefix = locale === "en" ? "" : `/${locale}`;

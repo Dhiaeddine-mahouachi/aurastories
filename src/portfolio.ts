@@ -68,6 +68,7 @@ export async function portfolioMedia(req:Request,env:Env,nonce:string){
    const r=await db.prepare("INSERT INTO portfolio_stills(id,member,mime,payload,width,height) SELECT ?,?,?,?,?,? WHERE (SELECT count(*) FROM portfolio_stills WHERE member=?)<3").bind(crypto.randomUUID(),member.id,file.type,btoa(binary),width,height,member.id).run();
    if(!r.meta.changes)throw new ApiError(409,"You can keep up to three private images. Remove one first.");
   }else throw new ApiError(400,"Invalid request.");
+  if(op==="upload"&&req.headers.get("x-portfolio-upload")==="progress")return new Response(null,{status:204,headers:{"cache-control":"no-store"}});
   return new Response(null,{status:303,headers:{location:back+"?media=1#portfolio","cache-control":"no-store"}});
  }catch(e){
   if(!(e instanceof ApiError))throw e;

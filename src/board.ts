@@ -1,3 +1,4 @@
+const skillsLabel={en:"Required production skills",ar:"مهارات الإنتاج المطلوبة",fr:"Compétences requises",tr:"Gerekli prodüksiyon becerileri"};
 import { guide } from "./views/guide";
 import { dict, splitLocale, localePath } from "./i18n";
 import { picture,media } from "./media";
@@ -62,6 +63,7 @@ export async function change(env: Env, f: FormData, m: Row) {
       const details = Object.fromEntries(
         Object.keys(labels).map((k) => [k, field(f, k, 1000)]),
       );
+      if(String(f.get("skills")||"").trim())details.skills=field(f,"skills",300);
       const selectedCover=String(f.get("cover")||"");
       if(f.getAll("cover").length>1||(selectedCover&&!coverId(selectedCover)))fail(422,"Choose an available illustrative cover.");
       if(selectedCover)details.cover=selectedCover;
@@ -237,7 +239,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
     html`<details class="${id ? "edit-brief" : "new-brief"}">
       <summary>${id ? "Edit draft" : "+ New campaign"}</summary>
       <form method="post">
-        ${keys(id)}${Object.entries(labels).map(([k, l]) => input(k, l, d[k], k === "due" ? "date" : ["brief", "deliverables", "rights"].includes(k) ? "area" : "text", 1000))}<label>${coverText.campaign}<select name="cover"><option value="">${coverText.noCover}</option>${coverOptions.filter(([id])=>coverId(id)).map(([id,key])=>html`<option value="${id}"${d.cover===id?raw(" selected"):""}>${coverText[key]}</option>`)}</select></label><small>${coverText.illustrative}</small>${button(id ? "edit" : "create", "Save draft")}
+        ${keys(id)}${Object.entries(labels).map(([k, l]) => input(k, l, d[k], k === "due" ? "date" : ["brief", "deliverables", "rights"].includes(k) ? "area" : "text", 1000))}<label>${skillsLabel[splitLocale(url.pathname).locale]}<input name="skills" maxlength="300" value="${d.skills||""}"></label><label>${coverText.campaign}<select name="cover"><option value="">${coverText.noCover}</option>${coverOptions.filter(([id])=>coverId(id)).map(([id,key])=>html`<option value="${id}"${d.cover===id?raw(" selected"):""}>${coverText[key]}</option>`)}</select></label><small>${coverText.illustrative}</small>${button(id ? "edit" : "create", "Save draft")}
       </form>
     </details>`;
   const profile = (s: string) =>
@@ -437,7 +439,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
         <div class="brief-summary"><p>${d.niche} · ${d.city} · ${Number(d.budget).toLocaleString(locale)} TRY · ${labelsForStage.due} ${new Intl.DateTimeFormat(locale,{dateStyle:"medium",timeZone:"UTC"}).format(new Date(b.due!))}</p>
         <p>${d.brief}</p>
         <p><b>${labelsForStage.deliver}</b> · ${d.deliverables}</p>
-        <p><b>${labelsForStage.terms}</b> · ${d.rights}</p></div>
+        ${d.skills?html`<p><b>${skillsLabel[locale]}</b> · ${d.skills}</p>`:""}<p><b>${labelsForStage.terms}</b> · ${d.rights}</p></div>
         ${studio(
           b,
           owner,

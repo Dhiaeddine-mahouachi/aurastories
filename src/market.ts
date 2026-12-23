@@ -1,3 +1,10 @@
+const applicationStates=["new","reviewing","shortlisted","approved","waitlisted","declined","withdrawn"];
+const applicationCopy={
+ en:["100 Stories applications","Received · Keep your reference","Under review · No action needed","Shortlisted · Check your email","Approved · Check your inbox for next steps","Waitlisted · Check back here for updates","Declined · Review future opportunities","Withdrawn · No further action"],
+ fr:["Candidatures 100 Stories","Reçue · Gardez la référence","En cours d’examen · Aucune action requise","Présélectionnée · Consultez vos e-mails","Acceptée · Consultez votre messagerie","Sur liste d’attente · Revenez ici pour le suivi","Refusée · Consultez les prochaines offres","Retirée · Aucune démarche à faire"],
+ tr:["100 Stories başvuruları","Alındı · Referansı saklayın","İnceleniyor · İşlem gerekmiyor","Ön seçimde · E-postanızı kontrol edin","Onaylandı · Gelen kutunuzu kontrol edin","Yedek listede · Güncellemeleri burada takip edin","Reddedildi · Yeni fırsatlara göz atın","Geri çekildi · İşlem gerekmiyor"],
+ ar:["طلبات 100 Stories","تم الاستلام · احتفظ بالمرجع","قيد المراجعة · لا يلزم إجراء","ضمن القائمة المختصرة · راجع بريدك","مقبول · راجع صندوق الوارد للخطوات التالية","قائمة الانتظار · تابع التحديثات هنا","لم يتم القبول · تابع الفرص المقبلة","تم السحب · لا يلزم إجراء"]
+};
 import { localePath, splitLocale } from "./i18n";
 import { picture } from "./media";
 import { BUILD } from "./build";
@@ -359,8 +366,8 @@ export async function marketplace(
         ${
           applications.length
             ? html`<section>
-                <h2>100 Stories applications</h2>
-                ${applications.map((a) => html`<p>${a.ref} · ${a.status} · ${a.created_at} UTC</p>`)}
+                <h2>${applicationCopy[locale][0]}</h2>
+                ${applications.map((a) => html`<p><bdi>${a.ref}</bdi> · ${applicationCopy[locale][(applicationStates.indexOf(String(a.status))+1)||-1]||a.status} · ${a.created_at} UTC</p>`)}
               </section>`
             : ""
         }

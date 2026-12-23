@@ -103,12 +103,14 @@ function quickNav(c:PageCtx):SafeHtml {
 }
 function footer(c: PageCtx): SafeHtml {
   const f = c.t.footer, n = c.t.nav;
+  const link=encodeURIComponent(c.origin+localePath(c.locale,"/campaigns/100-stories"));
   return html`<footer class="site-footer">
   <div class="wrap foot">
     <div class="foot-brand">
       <a class="brand" href="${href(c, "/")}">${LOGO}<span class="brand-word">Aura<b>Stories</b></span></a>
       <p class="foot-tag">${f.tagline}</p>
       <p class="foot-honest">${f.honesty}</p>
+      <p class="share-campaign">${({en:"Share the campaign",fr:"Partager la campagne",tr:"Kampanyayı paylaş",ar:"شارك الحملة"})[c.locale]}<br><a rel="noreferrer" href="https://www.linkedin.com/sharing/share-offsite/?url=${link}">LinkedIn</a> · <a rel="noreferrer" href="https://wa.me/?text=${link}">WhatsApp</a></p>
     </div>
     <div><h2>${f.product}</h2><ul role="list">
       <li><a href="${href(c, "/explore")}">${n.stories}</a></li><li><a href="${href(c, "/campaigns")}">${n.campaign}</a></li>
@@ -168,7 +170,7 @@ ${header(c, o.variant || "dark")}
 ${footer(c)}
 ${quickNav(c)}
 <script src="/assets/app.js?v=__BUILD__" defer></script>
-${/^\/(?:stories\/|apply\/|onboarding|campaigns\/100-stories|partners)/.test(c.path)?html`<script src="/edition.js?v=__BUILD__" defer></script>`:""}
+${c.path==="/"||c.path==="/explore"||/^\/(?:stories\/|apply\/|onboarding|campaigns\/100-stories|partners)/.test(c.path)?html`<script src="/edition.js?v=__BUILD__" defer></script>`:""}
 ${(o.scripts || []).map((s) => html`<script src="${s}?v=__BUILD__" defer></script>`)}
 </body>
 </html>`.value;

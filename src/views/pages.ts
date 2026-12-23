@@ -273,8 +273,8 @@ export function aboutPage(c: PageCtx): string {
   return layout(c, {
     title: c.t.footer.about, description: t.founderText,
     body: html`${pageHead(c, t.founderEyebrow, t.founderTitle, t.founderText)}
-    ${section("ch-ivory", html`<div class="cols-2"><div class="founder-card"><div class="founder-mark founder-mark-dark" aria-hidden="true"><span>DM</span></div><p class="sig sig-dark"><b>${t.founderName}</b><span>${t.founderRole}</span></p></div>
-      <div class="prose"><h2 class="h-md">AuraStories and AuraDigital</h2><p>AuraStories is an independent product of <a href="${c.parent}" rel="noopener">AuraDigital</a>, which builds websites, digital menus, NFC tools and automation for small businesses. AuraStories has its own platform, team workflows and roadmap; it shares AuraDigital's values and, where useful, its infrastructure.</p>
+    ${section("ch-ivory", html`<div class="cols-2"><figure style="margin:0"><img style="width:100%" src="/media/stills/still-editor.webp" loading="lazy" alt=""><figcaption>${c.t.common.licensedFootage}</figcaption></figure>
+      <div class="prose"><h2 class="h-md">${t.projectBy} <a href="${c.parent}" rel="noopener">AuraDigital</a></h2>
       <h2 class="h-md">${t.campaignEyebrow}</h2><p><a href="${href(c,"/campaigns/100-stories")}">${t.campaignTitle}</a></p>
       <p>${cta(c, "/contact", c.t.footer.contact, "btn-dark")}</p></div></div>`)}`,
   });

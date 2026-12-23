@@ -306,9 +306,9 @@ await test("homepage desktop: 12 chapters, hero video, no console errors", async
   eq(await p.locator("main [data-chapter]").count(), 12, "chapters");
   assert(await p.locator(".premiere .film-entry").count() === 1, "Studio route");
   assert(await p.locator(".hero video").count() >= 1, "hero video");
-  assert(await p.locator(".hero-editorial img").evaluate(img=>img.complete&&img.naturalWidth===1493),"original editorial image loaded");
+  assert(await p.locator(".hero-editorial img").evaluate(img=>img.complete&&img.naturalWidth===1600),"wide documentary frame loaded");
   eq(await p.locator(".hero video source[src]").count(),0,"video opt-in only");
-  assert((await p.locator(".hero-foot .credit").innerText()).includes("AI-generated"),"honest source disclosure");
+  assert((await p.locator(".hero-foot .credit").innerText()).includes("Mixkit"),"honest source disclosure");
   await p.screenshot({ path: `${SHOTS}/home-desktop-hero.png` });
   await ctx.close();
 });
@@ -475,10 +475,10 @@ await test("editorial artwork is accessible without JavaScript and labeled in RT
  const ctx=await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled:false});
  const p=await ctx.newPage();await p.goto(BASE+"/ar");
  assert(await p.locator(".hero-editorial img").isVisible(),"hero shows with JS disabled");
- assert((await p.locator(".hero-foot .credit").innerText()).includes("الذكاء الاصطناعي"),"Arabic disclosure");
+ assert((await p.locator(".hero-foot .credit").innerText()).includes("مرخّصة"),"Arabic disclosure");
  assert(!(await p.locator("[data-video-toggle]").isVisible()),"no inert film toggle without JS");
  const img=await p.locator(".hero-editorial img").evaluate(el=>({complete:el.complete,width:el.naturalWidth}));
- assert(img.complete&&img.width===1493,"image loads on mobile");
+ assert(img.complete&&img.width===720,"image loads on mobile");
  await ctx.close();
 });
 await test("reduced motion keeps ambient media poster-first",async()=>{
