@@ -1,4 +1,4 @@
-import { screening } from "./screening";
+import { screening, shotLabels } from "./screening";
 import { poster, storyCard } from "./publication";
 import { edition } from "./edition";
 import { html, raw, type SafeHtml } from "../lib/html";
@@ -175,7 +175,10 @@ export function homePage(c: PageCtx, d: HomeData): string {
       <ol class="timeline" role="list">${t.businessSteps.map((st, i) => html`<li><span>${String(i + 1).padStart(2, "0")}</span>${st}</li>`)}</ol>
       <a class="btn btn-dark" href="${href(c, "/apply/business")}">${t.businessCta} ${icon.arrow}</a>
     </div>
-    <div class="biz-collage" aria-hidden="true">${picture("still-potter", { className: "bc-a" })}${picture("still-barber", { className: "bc-b" })}${picture("still-dough", { className: "bc-c" })}</div>
+    <div class="craft-sequence">${["potter","potter-hands","glass"].map((id,i)=>html`<figure>
+      ${picture("still-"+id,{altOverride:"",sizes:"(max-width:760px) 94vw, 44vw"})}
+      <figcaption><bdi>0${i+1}</bdi> · ${shotLabels(c)[i]}</figcaption></figure>`)}
+      <small>${c.t.common.licensedFootage}</small></div>
   </div>`);
 
   // 9 — Impact (real data only)

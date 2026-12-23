@@ -137,6 +137,7 @@ try {
   assert.equal(await post(c, { op: "create" }), 403);
   const a = await page();
   await a.goto("/admin");
+  await measure(a);
   await fill(a, { email: "admin@aurastories.test", password });
   await a.click("button[type=submit]");
   assert.match(
@@ -144,6 +145,7 @@ try {
     /2 business accounts · 2 creator accounts/,
   );
   await a.goto("/admin/businesses?review=pending&verification=unverified&q=owner");
+  await measure(a);
   assert.match(await a.locator(".ops-table").last().innerText(),/owner/);
   assert.doesNotMatch(await a.locator(".ops-table").last().innerText(),/outside/);
   const csv=await a.request.get("/admin/businesses/export.csv?review=pending&verification=unverified&q=owner");
@@ -152,13 +154,16 @@ try {
   assert.doesNotMatch(await csv.text(),/outside/);
   assert.equal((await landing.request.get("/admin/businesses/export.csv")).status(),401);
   await a.goto("/admin/moderation");
+  await measure(a);
   const record=a.locator(".ops-table").filter({hasText:"Profiles awaiting verification"}).getByRole("link",{name:"owner",exact:true});
   await record.click();
   assert.match(await a.locator("details[id^=member-][open]").innerText(),/owner@example.test/);
   await a.goto("/admin");
+  await measure(a);
   await a.getByText("4 profiles awaiting review").click();
   assert.equal(new URL(a.url()).pathname, "/admin/market");
   await a.goto("/admin/market");
+  await measure(a);
   assert.equal(
     await post(a, { op: "approved", id: "bad" }, "/admin/market"),
     403,
@@ -178,13 +183,16 @@ try {
 
   }
   await b.goto("/dashboard");
+  await measure(b);
   assert.equal(await b.locator(".approval-welcome").count(),1);
   await click(b,"welcome");
   await b.reload();
   assert.equal(await b.locator(".approval-welcome").count(),0);
   // Private portfolio upload: approved creator, real PNG, no cross-account or anonymous access.
   await c.goto("/onboarding");
+  await measure(c);
   async function measure(client){
+    await client.evaluate(()=>document.fonts.ready);
     const initial=client.viewportSize();
     for(const width of [320,390,768,1024,1440]){
       await client.setViewportSize({width,height:844});
@@ -230,6 +238,7 @@ try {
   assert.match(await b.locator("article").first().innerText(),/Location sound/);
   const id = await b.locator("article [name=id]").first().inputValue();
   await c.goto("/dashboard");
+  await measure(c);
   assert.equal(await c.locator("article").count(), 0);
   assert.equal(await post(x, { op: "publish", id }), 409);
   assert.equal(
@@ -292,8 +301,10 @@ try {
   await a.reload();
   await click(a, "published");
   await c.goto("/dashboard");
+  await measure(c);
   await click(c, "listCreator");
   await c.goto("/onboarding");
+  await measure(c);
   await c.locator('[name=image]').setInputFiles({name:"cover.png",mimeType:"image/png",buffer:png});
   await c.locator('form[enctype="multipart/form-data"] button').click();
   await c.waitForURL(/media=1/,{timeout:12000});
@@ -309,6 +320,7 @@ try {
   assert.equal((await d.request.get(directoryUrl)).status(),404);
   assert.equal((await landing.request.get(directoryUrl)).status(),404);
   await b.goto("/creator-discovery");
+  await measure(b);
   assert.equal(await b.locator(".discovery-grid .creator-cover img").count(),1);
   await a.goto("/admin/stories");
   await measure(a);
@@ -321,6 +333,7 @@ try {
   assert.doesNotMatch(await b.content(),/PRIVATE-REEL-REFERENCE/);
 
   await c.goto("/dashboard");
+  await measure(c);
   await click(c,"unlistCreator");
   assert.equal((await b.request.get(directoryUrl)).status(),404);
   await a.goto("/admin/stories/local-reel-test");assert.equal(await a.locator("[name=reelCreator]").inputValue(),"");assert.equal(await a.locator("[name=reelEvidence]").inputValue(),"");await a.goto("/admin/market");
@@ -330,11 +343,14 @@ try {
   await b.reload();
 
   await b.goto("/dashboard?creatorQuery=not-matching");
+  await measure(b);
   assert.equal(await b.locator("#directory .creator-grid section").count(), 0);
   await b.goto("/dashboard?creatorQuery=Istanbul");
+  await measure(b);
   assert.equal(await b.locator("#directory .creator-grid section").count(), 1);
   assert.ok(await b.locator("#deadlines a").count());
   await b.goto("/creator-discovery");
+  await measure(b);
   assert.equal(await b.locator(".discovery-grid .discovery-card").count(),1);
   await b.locator(".collection-desk [name=name]").first().fill("Film shortlist");
   await click(b,"createCollection");
@@ -342,6 +358,7 @@ try {
   const creatorId=await b.locator(".discovery-grid [name=creator_id]").inputValue();
   await click(b,"saveCreator");
   await b.goto("/creator-discovery?collection="+collectionId+"&compare="+creatorId);
+  await measure(b);
   assert.equal(await b.locator(".discovery-grid .discovery-card").count(),1);
   assert.equal(await b.locator(".comparison-grid .discovery-card").count(),1);
   await b.setViewportSize({width:390,height:844});
@@ -352,13 +369,16 @@ try {
   assert.equal(await post(x,{op:"removeCreator",collection:collectionId,creator_id:creatorId},"/creator-discovery"),409);
   assert.equal((await c.goto("/creator-discovery")).status(),403);
   await c.goto("/dashboard");
+  await measure(c);
   await b.goto("/dashboard?creatorQuery=Istanbul");
+  await measure(b);
   await b.getByText("Find creators · 1").click();
   await click(b, "invite");
   await c.reload();
   assert.match(await c.innerText("body"), /Invited by/);
   assert.match(await c.locator("#notifications").innerText(),/Campaign invitation/);
   await d.goto("/dashboard");
+  await measure(d);
   assert.doesNotMatch(await d.locator("#notifications").innerText(),/Campaign invitation/);
   const marker=await c.locator("#notifications [name=id]").inputValue();
   assert.equal(await post(d,{op:"readActivity",id:marker}),409);
@@ -366,6 +386,7 @@ try {
   await c.reload();assert.match(await c.locator("#notifications").innerText(),/0 unread/);
 
   await d.goto("/dashboard");
+  await measure(d);
   assert.doesNotMatch(await d.innerText("body"), /Invited by/);
   for (const p of [c, d]) {
     await p.goto("/dashboard?filter=food");
@@ -493,6 +514,7 @@ try {
   await click(winner, "auth");
   assert.match(await winner.innerText("body"), /Creator workspace/);
   await b.goto("/login");
+  await measure(b);
   await fill(b, { email: "owner@example.test", password });
   await click(b, "auth");
   assert.match(await b.innerText("body"), /Business workspace/);
