@@ -184,6 +184,18 @@ async function route(req: Request, env: Env, nonce: string, execution: Execution
 export default {
   async scheduled(_event: ScheduledController, env: Env) { await deliverMail(env); },
   async fetch(req: Request, env: Env, execution: ExecutionContext): Promise<Response> {
+    if (env.APP_ENV === "staging" && (req.method === "GET" || req.method === "HEAD")) {
+      const incoming = new URL(req.url);
+      if (incoming.hostname.endsWith(".workers.dev")) {
+        const clean = new URL("https://staging.aurastories.work");
+        clean.pathname = incoming.pathname;
+        clean.search = incoming.search;
+        return new Response(null, { status: 308, headers: {
+          location: clean.href, "cache-control": "no-store", "referrer-policy": "no-referrer",
+          "x-robots-tag": "noindex, nofollow"
+        } });
+      }
+    }
     const nonce = makeNonce();
     let res: Response;
     try {

@@ -32,11 +32,13 @@
     "staging": {
       "name": "aurastories-staging",
       "ai": { "binding": "AI" },
+      // Preserve old page links via the staging-only redirect in worker.ts.
       "workers_dev": true,
+      "routes": [{ "pattern": "staging.aurastories.work", "custom_domain": true }],
       "vars": {
         "APP_ENV": "staging",
         "STORY_PROVIDER": "cloudflare",
-        "PUBLIC_ORIGIN": "https://aurastories-staging.dhiamahouachi2025.workers.dev",
+        "PUBLIC_ORIGIN": "https://staging.aurastories.work",
         "PARENT_ORIGIN": "https://auradigitalworks.com",
         "FEATURE_FLAGS": "applications,studio_demo",
         "STORY_AI": "enabled", "NOTIFY_EMAIL_ENABLED": "true"
