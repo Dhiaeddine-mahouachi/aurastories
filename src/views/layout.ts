@@ -1,3 +1,4 @@
+import { guide } from "./guide";
 import { html, raw, type SafeHtml } from "../lib/html";
 import { dict, localePath, LOCALES, LOCALE_NAMES, RTL, type Locale } from "../i18n";
 import type { Dict } from "../i18n/en";
@@ -117,6 +118,8 @@ function footer(c: PageCtx): SafeHtml {
       <li><a href="${href(c, "/mission")}">${n.mission}</a></li><li><a href="${href(c, "/about")}">${f.about}</a></li>
       <li><a href="${href(c, "/partners")}">${n.partners}</a></li><li><a href="${href(c, "/contact")}">${f.contact}</a></li></ul></div>
     <div><h2>${f.legal}</h2><ul role="list">
+      <li><a href="${href(c,"/accessibility")}">${guide[c.locale].access}</a></li>
+      <li><a href="${href(c,"/campaigns/100-stories/press")}">${guide[c.locale].press}</a></li>
       <li><a href="${href(c, "/privacy")}">${f.privacy}</a></li><li><a href="${href(c, "/terms")}">${f.terms}</a></li></ul></div>
   </div>
   <div class="wrap foot-actions"><a class="btn btn-accent" href="${href(c,"/register?role=business")}">${c.t.cinema.business}</a><a class="btn btn-ghost-light" href="${href(c,"/register?role=creator")}">${c.t.cinema.creator}</a><nav aria-label="${n.language}">${LOCALES.map(l=>html`<a href="${localePath(l,c.path)}" lang="${l}" hreflang="${l}"${l===c.locale?raw(' aria-current="true"'):""}>${LOCALE_NAMES[l]}</a>`)}</nav></div>
@@ -134,7 +137,7 @@ export function layout(c: PageCtx, o: LayoutOpts): string {
   const desc = o.description || c.t.meta.defaultDescription;
   const canonical = c.origin + localePath(c.locale, c.path);
   const dir = RTL.has(c.locale) ? "rtl" : "ltr";
-  const noindex = o.noindex || c.env !== "production";
+  const noindex = isWorkspacePath(c.path) || o.noindex || c.env !== "production";
   const og = c.origin + (o.ogImage || "/og.jpg");
   return "<!doctype html>" + html`<html lang="${c.locale}" dir="${dir}">
 <head>
@@ -156,7 +159,7 @@ ${noindex ? raw('<meta name="robots" content="noindex, nofollow">') : ""}
 <link rel="stylesheet" href="/assets/aura.css?v=__BUILD__">
 <link rel="stylesheet" href="/assets/interaction.css?v=__BUILD__">
 ${/^\/(?:explore|stories(?:\/.*)?|mission|businesses|creators|campaigns(?:\/.*)?|about|academy|how-it-works|partners)?$/.test(c.path)?html`<link rel="stylesheet" href="/assets/editorial-motion.css?v=__BUILD__">`:""}
-${/^\/(?:explore|stories\/[^/]+|campaigns\/100-stories|apply\/(?:business|creator))?\/?$/.test(c.path) ? html`<link rel="stylesheet" href="/edition.css?v=__BUILD__">` : ""}
+<link rel="stylesheet" href="/edition.css?v=__BUILD__">
 ${o.jsonLd ? html`<script type="application/ld+json" nonce="${c.nonce}">${o.jsonLd}</script>` : ""}
 </head>
 <body class="${o.bodyClass || ""}" data-working="${c.t.launch.working}" data-writing="${c.t.launch.writing}">
@@ -165,6 +168,7 @@ ${header(c, o.variant || "dark")}
 ${footer(c)}
 ${quickNav(c)}
 <script src="/assets/app.js?v=__BUILD__" defer></script>
+${/^\/(?:stories\/|apply\/|onboarding|campaigns\/100-stories|partners)/.test(c.path)?html`<script src="/edition.js?v=__BUILD__" defer></script>`:""}
 ${(o.scripts || []).map((s) => html`<script src="${s}?v=__BUILD__" defer></script>`)}
 </body>
 </html>`.value;

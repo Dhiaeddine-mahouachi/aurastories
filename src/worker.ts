@@ -9,6 +9,9 @@ import { securityHeaders, withHeaders, isSameOrigin, nonce as makeNonce } from "
 import { splitLocale, localePath } from "./i18n";
 import { ctx, type PageCtx } from "./views/layout";
 import { homePage, studioShowcase, type HomeData } from "./views/home";
+import { resourcePage, overview, profilePage } from "./views/publication";
+import { interactions } from "./views/interactions";
+import { guide } from "./views/guide";
 import * as P from "./views/pages";
 import { campaignStats, listCampaigns, publishedStories, storyBySlug, searchStories, nextStory } from "./repo";
 import { submitApplication } from "./api/applications";
@@ -24,8 +27,8 @@ import { BUILD } from "./build";
 const htmlResponse = (body: string, status = 200, extra: Record<string, string> = {}) =>
   new Response(body.replaceAll("__BUILD__", BUILD), { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...extra } });
 
-async function homeData(env: Env): Promise<HomeData> {
-  const [stats, stories] = await Promise.all([campaignStats(env, "100-stories"), publishedStories(env, 5)]);
+async function homeData(env: Env, campaign?:string): Promise<HomeData> {
+  const [stats, stories] = await Promise.all([campaignStats(env, "100-stories"), publishedStories(env, 5, campaign)]);
   return { stats, stories };
 }
 
@@ -43,8 +46,18 @@ async function publicPage(req: Request, env: Env, c: PageCtx): Promise<Response 
     case "/academy": return htmlResponse(P.academyPage(c));
     case "/partners": return htmlResponse(P.partnersPage(c));
     case "/campaigns": return htmlResponse(P.campaignsPage(c, await listCampaigns(env)));
-    case "/campaigns/100-stories": return htmlResponse(P.campaignDetailPage(c, await homeData(env)));
-    case "/explore": return htmlResponse(P.explorePage(c, await searchStories(env, url.searchParams)));
+    case "/campaigns/100-stories": return htmlResponse(P.campaignDetailPage(c, await homeData(env,"100-stories")));
+    case "/campaigns/100-stories/press": return htmlResponse(resourcePage(c,true));
+    case "/campaigns/100-stories/overview.txt": return overview(c);
+    case "/accessibility": return htmlResponse(resourcePage(c,false));
+    case "/explore": {
+      try {return htmlResponse(P.explorePage(c,await searchStories(env,url.searchParams)));}
+      catch(error){
+        if(error instanceof ApiError)throw error;
+        console.error("Archive query failed");
+        return htmlResponse(P.messagePage(c,503,c.t.nav.stories,guide[c.locale].retry),503,{"retry-after":"60"});
+      }
+    }
     case "/about": return htmlResponse(P.aboutPage(c));
     case "/contact": return htmlResponse(P.contactPage(c));
     case "/privacy": return htmlResponse(P.legalPage(c, "privacy"));
@@ -55,10 +68,15 @@ async function publicPage(req: Request, env: Env, c: PageCtx): Promise<Response 
     case "/apply/thanks": return htmlResponse(P.thanksPage(c, url.searchParams.get("ref") || ""));
 
   }
-  const story = p.match(/^\/stories\/([a-z0-9-]{1,120})$/);
+  const story = p.match(/^\/stories\/([a-z0-9-]{1,120})(?:\/(business|creator))?$/);
   if (story) {
     const s = await storyBySlug(env, story[1]!);
-    return s ? htmlResponse(P.storyPage(c, s,await nextStory(env,s.slug))) : null;
+    if(!s)return null;
+    if(story[2]){
+      const page=profilePage(c,s,story[2]==="business"?"business":"creator");
+      return page?htmlResponse(page):null;
+    }
+    return htmlResponse(P.storyPage(c,s,await nextStory(env,s.slug,s.city,s.category)));
   }
   return null;
 }
@@ -69,16 +87,22 @@ function robots(env: Env): Response {
 }
 
 async function sitemap(env: Env): Promise<Response> {
-  const paths = ["/", "/mission", "/how-it-works", "/businesses", "/creators", "/studio", "/academy", "/partners", "/campaigns", "/campaigns/100-stories", "/explore", "/about", "/contact", "/apply/business", "/apply/creator", "/privacy", "/terms"];
+  const paths = ["/accessibility","/campaigns/100-stories/press","/", "/mission", "/how-it-works", "/businesses", "/creators", "/studio", "/academy", "/partners", "/campaigns", "/campaigns/100-stories", "/explore", "/about", "/contact", "/apply/business", "/apply/creator", "/privacy", "/terms"];
   const stories = await publishedStories(env, 500);
   const all = [...paths, ...stories.map((s) => `/stories/${s.slug}`)];
-  const urls = all.map((p) => `<url><loc>${env.PUBLIC_ORIGIN}${p}</loc>${(["tr", "ar", "fr"] as const).map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${env.PUBLIC_ORIGIN}${localePath(l, p)}"/>`).join("")}</url>`).join("");
+  const languages=["en","tr","ar","fr"] as const;
+  const urls=all.flatMap(p=>{
+    const links=languages.map(l=>`<xhtml:link rel="alternate" hreflang="${l}" href="${env.PUBLIC_ORIGIN}${localePath(l,p)}"/>`).join("");
+    return languages.map(l=>`<url><loc>${env.PUBLIC_ORIGIN}${localePath(l,p)}</loc>${links}</url>`);
+  }).join("");
   return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls}</urlset>`, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }
 
 async function route(req: Request, env: Env, nonce: string, execution: ExecutionContext): Promise<Response> {
   const url = new URL(req.url);
   const path = url.pathname;
+  if(path==="/edition.js" && ["GET","HEAD"].includes(req.method))
+    return new Response(req.method==="HEAD"?null:interactions,{headers:{"content-type":"text/javascript; charset=utf-8","cache-control":"public, max-age=3600"}});
   if (path === "/edition.css" && ["GET", "HEAD"].includes(req.method)) {
     return new Response(req.method === "HEAD" ? null : editionStyle, {
       headers: { "content-type": "text/css; charset=utf-8", "cache-control": "public, max-age=3600" }

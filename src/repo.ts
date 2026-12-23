@@ -35,8 +35,8 @@ export async function campaignStats(env: Env, id: string) {
 
 export interface StoryRow { id: string; slug: string; title: string; summary: string | null; city: string | null; category: string | null; duration_sec: number | null; business_name: string | null; creator_credit: string | null; published_at: string | null; media_json: string; transcript: string | null; is_sponsored: number; sponsor_disclosure: string | null; campaign_id: string | null; editorial_json:string }
 const storyColumns="id,slug,title,summary,city,category,duration_sec,business_name,creator_credit,published_at,media_json,transcript,is_sponsored,sponsor_disclosure,campaign_id,editorial_json";
-export async function publishedStories(env: Env, limit = 24) {
-  return (await env.DB.prepare("SELECT "+storyColumns+" FROM stories WHERE status = 'published' AND rights_approved = 1 AND consent_complete = 1 ORDER BY published_at DESC LIMIT ?").bind(limit).all<StoryRow>()).results;
+export async function publishedStories(env: Env, limit = 24, campaign?:string) {
+  return (await env.DB.prepare("SELECT "+storyColumns+" FROM stories WHERE status = 'published' AND rights_approved = 1 AND consent_complete = 1"+(campaign?" AND campaign_id=?":"")+" ORDER BY published_at DESC,id DESC LIMIT ?").bind(...(campaign?[campaign,limit]:[limit])).all<StoryRow>()).results;
 }
 export async function storyBySlug(env: Env, slug: string) {
   return env.DB.prepare("SELECT "+storyColumns+" FROM stories WHERE slug = ? AND status = 'published' AND rights_approved = 1 AND consent_complete = 1").bind(slug).first<StoryRow>();
@@ -79,6 +79,6 @@ export async function searchStories(env: Env, params: URLSearchParams) {
 }
 export type ArchiveResults = Awaited<ReturnType<typeof searchStories>>;
 
-export async function nextStory(env:Env,slug:string){
- return env.DB.prepare("SELECT slug,title FROM stories WHERE "+publicStory+" AND slug<>? ORDER BY published_at DESC,id DESC LIMIT 1").bind(slug).first<{slug:string;title:string}>();
+export async function nextStory(env:Env,slug:string,city:string|null=null,category:string|null=null){
+ return env.DB.prepare("SELECT slug,title FROM stories WHERE "+publicStory+" AND slug<>? ORDER BY CASE WHEN city=? AND category=? THEN 0 WHEN category=? THEN 1 WHEN city=? THEN 2 ELSE 3 END,published_at DESC,id DESC LIMIT 1").bind(slug,city,category,category,city).first<{slug:string;title:string}>();
 }

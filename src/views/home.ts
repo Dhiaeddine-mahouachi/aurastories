@@ -1,7 +1,9 @@
+import { screening } from "./screening";
+import { poster, storyCard } from "./publication";
 import { edition } from "./edition";
 import { html, raw, type SafeHtml } from "../lib/html";
 import { href, icon, layout, type PageCtx } from "./layout";
-import { ambientVideo, media, picture, storyAsset, storyMediaUrl } from "../media";
+import { ambientVideo, media, picture } from "../media";
 import { generateKit, type Brief } from "../domain/creator-kit";
 import { readEdition } from "../domain/editorial";
 import type { StoryRow } from "../repo";
@@ -45,14 +47,15 @@ export function homePage(c: PageCtx, d: HomeData): string {
   const published = s?.progress.published ?? 0;
   const target = s?.progress.target ?? 100;
   const vision = media("vision");
+  const featured=d.stories.find(s=>s.campaign_id==="100-stories"&&readEdition(s.editorial_json).pick&&poster(s));
   const editorialHero = media("aura-editorial-hero");
   const kit = generateKit(SAMPLE_BRIEF);
 
   // 1 — Cinematic entrance
   const hero = html`<section id="hero" class="hero premiere${editorialHero?" has-editorial-art":""}" aria-labelledby="hero-title" data-chapter="01">
     <div class="hero-media">
-      ${editorialHero?picture("aura-editorial-hero",{eager:true,className:"hero-editorial",altOverride:""}):""}
-      ${ambientVideo("hero", { className: "hero-video", label: c.t.common.licensedFootage, hero: true, posterId:editorialHero?.id })}
+      ${featured?html`<picture class="hero-editorial"><img src="${poster(featured)}" alt="" fetchpriority="high"></picture>`:editorialHero?picture("aura-editorial-hero",{eager:true,className:"hero-editorial",altOverride:""}):""}
+      ${featured?"":ambientVideo("hero", { className: "hero-video", label: c.t.common.licensedFootage, hero: true, posterId:editorialHero?.id })}
       <div class="hero-shade" aria-hidden="true"></div>
     </div>
     <div class="wrap hero-copy">
@@ -69,8 +72,8 @@ export function homePage(c: PageCtx, d: HomeData): string {
     <div class="hero-foot wrap">
       <a class="chapter-jump" href="#mission">${t.scroll} <span aria-hidden="true">↓</span></a>
       <a class="film-entry" href="${href(c,"/studio")}">${c.t.cinema.studio} ${icon.arrow}</a>
-      <button type="button" class="vid-toggle" data-video-toggle aria-pressed="true" aria-label="${c.t.common.play}" data-label-pause="${c.t.common.pause}" data-label-play="${c.t.common.play}">${icon.pause}${icon.play}</button>
-      <progress class="reel-progress" hidden aria-label="${t.heroVision}"></progress><p class="credit">${editorialHero?c.t.common.editorialHeroCredit:c.t.common.licensedFootage}</p>
+      ${featured?html`<a class="credit" href="${href(c,"/stories/"+featured.slug)}">${[featured.title,featured.creator_credit].filter(Boolean).join(" · ")} ${icon.arrow}</a>`:html`<button type="button" class="vid-toggle" data-video-toggle aria-pressed="true" aria-label="${c.t.common.play}" data-label-pause="${c.t.common.pause}" data-label-play="${c.t.common.play}">${icon.pause}${icon.play}</button>
+      <progress class="reel-progress" hidden aria-label="${t.heroVision}"></progress><p class="credit">${editorialHero?c.t.common.editorialHeroCredit:c.t.common.licensedFootage}</p>`}
     </div>
   </section>`;
 
@@ -139,6 +142,7 @@ export function homePage(c: PageCtx, d: HomeData): string {
       <a class="btn btn-ghost-light" href="${href(c,"/explore")}">${e.explore}</a>
       <a class="btn btn-accent" href="${href(c, "/apply/business")}">${t.storiesCta} ${icon.arrow}</a>
     </div>`}
+    ${screening(c)}
   </div>`);
 
   // 6 — Creator journey
@@ -247,14 +251,7 @@ export function statusLabel(status: string, c: PageCtx): string {
 
 function storyGallery(c: PageCtx, stories: StoryRow[]): SafeHtml {
   const [lead, ...rest] = stories;
-  const card = (s: StoryRow, big = false) => {
-    const film=storyAsset(readEdition(s.editorial_json).film,"video");
-    const poster=storyMediaUrl(film?.files.posterWebp||film?.files.posterJpg,s.slug);
-    return html`<a class="${`story${big ? " story-lead" : ""}`}" href="${href(c, `/stories/${s.slug}`)}">
-      ${poster ? html`<img src="${poster}" alt="" loading="lazy">` : html`<span class="ph" aria-hidden="true"></span>`}
-      <span class="story-meta"><span class="tag">${s.category || ""}</span><b>${s.title}</b><span>${[s.city, s.duration_sec ? `${Math.round(s.duration_sec / 60) || 1} min` : "", s.creator_credit].filter(Boolean).join(" · ")}</span>${s.is_sponsored ? html`<span class="tag tag-accent">Sponsored</span>` : ""}</span>
-    </a>`;
-  };
+  const card = (s: StoryRow, big=false) => storyCard(c,s,big?"lead":"compact");
   return html`<div class="gallery">${lead ? card(lead, true) : ""}${rest.length?html`<div class="gallery-secondary" data-gallery><div class="gallery-rest" data-gallery-track tabindex="0" aria-label="${c.t.nav.stories}">${rest.slice(0, 4).map((s) => card(s))}</div>${rest.length>1?html`<div class="gallery-controls" hidden><button type="button" class="btn btn-ghost-light btn-sm" data-gallery-prev>${c.t.launch.previousStory}</button><p role="status" data-gallery-status></p><button type="button" class="btn btn-ghost-light btn-sm" data-gallery-next>${c.t.launch.nextStory}</button></div>`:""}</div>`:""}</div>`;
 }
 

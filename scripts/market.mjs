@@ -110,8 +110,11 @@ try {
   }
   await landing.goto("/");
   for (const role of ["business", "creator"]) {
+    await landing.locator('#hero a[href="/apply/' + role + '"]').click();
+    assert.equal(await landing.locator("form[data-apply]").getAttribute("data-apply"),role);
+    await landing.goBack();
     await landing
-      .locator('#hero a[href="/register?role=' + role + '"]')
+      .locator('.foot-actions a[href="/register?role=' + role + '"]')
       .click();
     assert.equal(await landing.inputValue("[name=role]"), role);
     await landing.goBack();
@@ -487,3 +490,4 @@ try {
 } finally {
   await browser.close();
 }
+

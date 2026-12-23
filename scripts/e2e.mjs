@@ -244,6 +244,60 @@ if(!process.env.E2E_BASE)await test("story chapters, private credits, gallery di
  eq((await fetch(BASE+"/stories/test-release-0")).status,404,"withdrawn story no longer public");assert(!(await (await fetch(BASE+"/explore?q=test-release-0")).text()).includes('E2E release 0'),"withdrawn result not searchable");
  await ctx.close();
 });
+await test("localized campaign resources, share fields and form feedback",async()=>{
+ const p=await browser.newPage({viewport:{width:390,height:844}});
+ try{
+  for(const prefix of ["","/tr","/ar","/fr"]){
+   const path=prefix+"/campaigns/100-stories";
+   await p.goto(BASE+prefix+"/explore");
+   eq(await p.locator("#screening a[rel~=external]").count(),3,"three offsite recommendations");
+   eq(await p.locator("#screening video,#screening iframe").count(),0,"no unrequested embeds");
+   await p.goto(BASE+prefix+"/explore?q=none-zz-test");
+   eq(await p.locator("#screening").count(),0,"no external results in filters");
+   await p.goto(BASE+path);
+   eq(await p.locator(".edition-faq").count(),4,"FAQ topics");
+   eq(await p.locator(".share-row input").count(),1,"permalink");
+   await p.goto(BASE+path+"/press");
+   const file=await fetch(BASE+path+"/overview.txt");
+   assert(file.headers.get("content-disposition")?.includes("attachment"),"download");
+   assert((await file.text()).includes(path),"localized campaign URL");
+   eq((await fetch(BASE+prefix+"/accessibility")).status,200,"accessibility page");
+  }
+  await p.goto(BASE+"/apply/business");
+  const email=p.locator("#f-email");
+  await email.fill("invalid");await email.blur();
+  eq(await email.getAttribute("aria-invalid"),"true","blur error");
+  await email.fill("local@example.org");
+  eq(await email.getAttribute("aria-invalid"),null,"error clears");
+ }finally{await p.close()}
+});
+if(!process.env.E2E_BASE&&process.env.TEST_LOCAL_RELEASE==="1")await test("isolated captioned film release, public credits, profiles and immediate withdrawal",async()=>{
+ const p=await browser.newPage({viewport:{width:390,height:844}});
+ try{
+  const path="/admin/stories/e2e-editorial-draft",slug="e2e-editorial-draft",story="/stories/"+slug;
+  await p.goto(BASE+"/admin");await p.fill('[name=email]',ADMIN_EMAIL);await p.fill('[name=password]',ADMIN_PASSWORD);
+  await Promise.all([p.waitForURL(/\/admin$/),p.locator('button[type=submit]').click()]);
+  await p.goto(BASE+path);
+  const csrf=await p.locator('[name=csrf]').first().inputValue();
+  const write=async form=>(await p.request.post(BASE+path,{form:{csrf,...form},headers:{origin:BASE},maxRedirects:0})).status();
+  eq(await write({op:"save",revision:"1",title:"Local test only",summary:"Fixture",film:"local-release",campaign:"100-stories",creator:"Local filmmaker",creatorBio:"Local test creator",creatorPermission:"yes",business:"Local business",businessBio:"Local test business",businessPermission:"yes",pick:"yes",rightsEvidence:"private rights",consentEvidence:"private consent"}),303,"save");
+  eq((await fetch(BASE+story+"/creator")).status,404,"draft private");
+  eq(await write({op:"publish",revision:"2",release:"yes"}),303,"publish");
+  await p.goto(BASE+"/");
+  assert((await p.locator(".hero-editorial img").getAttribute("src")).includes("local.jpg"),"approved campaign cover");
+  const urls=[story,story+"/creator",story+"/business","/editorial-files/local.vtt?story="+slug,"/editorial-files/local.webm?story="+slug,"/editorial-files/local.jpg?story="+slug];
+  for(const u of urls)eq((await fetch(BASE+u)).status,200,"available "+u);
+  await p.goto(BASE+story);
+  eq(await p.locator("video track[kind=captions]").count(),1,"captions");
+  assert(!(await p.content()).includes("private rights"),"private evidence hidden");
+  await p.locator(".film-frame video").evaluate(v=>v.play());
+  await p.waitForFunction(()=>document.querySelector(".film-frame video").currentTime>0,null,{timeout:5000});
+  await p.goto(BASE+"/campaigns/100-stories");assert((await p.locator("main").innerText()).includes("Local filmmaker"),"featured credit");
+  eq(await write({op:"withdraw",revision:"3"}),303,"withdraw");
+  for(const u of urls)eq((await fetch(BASE+u)).status,404,"withdrawn "+u);
+ }finally{await p.close()}
+});
+
 console.log("\nBrowser journeys");
 await test("homepage desktop: 12 chapters, hero video, no console errors", async () => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });

@@ -26,3 +26,16 @@ it("rejects stock, partial comparisons, unconsented names, unsupported URLs and 
  expect(safePublicLink("https://example.org/path?private=1")).toBe("");
  expect(safePublicLink("https://example.org/portfolio")).toBe("https://example.org/portfolio");
 });
+
+it("requires publication permission per role and keeps private evidence out of public bios",()=>{
+ const base={creator:"Local director",creatorBio:"Test profile",creatorUrl:"https://example.org/film"};
+ expect(()=>editionFromForm(form(base))).toThrow();
+ expect(()=>editionFromForm(form({...base,creatorPermission:"yes",creatorUrl:"https://example.org/?private=1"}))).toThrow();
+ const x=editionFromForm(form({...base,creatorPermission:"yes",pick:"yes",interviewSource:"private evidence",quote:"Local quote",attribution:"Interviewee",interviewConsent:"yes"}));
+ expect(x.publicJson).not.toContain("private evidence");
+ expect(readEdition(x.publicJson).creator?.bio).toBe("Test profile");
+ expect(readEdition(x.publicJson).business).toBeUndefined();
+ expect(readEdition(x.publicJson).pick).toBe(true);
+ expect(readEdition(x.publicJson).interview?.attribution).toBe("Interviewee");
+ expect(readEdition('{"creator":{"bio":"Private","consented":"yes"}}').creator).toBeUndefined();
+});

@@ -1,3 +1,6 @@
+import { screening } from "./screening";
+import { guide } from "./guide";
+import { share, storyCard, poster } from "./publication";
 import { edition } from "./edition";
 import { html, raw, type SafeHtml } from "../lib/html";
 import { href, icon, layout, type PageCtx } from "./layout";
@@ -181,7 +184,7 @@ export function campaignsPage(c: PageCtx, campaigns: CampaignRow[]): string {
 }
 
 export function campaignDetailPage(c: PageCtx, d: HomeData): string {
-  const e = edition[c.locale];
+  const e = edition[c.locale], g=guide[c.locale];
   const s = d.stats, t = c.t.home;
   const published = s?.progress.published ?? 0, target = s?.progress.target ?? 100;
   return layout(c, {
@@ -195,6 +198,7 @@ export function campaignDetailPage(c: PageCtx, d: HomeData): string {
       </div>
       <p class="pc-phases">${t.campaignPhases}</p>
       <p class="fine fine-light">${e.terms}</p>
+      ${[[g.eligibility,g.who],[g.cost,g.price],[g.rights,g.timing]].map(([q,a])=>html`<details class="edition-faq"><summary>${q}</summary><p>${a}</p></details>`)}
       <details class="edition-faq"><summary>${e.selection}</summary><p>${e.review}</p></details>
       <div class="cta-row"><a class="btn btn-ghost-light" href="${href(c,"/explore")}">${e.explore} ${icon.arrow}</a></div>
     </div></section>
@@ -205,18 +209,15 @@ export function campaignDetailPage(c: PageCtx, d: HomeData): string {
         <article>${picture("still-potter-hands",{altOverride:""})}<h3 class="h-md">${c.t.nav.businesses}</h3><p>${e.owner}</p>${cta(c,"/apply/business",e.business)}</article>
         <article>${picture("still-filmmaker",{altOverride:""})}<h3 class="h-md">${c.t.nav.creators}</h3><p>${e.maker}</p><a class="btn btn-dark" href="${href(c,"/apply/creator")}">${e.creator} ${icon.arrow}</a></article>
       </div>
-      <div class="cta-row"><a href="${href(c,"/contact")}">${e.questions}</a><a href="${href(c,"/partners")}">${t.finalSupport} ${icon.arrow}</a></div>
+      <a href="${href(c,"/contact")}">${e.questions}</a>
+    </div></section>
+    <section class="chapter ch-obsidian"><div class="wrap">
+      ${d.stories.length?html`<h2 class="h-lg">${g.people}</h2><ul class="archive-grid" role="list">${d.stories.map(s=>html`<li>${storyCard(c,s)}</li>`)}</ul>`:""}
+      <h2 class="h-xl">${g.partner}</h2><p class="lede measure">${g.support}</p>
+      <div class="cta-row">${cta(c,"/partners",t.finalSupport)}<a href="${href(c,"/campaigns/100-stories/press")}">${g.press} ${icon.arrow}</a></div>
+      ${share(c)}
     </div></section>`,
   });
-}
-
-function archiveCover(story: StoryRow): SafeHtml {
-  const entry = readEdition(story.editorial_json);
-  const film = storyAsset(entry.film, "video");
-  const poster = storyMediaUrl(film?.files.posterWebp || film?.files.posterJpg, story.slug);
-  if (poster) return html`<img src="${poster}" alt="" loading="lazy" decoding="async">`;
-  const still = entry.stills[0];
-  return still ? storyPicture(still.asset, story.slug) : html``;
 }
 
 export function explorePage(c: PageCtx, r: ArchiveResults): string {
@@ -225,16 +226,18 @@ export function explorePage(c: PageCtx, r: ArchiveResults): string {
   const pageUrl = (page: number) => href(c, "/explore") + "?" + new URLSearchParams({ q: r.q, city: r.city, category: r.category, page: String(page) });
   const select = (name: string, label: string, values: string[], value: string) => html`<label>${label}<select name="${name}"><option value="">${t.all}</option>${[...new Set([...values, ...(value ? [value] : [])])].map(v => html`<option value="${v}"${v === value ? raw(" selected") : ""}>${v}</option>`)}</select></label>`;
   return layout(c, {
-    title: c.t.nav.stories, description: c.t.home.storiesTitle,
+    title: c.t.nav.stories, description: c.t.home.storiesTitle, noindex:filtered||r.page>1,
     body: html`<div class="archive">${pageHead(c, c.t.home.storiesEyebrow, c.t.nav.stories, t.intro, picture("still-interview"))}
-    ${section("ch-obsidian", html`<form class="archive-search" method="get" action="${href(c,"/explore")}" role="search">
+    ${section("ch-obsidian", html`${r.cities.length?html`<nav aria-label="${t.city}" class="city-index">${r.cities.map(city=>html`<a href="${href(c,"/explore")+"?"+new URLSearchParams({city})}"${city===r.city?raw(' aria-current="true"'):""}>${city}</a>`)}</nav>`:""}
+    <form class="archive-search" method="get" action="${href(c,"/explore")}" role="search">
       <label>${t.search}<input type="search" name="q" maxlength="100" value="${r.q}" placeholder="${t.placeholder}" /></label>
       ${select("city", t.city, r.cities, r.city)}${select("category", t.category, r.categories, r.category)}
       <button class="btn btn-accent">${t.search}</button><a href="${href(c,"/explore")}">${t.clear}</a>
     </form>${r.campaigns.length?html`<section class="archive-campaigns"><h2>${c.t.nav.campaign}</h2><ul>${r.campaigns.map(k=>html`<li><a href="${href(c,k.id==="100-stories"?"/campaigns/100-stories":"/campaigns#campaign-"+k.id)}"><span class="tag">${statusLabel(k.status,c)}</span><b>${k.name}</b><p>${k.tagline||""}</p></a></li>`)}</ul></section>`:""}<p class="archive-count" aria-live="polite">${r.total.toLocaleString(c.locale)} · ${t.results}</p>
-    ${r.stories.length ? html`<ul class="archive-grid" role="list">${r.stories.map(s => html`<li><a href="${href(c, `/stories/${s.slug}`)}">${archiveCover(s)}<div class="archive-meta">${[s.city, s.category].filter(Boolean).join(" · ")} ${s.duration_sec ? " / " + Math.floor(s.duration_sec / 60) + ":" + String(s.duration_sec % 60).padStart(2,"0") : ""}</div><h2>${s.title}</h2>${s.summary ? html`<p>${s.summary}</p>` : ""}<p>${[s.business_name,s.creator_credit].filter(Boolean).join(" · ")}</p><span>${t.watch} ${icon.arrow}</span></a></li>`)}</ul>
+    ${r.stories.length ? html`<ul class="archive-grid" role="list">${r.stories.map(s=>html`<li>${storyCard(c,s)}</li>`)}</ul>
     ${r.pages > 1 ? html`<nav class="archive-pagination" aria-label="${t.results}">${r.page > 1 ? html`<a class="btn btn-ghost-light" href="${pageUrl(r.page-1)}">${t.previous}</a>` : ""}<span>${r.page} / ${r.pages}</span>${r.page < r.pages ? html`<a class="btn btn-ghost-light" href="${pageUrl(r.page+1)}">${t.next}</a>` : ""}</nav>` : ""}`
     : html`<p class="lede">${filtered ? t.noMatch : c.t.home.storiesEmpty}</p><div class="archive-paths">${[["still-potter",c.t.nav.businesses,"/businesses"],["still-filmmaker",c.t.nav.creators,"/creators"],["still-editor",c.t.nav.studio,"/studio"]].map(([img,label,target])=>html`<a href="${href(c,target!)}">${picture(img!,{altOverride:""})}<span>${label} ${icon.arrow}</span></a>`)}</div>${cta(c,"/apply/business",c.t.home.storiesCta)}`}`)}
+    ${filtered?"":section("ch-obsidian",screening(c))}
     </div>`,
   });
 }
@@ -244,19 +247,24 @@ export function storyPage(c: PageCtx, s: StoryRow, next: {slug:string;title:stri
   const chapters=CHAPTER_KEYS.filter(k=>!!e.chapters[k]);
   const links=[...(film?[{id:"film",label:t.film}]:[]),...chapters.map(k=>({id:k,label:t[k]})),...(e.stills.length?[{id:"behind-scenes",label:t.behind}]:[]),...(e.comparison?[{id:"comparison",label:t.comparison}]:[]),...(e.interview?[{id:"interview",label:t.interview}]:[]),...(e.credits.length?[{id:"credits",label:t.credits}]:[])];
   return layout(c, {
-    title: s.title, description: s.summary || s.title,
+    title: s.title, description: s.summary || s.title, ogImage:poster(s)||undefined,
+    jsonLd:raw(JSON.stringify({"@context":"https://schema.org","@type":"Article",headline:s.title,description:s.summary||s.title,url:c.origin+href(c,c.path),image:poster(s)?c.origin+poster(s):undefined}).replace(/</g,"\\u003c")),
     body: html`<article class="story-page editorial-film"><header class="wrap story-opening"><a class="story-back" href="${href(c,"/explore")}">${icon.back} ${c.t.nav.stories}</a><p class="eyebrow">${[s.city, s.category].filter(Boolean).join(" · ")}</p><h1 class="h-xxl" dir="auto">${s.title}</h1>
     ${s.summary?html`<p class="lede" dir="auto">${s.summary}</p>`:""}${s.is_sponsored?html`<p class="tag tag-accent">${t.sponsored}${s.sponsor_disclosure?` · ${s.sponsor_disclosure}`:""}</p>`:""}
-    ${s.business_name||s.creator_credit?html`<p>${s.business_name?html`<b>${t.business}:</b> ${s.business_name}`:""} ${s.creator_credit?html`<b>${t.creator}:</b> ${s.creator_credit}`:""}</p>`:""}</header>
+    ${s.business_name||s.creator_credit?html`<p>${s.business_name?html`<b>${t.business}:</b> ${s.business_name}`:""} ${s.creator_credit?html`<b>${t.creator}:</b> ${s.creator_credit}`:""}</p>`:""}
+    <nav class="city-index" aria-label="${guide[c.locale].people}">
+    ${e.business&&s.business_name?html`<a href="${href(c,"/stories/"+s.slug+"/business")}">${s.business_name} ${icon.arrow}</a>`:""}
+    ${e.creator&&s.creator_credit?html`<a href="${href(c,"/stories/"+s.slug+"/creator")}">${s.creator_credit} ${icon.arrow}</a>`:""}
+    ${s.campaign_id==="100-stories"?html`<a href="${href(c,"/campaigns/100-stories")}">${c.t.nav.campaign}</a>`:""}</nav></header>
     ${film?html`<section id="film" class="film-frame wrap"><h2 class="sr-only">${t.film}</h2><video controls playsinline preload="none" poster="${storyMediaUrl(film.files.posterWebp||film.files.posterJpg,s.slug)}" width="${film.width}" height="${film.height}" aria-label="${s.title}">${film.files.webm?html`<source src="${storyMediaUrl(film.files.webm,s.slug)}" type="video/webm">`:""}${film.files.mp4?html`<source src="${storyMediaUrl(film.files.mp4,s.slug)}" type="video/mp4">`:""}${film.files.vtt?html`<track kind="captions" label="${t.captions}" src="${storyMediaUrl(film.files.vtt,s.slug)}" default>`:""}</video></section>`:html`<p class="wrap editorial-note">${t.mediaUnavailable}</p>`}
     ${links.length?html`<nav class="wrap editorial-index" aria-label="${t.chapters}">${links.map(x=>html`<a href="#${x.id}">${x.label}</a>`)}</nav>`:""}
     ${chapters.map((k,i)=>html`<section id="${k}" class="editorial-chapter ${i%2?"editorial-ivory":""}"><div class="wrap"><h2>${t[k]}</h2><p dir="auto">${e.chapters[k]}</p></div></section>`)}
     ${e.stills.length?html`<section class="editorial-chapter wrap" id="behind-scenes"><h2>${t.behind}</h2><div class="editorial-stills">${e.stills.map(still=>html`<figure>${storyPicture(still.asset,s.slug)}<figcaption dir="auto">${still.caption}</figcaption></figure>`)}</div></section>`:""}
     ${e.comparison?html`<section class="editorial-chapter wrap" id="comparison" data-comparison><h2>${t.comparison}</h2><div class="comparison-images"><figure>${storyPicture(e.comparison.before,s.slug)}<figcaption>${e.comparison.beforeLabel}</figcaption></figure><figure>${storyPicture(e.comparison.after,s.slug)}<figcaption>${e.comparison.afterLabel}</figcaption></figure></div><label data-comparison-control hidden>${t.compare}<input type="range" min="0" max="100" value="50" aria-label="${t.compare}"></label></section>`:""}
-    ${e.interview?html`<section id="interview" class="editorial-chapter editorial-ivory"><div class="wrap"><h2>${t.interview}</h2><blockquote dir="auto">${e.interview.quote}</blockquote>${e.interview.transcript?html`<details><summary>${t.transcript}</summary><p dir="auto">${e.interview.transcript}</p></details>`:""}</div></section>`:""}
+    ${e.interview?html`<section id="interview" class="editorial-chapter editorial-ivory"><div class="wrap"><h2>${t.interview}</h2><blockquote dir="auto">${e.interview.quote}${e.interview.attribution?html`<footer><cite>${e.interview.attribution}</cite></footer>`:""}</blockquote>${e.interview.transcript?html`<details><summary>${t.transcript}</summary><p dir="auto">${e.interview.transcript}</p></details>`:""}</div></section>`:""}
     ${s.transcript?html`<section class="editorial-chapter wrap"><details class="transcript"><summary>${t.transcript}</summary><p dir="auto">${s.transcript}</p></details></section>`:""}
     ${e.credits.length?html`<section id="credits" class="editorial-chapter wrap"><h2>${t.credits}</h2><dl class="editorial-credits">${e.credits.map(credit=>html`<div><dt>${credit.role}</dt><dd>${credit.link?html`<a href="${credit.link}" rel="noreferrer" target="_blank" dir="auto">${credit.name}</a>`:credit.name}</dd></div>`)}</dl></section>`:""}
-    <nav class="wrap editorial-next" aria-label="${t.next}"><a href="${href(c,"/explore")}">${icon.back} ${c.t.nav.stories}</a>${next?html`<a href="${href(c,"/stories/"+next.slug)}">${t.next}: ${next.title} ${icon.arrow}</a>`:""}</nav>
+    <div class="wrap">${share(c)}</div><nav class="wrap editorial-next" aria-label="${t.next}"><a href="${href(c,"/explore")}">${icon.back} ${c.t.nav.stories}</a>${next?html`<a href="${href(c,"/stories/"+next.slug)}">${t.next}: ${next.title} ${icon.arrow}</a>`:""}</nav>
     <div class="wrap cta-row">${cta(c,"/apply/business",edition[c.locale].business)}<a class="btn btn-ghost-light" href="${href(c,"/apply/creator")}">${edition[c.locale].creator}</a></div></article>`,
   });
 }
@@ -373,7 +381,7 @@ export function applyForm(c: PageCtx, type: ApplicationType): SafeHtml {
   return html`<form class="apply-form" method="post" action="${`/api/applications/${type}`}" data-apply="${type}" data-locale="${c.locale}" novalidate
       data-msg-required="${a.errors.required}" data-msg-invalid="${a.errors.invalid}" data-msg-invalid_email="${a.errors.invalid_email}" data-msg-invalid_url="${a.errors.invalid_url}" data-msg-too_long="${a.errors.too_long}" data-msg-too_short="${a.errors.too_short}" data-msg-too_many="${a.errors.too_many}"
       data-msg-network="${a.errorNetwork}" data-msg-summary="${a.errorSummary}" data-msg-saved="${a.saved}" data-msg-restored="${a.restored}" data-msg-submitting="${a.submitting}">
-    <div class="form-alert" role="alert" hidden></div>
+    <p class="hint">${guide[c.locale].fields}</p><div class="form-alert" role="alert" tabindex="-1" hidden></div>
     <input type="hidden" name="locale" value="${c.locale}">
     <div class="hp" aria-hidden="true"><label>Fax<input name="company_fax" tabindex="-1" autocomplete="off"></label></div>
     ${contact}${specific}
@@ -403,14 +411,14 @@ export function thanksPage(c: PageCtx, ref: string): string {
   const a = c.t.apply;
   return layout(c, {
     title: a.thanksTitle, noindex: true,
-    body: html`<section class="chapter ch-forest thanks"><div class="wrap"><p class="mega mega-sm" aria-hidden="true">✓</p><h1 class="h-xl">${a.thanksTitle}</h1><p class="lede lede-light measure">${a.thanksText} <b class="ref">${/^AS-[A-Z0-9]{6}$/.test(ref) ? ref : "—"}</b></p>${cta(c, "/", a.thanksBack)}</div></section>`,
+    body: html`<section class="chapter ch-forest thanks"><div class="wrap"><p class="mega mega-sm" aria-hidden="true">✓</p><h1 class="h-xl">${a.thanksTitle}</h1><p class="lede lede-light measure">${a.thanksText} <b class="ref">${/^AS-[A-Z0-9]{6}$/.test(ref) ? ref : "—"}</b></p><p>${guide[c.locale].saved}</p><div class="cta-row">${cta(c, "/", a.thanksBack)}<a href="${href(c,"/contact")}">${c.t.footer.contact}</a></div></div></section>`,
   });
 }
 
 export function messagePage(c: PageCtx, status: number, title: string, text: string): string {
   return layout(c, {
     title, noindex: true,
-    body: html`<section class="chapter ch-obsidian msg"><div class="wrap"><p class="mega mega-sm" aria-hidden="true">${String(status)}</p><h1 class="h-xl">${title}</h1><p class="lede lede-light measure">${text}</p>${cta(c, "/", c.t.apply.thanksBack)}</div></section>`,
+    body: html`<section class="chapter ch-obsidian msg"><div class="wrap"><p class="mega mega-sm" aria-hidden="true">${String(status)}</p><h1 class="h-xl">${title}</h1><p class="lede lede-light measure">${text}</p>${status===503?cta(c,"/explore",guide[c.locale].retry):cta(c, "/", c.t.apply.thanksBack)}</div></section>`,
   });
 }
 

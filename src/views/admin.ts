@@ -14,8 +14,8 @@ const NAV: [string, string, boolean][] = [
 
 export function adminShell(a: AdminCtx | null, title: string, body: SafeHtml): string {
   return "<!doctype html>" + html`<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<title>${title} — AuraStories Admin</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/assets/admin.css?v=__BUILD__"><link rel="stylesheet" href="/assets/interaction.css?v=__BUILD__"></head>
-<body class="adm">${a ? html`<aside class="adm-side"><a class="adm-brand" href="/admin">${LOGO}<span>AuraStories <i>Admin</i></span></a>
+<title>${title} — AuraStories Admin</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/assets/admin.css?v=__BUILD__"><link rel="stylesheet" href="/assets/interaction.css?v=__BUILD__"><link rel="stylesheet" href="/edition.css?v=__BUILD__"></head>
+<body class="adm"><a class="admin-skip" href="#main">Skip to review</a>${a ? html`<aside class="adm-side"><a class="adm-brand" href="/admin">${LOGO}<span>AuraStories <i>Admin</i></span></a>
 <nav aria-label="Admin">${NAV.filter(([, , live]) => live).map(([p, l, live]) => html`<a href="${p}" class="${live ? "" : "soon"}"${a.path === p || (p !== "/admin" && a.path.startsWith(p)) ? raw(' aria-current="page"') : ""}>${l}${live ? "" : html`<small>R1+</small>`}</a>`)}</nav>
 <form method="post" action="/admin/logout" class="adm-out"><input type="hidden" name="csrf" value="${a.csrf}"><span>${a.email}</span><button type="submit">Sign out</button></form></aside>` : ""}
 <main class="${a ? "adm-main" : "adm-login"}" id="main">${body}</main></body></html>`.value;
@@ -74,8 +74,8 @@ export function controlCenter(a: AdminCtx, d: ControlData): string {
 }
 
 export function appTable(rows: AppRow[]): SafeHtml {
-  if (!rows.length) return html`<p class="empty">No applications match.</p>`;
-  return html`<div class="table-wrap"><table><thead><tr><th>Ref</th><th>Type</th><th>Name</th><th>City</th><th>Category</th><th>Status</th><th>Received</th></tr></thead><tbody>
+  if (!rows.length) return html`<p class="empty" role="status">No applications match. <a href="/admin/applications">See all applications</a></p>`;
+  return html`<div class="table-wrap" role="region" aria-label="Application queue" tabindex="0"><table><thead><tr><th>Ref</th><th>Type</th><th>Name</th><th>City</th><th>Category</th><th>Status</th><th>Received</th></tr></thead><tbody>
   ${rows.map((r) => html`<tr><td><a href="${`/admin/applications/${r.id}`}">${r.ref}</a></td><td>${r.type}</td><td><b>${r.display_name}</b>${r.display_name !== r.contact_name ? html`<br><small>${r.contact_name}</small>` : ""}</td><td>${r.city || "—"}</td><td>${r.category || "—"}</td><td>${pill(r.status)}</td><td><time datetime="${r.created_at}">${r.created_at.slice(0, 16)}</time></td></tr>`)}
   </tbody></table></div>`;
 }
@@ -83,12 +83,14 @@ export function appTable(rows: AppRow[]): SafeHtml {
 export function applicationsList(a: AdminCtx, rows: AppRow[], f: { type: string; status: string; q: string; page: number; total: number; pageSize: number }): string {
   const qs = (o: Partial<typeof f>) => "?" + new URLSearchParams(Object.entries({ type: f.type, status: f.status, q: f.q, page: String(f.page), ...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, String(v)])) }).filter(([, v]) => v && v !== "0")).toString();
   const pages = Math.max(1, Math.ceil(f.total / f.pageSize));
-  return adminShell(a, "Applications", html`<header class="adm-head"><h1>Applications</h1><p>${f.total} matching</p></header>
+  return adminShell(a, "Applications", html`<header class="adm-head"><h1>Applications</h1><p role="status">${f.total} matching · Page ${f.page} of ${pages}</p>
+  <nav aria-label="Review shortcuts" class="review-links"><a href="/admin/applications">All</a>
+  ${["new","reviewing","shortlisted"].map(status=>html`<a href="${qs({status,page:1})}"${f.status===status?raw(' aria-current="page"'):""}>${status}</a>`)}</nav></header>
   <form class="filters" method="get" action="/admin/applications">
     <label>Type<select name="type"><option value="">All</option>${APPLICATION_TYPES.map((t) => html`<option${t === f.type ? raw(" selected") : ""}>${t}</option>`)}</select></label>
     <label>Status<select name="status"><option value="">All</option>${APPLICATION_STATUSES.map((s) => html`<option${s === f.status ? raw(" selected") : ""}>${s}</option>`)}</select></label>
     <label class="grow">Search<input name="q" value="${f.q}" maxlength="100" placeholder="Name, email, city or ref"></label>
-    <button type="submit">Filter</button>
+    <button type="submit">Filter</button><a href="/admin/applications">Clear filters</a>
     <a class="btn-ghost" href="${`/admin/applications/export.csv${qs({ page: 0 })}`}">Export CSV</a>
   </form>
   ${appTable(rows)}
@@ -147,7 +149,7 @@ export function operationsView(a: AdminCtx, data: OperationView): string {
   const f=data.filter, qs=(page:number)=>new URLSearchParams({q:f?.q||"",review:f?.review||"",verification:f?.verification||"",page:String(page)}).toString();
   const max=Math.max(1,...(data.chart||[]).map(x=>x.value));
   return adminShell(a, data.title, html`<header class="adm-head ops-head"><h1>${data.title}</h1><p>${data.description}</p><p>Refreshed ${new Date().toISOString().slice(0,19).replace("T"," ")} UTC</p>${data.links.length?html`<nav aria-label="Management links">${data.links.map(link=>html`<a href="${link.href}">${link.label}</a>`)}</nav>`:""}</header>
-  ${f?html`<form class="filters" method="get" action="${f.path}"><label class="grow">Search name, email or city<input name="q" value="${f.q}" maxlength="100"></label><label>Review status<select name="review"><option value="">All</option>${["pending","approved","rejected","suspended","incomplete"].map(x=>html`<option value="${x}"${f.review===x?raw(" selected"):""}>${x}</option>`)}</select></label><label>Email verification<select name="verification"><option value="">All</option>${["verified","unverified"].map(x=>html`<option value="${x}"${f.verification===x?raw(" selected"):""}>${x}</option>`)}</select></label><button type="submit">Filter</button><a class="btn-ghost" href="${f.path}/export.csv?${qs(1)}">Export matching CSV (up to 1,000)</a></form>`:""}
+  ${f?html`<form class="filters" method="get" action="${f.path}"><label class="grow">Search name, email or city<input name="q" value="${f.q}" maxlength="100"></label><label>Review status<select name="review"><option value="">All</option>${["pending","approved","rejected","suspended","incomplete"].map(x=>html`<option value="${x}"${f.review===x?raw(" selected"):""}>${x}</option>`)}</select></label><label>Email verification<select name="verification"><option value="">All</option>${["verified","unverified"].map(x=>html`<option value="${x}"${f.verification===x?raw(" selected"):""}>${x}</option>`)}</select></label><button type="submit">Filter</button><a href="/admin/applications">Clear filters</a><a class="btn-ghost" href="${f.path}/export.csv?${qs(1)}">Export matching CSV (up to 1,000)</a></form>`:""}
   ${data.chart?html`<section class="panel"><h2>Application growth</h2><form class="filters" method="get"><label>UTC date range<select name="days">${[7,30,90].map(n=>html`<option value="${n}"${data.days===n?raw(" selected"):""}>Last ${n} days</option>`)}</select></label><button>Apply</button></form><p>${data.chart.reduce((n,v)=>n+v.value,0)} applications · maximum ${max===1&&data.chart.every(x=>x.value===0)?0:max} per day</p><div class="daily-chart" aria-hidden="true">${data.chart.map(x=>html`<div class="daily-bar" title="${x.label}: ${x.value}" style="--bar:${100*x.value/max}%"></div>`)}</div><p class="chart-axis"><span>${data.chart[0]?.label}</span><span>${data.chart.at(-1)?.label}</span></p></section>`:""}
   ${data.tables.map(t=>html`<section class="panel ops-table"><h2>${t.title}</h2>${t.detail?html`<p class="muted">${t.detail}</p>`:""}${!t.rows.length?html`<p class="empty">No records in this view.</p>`:html`<div class="table-wrap" tabindex="0" role="region" aria-label="${t.title}"><table><thead><tr>${t.columns.map(c=>html`<th scope="col">${c}</th>`)}</tr></thead><tbody>${t.rows.map((row,i)=>html`<tr>${row.map((value,j)=>html`<td>${j===0&&t.rowLinks?.[i]?html`<a href="${t.rowLinks![i]}">${String(value??"Review record")}</a>`:value===null||value===undefined?"—":String(value)}</td>`)}</tr>`)}</tbody></table></div>`}</section>`)}
   ${f?html`<nav class="pager" aria-label="Pages">${f.page>1?html`<a href="?${qs(f.page-1)}">Previous</a>`:""}<span>Page ${f.page} / ${f.pages} · ${f.total} matching</span>${f.page<f.pages?html`<a href="?${qs(f.page+1)}">Next</a>`:""}</nav>`:""}`);

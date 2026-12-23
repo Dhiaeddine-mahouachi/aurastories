@@ -1,3 +1,4 @@
+import { guide } from "./views/guide";
 import { dict, splitLocale, localePath } from "./i18n";
 import { picture,media } from "./media";
 import { insightView,eventAccess } from "./workspace-insights";
@@ -358,6 +359,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
     </div>${insights}`;
   const eventLabels:Record<string,string>={create:w.created,edit:w.edited,publish:w.submitted,published:w.approved,reject:w.rejected,suspend:w.suspended,close:w.closed,accept:w.selected,agree:w.agreed,deliver:w.delivered,revision:w.revision,complete:w.completed,paid:w.paid};
   const timeline=(id:string)=>{const events=milestones.filter(e=>e.brief===id);return events.length?html`<details class="production-timeline"><summary>${w.timeline}</summary><ol>${events.map(e=>html`<li><strong>${eventLabels[e.action!.slice(7)]}</strong><small>${e.party==="business"?w.business:e.party==="creator"?w.creator:w.admin} · <time datetime="${e.at!.replace(" ","T")}Z">${timestamp(e.at!)} UTC</time></small></li>`)}</ol></details>`:"";};
+  const labelsForStage=guide[locale];
   const steps = ["draft","pending","published","selected","agreed","delivered","completed"];
   const actions = briefs.map(b=>{
     const related=bids.filter(a=>a.brief===b.id);
@@ -384,9 +386,9 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
         return null;
       return html`<article id="brief-${id}">
         ${coverId(d.cover)?html`<figure class="campaign-cover">${picture(d.cover!,{altOverride:""})}<figcaption>${coverText.illustrative}</figcaption></figure>`:""}
-        <p class="eyebrow">${b.company} / ${s}</p>
+        <p class="eyebrow">${b.company} / ${labelsForStage.stages[steps.indexOf(s)]||s}</p>
         <h2>${d.title}</h2>
-        ${steps.includes(s) ? html`<ol class="project-steps">${steps.map((step,n)=>html`<li class="${n<=steps.indexOf(s)?"reached":""}" aria-current="${step===s?"step":"false"}">${step}</li>`)}</ol>` : ""}
+        ${steps.includes(s) ? html`<ol class="project-steps">${steps.map((step,n)=>html`<li class="${n<=steps.indexOf(s)?"reached":""}" aria-current="${step===s?"step":"false"}">${labelsForStage.stages[n]||step}</li>`)}</ol>` : ""}
         ${(admin||owner||winner)?timeline(id):""}
         ${creator && invites.some((i) => i.brief === id) ? html`<p>Invited by ${b.company}</p>` : ""}
         ${
@@ -432,9 +434,10 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
               </details>`
             : ""
         }
-        <p>${d.niche} · ${d.city} · ${Number(d.budget).toLocaleString(locale)} TRY · Due ${new Intl.DateTimeFormat(locale,{dateStyle:"medium",timeZone:"UTC"}).format(new Date(b.due!))}</p>
+        <div class="brief-summary"><p>${d.niche} · ${d.city} · ${Number(d.budget).toLocaleString(locale)} TRY · ${labelsForStage.due} ${new Intl.DateTimeFormat(locale,{dateStyle:"medium",timeZone:"UTC"}).format(new Date(b.due!))}</p>
         <p>${d.brief}</p>
-        <p>Deliverables · ${d.deliverables}</p>
+        <p><b>${labelsForStage.deliver}</b> · ${d.deliverables}</p>
+        <p><b>${labelsForStage.terms}</b> · ${d.rights}</p></div>
         ${studio(
           b,
           owner,
@@ -447,7 +450,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
           locale,
           url.searchParams.get("studio")===id,
         )}
-        <p>Rights · ${d.rights}</p>
+
         ${owner && ["draft", "rejected"].includes(s) && !apps.length ? edit(d, id) : ""}
         <form method="post">
           ${keys(id)}
@@ -471,7 +474,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
         )}
         ${
           winner
-            ? html`<p>Manual payment · ${b.payment}</p>
+            ? html`<p class="payment-state">${labelsForStage.bill} · ${b.payment}</p>
                 ${b.delivery ? html`<a href="${b.delivery}" target="_blank" rel="noreferrer">Review delivery</a>` : ""}
                 <form method="post">
                   ${keys(id)}
@@ -518,7 +521,9 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
     ${admin ? html`<a href="#verification">Verification</a>` : ""}<a href="#campaigns">${ui.projects}</a>
     ${owner ? html`<a href="#directory">${ui.directory}</a>` : ""}<a href="#deadlines">${ui.deadlines}</a><a href="#workspace-metrics">${w.metrics}</a><a href="#calendar">${dict(locale).planning.calendar}</a><a href="#history-metrics">${dict(locale).planning.history}</a>${!admin?html`<a href="#notifications">${dict(locale).planning.notifications}</a>`:""}
     ${!admin ? html`<a href="#activity">${ui.activity}</a><a href="#inbox">${w.inbox}${totalUnread?html` <strong>${totalUnread.toLocaleString(locale)}</strong>`:""}</a>` : ""}</nav></details><div class="workspace-main">
-    ${!admin?html`<p class="workspace-welcome">${owner?w.businessWelcome:w.creatorWelcome}</p>`:""}${overview}
+    ${!admin?html`<p class="workspace-welcome">${owner?w.businessWelcome:w.creatorWelcome}</p>`:""}
+    ${actions.length ? html`<section class="next-actions"><h2>${copy.next}</h2>${actions}</section>` : ""}
+    ${overview}
     ${owner ? html`<section id="directory"><h2>${ui.directory}</h2><a class="btn btn-accent" href="${localePath(locale,"/creator-discovery")}">${ui.directory} →</a>
       <form method="get" action="${dashboardPath}#directory"><label>${ui.creatorSearch}<input name="creatorQuery" maxlength="100" value="${creatorQuery}" /></label><button class="btn btn-accent">${ui.search}</button><a href="${dashboardPath}#directory">${ui.clear}</a></form>
       <p>${visibleDirectory.length.toLocaleString(locale)} / ${directory.length.toLocaleString(locale)}</p>
@@ -581,7 +586,7 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
           </form>`
         : ""
     }
-    ${actions.length ? html`<section class="next-actions"><h2>${copy.next}</h2>${actions}</section>` : ""}
+
     ${owner ? html`<div id="new-campaign">${edit()}</div>` : ""}${
       creator
         ? html`<form method="get">
@@ -591,6 +596,6 @@ export async function board(env: Env, m: Row, url: URL, csrf: string) {
           </form>`
         : ""
     }
-    <h2 id="campaigns">Campaigns</h2>
+    <h2 id="campaigns">${ui.projects}</h2>
     ${cards.length ? cards : html`<section class="workspace-empty"><p>${admin?w.emptyAdmin:owner?w.emptyBusiness:w.emptyCreator}</p>${owner?html`<a href="#new-campaign">${w.startCampaign}</a>`:creator&&filter?html`<a href="${dashboardPath}#campaigns">${ui.clear}</a>`:""}</section>`}</div></div>`;
 }
