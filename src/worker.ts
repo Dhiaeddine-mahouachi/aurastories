@@ -18,6 +18,7 @@ import { storyAsset } from "./media";
 import { readEdition } from "./domain/editorial";
 import { flagsFrom } from "./domain/flags";
 
+import { editionStyle } from "./views/edition-style";
 import { BUILD } from "./build";
 
 const htmlResponse = (body: string, status = 200, extra: Record<string, string> = {}) =>
@@ -78,6 +79,11 @@ async function sitemap(env: Env): Promise<Response> {
 async function route(req: Request, env: Env, nonce: string, execution: ExecutionContext): Promise<Response> {
   const url = new URL(req.url);
   const path = url.pathname;
+  if (path === "/edition.css" && ["GET", "HEAD"].includes(req.method)) {
+    return new Response(req.method === "HEAD" ? null : editionStyle, {
+      headers: { "content-type": "text/css; charset=utf-8", "cache-control": "public, max-age=3600" }
+    });
+  }
   const flags = flagsFrom(env.FEATURE_FLAGS);
   if(path.startsWith("/editorial-files/")){
     if(!["GET","HEAD"].includes(req.method))throw new ApiError(405,"Method not allowed.");

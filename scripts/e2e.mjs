@@ -287,6 +287,38 @@ await test("creator applies through the browser form (mobile)", async () => {
   await p.screenshot({ path: `${SHOTS}/apply-thanks-mobile.png` });
   await ctx.close();
 });
+// Exercise all four device/role combinations only against the isolated local DB.
+if (!process.env.E2E_BASE) {
+  for (const [role, mobile] of [["business", true], ["business", false], ["creator", false]]) {
+    await test("R22 campaign to " + role + (mobile ? " mobile" : " desktop"), async () => {
+      const context = await browser.newContext(mobile ? devices["iPhone 13"] : {viewport:{width:1440,height:900}});
+      try {
+        const page = await context.newPage();
+        page.setDefaultTimeout(7000);
+        await page.goto(BASE + "/campaigns/100-stories");
+        await page.locator('.edition-paths a[href="/apply/' + role + '"]').click();
+        const form = page.locator("form[data-apply]");
+        await form.locator('[name="name"]').fill("Local test");
+        await form.locator('[name="city"]').fill("Istanbul");
+        await form.locator('[name="email"]').fill(role + Number(mobile) + "@example.org");
+        await form.locator('[name="language"][value="en"]').check();
+        if (role === "business") {
+          await form.locator('[name="businessName"]').fill("Local fixture");
+          await form.locator('[name="industry"]').selectOption("bakery");
+          await form.locator('[name="story"]').fill(business().story);
+          await form.locator('[name="objective"][value="visibility"]').check();
+        } else {
+          for (const key of ["creatorRole","equipment","collaboration"]) await form.locator('[name="'+key+'"]').first().check();
+          await form.locator('[name="experience"]').selectOption("beginner");
+          await form.locator('[name="editing"]').selectOption("basic");
+        }
+        await form.locator('[name="consentData"]').check();
+        await form.locator('button[type="submit"]').click();
+        await page.waitForURL(/apply\/thanks\?ref=AS-/, {timeout:7000});
+      } finally { await context.close(); }
+    });
+  }
+}
 await test("Arabic homepage renders RTL (mobile)", async () => {
   const ctx = await browser.newContext({ ...devices["iPhone 13"] });
   const p = await ctx.newPage(); watch(p, "ar");

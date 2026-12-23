@@ -1,3 +1,4 @@
+import { edition } from "./edition";
 import { html, raw, type SafeHtml } from "../lib/html";
 import { href, icon, layout, type PageCtx } from "./layout";
 import { ambientVideo, media, picture, storyAsset, storyMediaUrl } from "../media";
@@ -39,7 +40,7 @@ function chapter(id: string, cls: string, label: string, body: SafeHtml): SafeHt
 }
 
 export function homePage(c: PageCtx, d: HomeData): string {
-  const t = c.t.home;
+  const t = c.t.home, e = edition[c.locale];
   const s = d.stats;
   const published = s?.progress.published ?? 0;
   const target = s?.progress.target ?? 100;
@@ -56,17 +57,15 @@ export function homePage(c: PageCtx, d: HomeData): string {
     </div>
     <div class="wrap hero-copy">
       <p class="eyebrow eyebrow-light">${t.heroEyebrow}</p>
-      <h1 id="hero-title" class="display">${c.t.cinema.opening} <em>${c.t.cinema.signature}</em></h1>
-      <p class="lede">${c.t.cinema.intro}</p>
+      <h1 id="hero-title" class="display">${e.first} <em>${e.last}</em></h1>
+      <p class="lede">${e.intro}</p>
       <div class="cta-row">
-        <a class="btn btn-accent" href="${href(c, "/register?role=business")}">${c.t.cinema.business} ${icon.arrow}</a>
-        <a class="btn btn-ghost-light" href="${href(c, "/register?role=creator")}">${c.t.cinema.creator}</a>
+        <a class="btn btn-accent" href="${href(c, "/apply/business")}">${e.business} ${icon.arrow}</a>
+        <a class="btn btn-ghost-light" href="${href(c, "/apply/creator")}">${e.creator}</a>
+        <a class="btn-text btn-text-light" href="${href(c,"/explore")}">${e.explore} ${icon.arrow}</a>
         ${vision ? html`<a class="btn-text btn-text-light" href="${href(c, "/mission#vision")}" data-open-film>${icon.play}<span>${t.heroVision}</span></a>` : ""}
       </div>
     </div>
-    <nav class="film-index" aria-label="${c.t.nav.stories}">
-      ${[["still-potter-hands",c.t.nav.businesses,"business"],["still-photographer",c.t.nav.creators,"creators"],["still-lens",c.t.nav.studio,"studio"]].map(([id,title,target],i)=>html`<a href="#${target}">${picture(id!,{altOverride:""})}<span>0${i+1}</span><b>${title}</b></a>`)}
-    </nav>
     <div class="hero-foot wrap">
       <a class="chapter-jump" href="#mission">${t.scroll} <span aria-hidden="true">↓</span></a>
       <a class="film-entry" href="${href(c,"/studio")}">${c.t.cinema.studio} ${icon.arrow}</a>
@@ -118,7 +117,7 @@ export function homePage(c: PageCtx, d: HomeData): string {
           <p class="pc-label">${t.campaignPublished}</p>
           <p class="status-pill" data-status="${s?.campaign.status ?? "preparing"}">${t.campaignStatusLabel}: ${statusLabel(s?.campaign.status ?? "preparing", c)}</p>
         </div>
-        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${published}" aria-label="${t.campaignPublished}"><span style="${`--p:${Math.max(0.5, s?.progress.percent ?? 0)}%`}"></span>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${published}" aria-label="${t.campaignPublished}"><span style="${`--p:${s?.progress.percent ?? 0}%`}"></span>
           ${milestones.map((m) => html`<i class="${`ms${published >= m ? " ms-done" : ""}`}" style="${`--at:${m}%`}"><em>${m}</em></i>`)}
         </div>
         <dl class="pc-stats">
@@ -137,7 +136,7 @@ export function homePage(c: PageCtx, d: HomeData): string {
     <h2 id="stories-title" class="h-xl">${d.stories.length ? t.storiesEyebrow : t.storiesTitle}</h2>
     ${d.stories.length ? storyGallery(c, d.stories) : html`<div class="launch">
       <p class="lede lede-light measure">${t.storiesEmpty}</p>
-      <ol class="slots" role="list">${[1, 2, 3, 4, 5].map((i) => html`<li class="${`slot slot-${i}`}"><span class="slot-n">${String(i).padStart(2, "0")}</span><span class="slot-l">Istanbul · ${c.t.common.plannedLabel}</span></li>`)}</ol>
+      <a class="btn btn-ghost-light" href="${href(c,"/explore")}">${e.explore}</a>
       <a class="btn btn-accent" href="${href(c, "/apply/business")}">${t.storiesCta} ${icon.arrow}</a>
     </div>`}
   </div>`);
@@ -216,7 +215,8 @@ export function homePage(c: PageCtx, d: HomeData): string {
     <div class="paths">
       <a class="path" href="${href(c, "/apply/business")}"><span class="path-n">01</span><b>${t.finalBusiness}</b>${icon.arrow}</a>
       <a class="path" href="${href(c, "/apply/creator")}"><span class="path-n">02</span><b>${t.finalCreator}</b>${icon.arrow}</a>
-      <a class="path" href="${href(c, "/partners")}"><span class="path-n">03</span><b>${t.finalSupport}</b>${icon.arrow}</a>
+    </div>
+    <div class="cta-row"><a class="btn-text btn-text-light" href="${href(c, "/partners")}">${t.finalSupport} ${icon.arrow}</a>
     </div>
     <p class="final-sign">AuraStories — ${c.t.footer.tagline}</p>
   </div>`);

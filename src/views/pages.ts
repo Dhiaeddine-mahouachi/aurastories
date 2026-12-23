@@ -1,3 +1,4 @@
+import { edition } from "./edition";
 import { html, raw, type SafeHtml } from "../lib/html";
 import { href, icon, layout, type PageCtx } from "./layout";
 import { picture, ambientVideo, media, storyAsset, storyPicture, storyMediaUrl } from "../media";
@@ -180,29 +181,42 @@ export function campaignsPage(c: PageCtx, campaigns: CampaignRow[]): string {
 }
 
 export function campaignDetailPage(c: PageCtx, d: HomeData): string {
+  const e = edition[c.locale];
   const s = d.stats, t = c.t.home;
   const published = s?.progress.published ?? 0, target = s?.progress.target ?? 100;
   return layout(c, {
     title: t.campaignTitle, description: t.campaignText,
-    body: html`${pageHead(c, t.campaignEyebrow, t.campaignTitle, t.campaignText, ambientVideo("montage-business", { className: "ph-video", label: "" }))}
+    body: html`${pageHead(c, t.campaignEyebrow, e.first + " " + e.last, e.intro, ambientVideo("montage-business", { className: "ph-video", label: "" }))}
     <section class="chapter ch-forest"><div class="wrap">
       <div class="progress-card">
         <div class="pc-top"><p class="pc-count"><b>${published}</b><span>/ ${target}</span></p><p class="pc-label">${t.campaignPublished}</p><p class="status-pill">${t.campaignStatusLabel}: ${statusLabel(s?.campaign.status ?? "preparing", c)}</p></div>
-        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${published}" aria-label="${t.campaignPublished}"><span style="${`--p:${Math.max(0.5, s?.progress.percent ?? 0)}%`}"></span></div>
-        <dl class="pc-stats"><div><dt>${t.campaignBusinesses}</dt><dd>${s?.applications.business ?? 0}</dd></div><div><dt>${t.campaignCreators}</dt><dd>${s?.applications.creator ?? 0}</dd></div><div><dt>Approved participants</dt><dd>${(s?.approved.business ?? 0) + (s?.approved.creator ?? 0)}</dd></div></dl>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${published}" aria-label="${t.campaignPublished}"><span style="${`--p:${s?.progress.percent ?? 0}%`}"></span></div>
+        <dl class="pc-stats"><div><dt>${t.campaignBusinesses}</dt><dd>${s?.applications.business ?? 0}</dd></div><div><dt>${t.campaignCreators}</dt><dd>${s?.applications.creator ?? 0}</dd></div><div><dt>${t.impactMetrics.businesses} + ${t.impactMetrics.creators}</dt><dd>${(s?.approved.business ?? 0) + (s?.approved.creator ?? 0)}</dd></div></dl>
       </div>
-      <h2 class="h-lg">The plan</h2>
-      <ol class="phases" role="list">
-        <li><b>Pilot — 5 stories</b><span>Five businesses and five creators in one Istanbul area. Every step done by hand and documented.</span></li>
-        <li><b>10 stories</b><span>Repeat with what we learned; first Creator Studio workflows for creators.</span></li>
-        <li><b>25 stories</b><span>Matching and collaboration tools; campaign sponsors where agreed.</span></li>
-        <li><b>50 stories</b><span>More districts and creator communities.</span></li>
-        <li><b>100 stories</b><span>The campaign is archived as a permanent chapter of AuraStories.</span></li>
-      </ol>
-      <p class="fine fine-light">A story counts toward the campaign only once it is published with the business's and creator's approval, signed releases and agreed distribution rights. These are targets, not achievements.</p>
-      <div class="cta-row">${cta(c, "/apply/business", c.t.home.finalBusiness)}<a class="btn btn-ghost-light" href="${href(c, "/apply/creator")}">${c.t.home.finalCreator}</a><a class="btn btn-ghost-light" href="${href(c, "/partners")}">${c.t.home.finalSupport}</a></div>
+      <p class="pc-phases">${t.campaignPhases}</p>
+      <p class="fine fine-light">${e.terms}</p>
+      <details class="edition-faq"><summary>${e.selection}</summary><p>${e.review}</p></details>
+      <div class="cta-row"><a class="btn btn-ghost-light" href="${href(c,"/explore")}">${e.explore} ${icon.arrow}</a></div>
+    </div></section>
+    <section class="chapter ch-ivory"><div class="wrap">
+      <p class="eyebrow">${t.connectEyebrow}</p>
+      <h2 class="h-xl measure">${t.connectTitle}</h2>
+      <div class="edition-paths">
+        <article>${picture("still-potter-hands",{altOverride:""})}<h3 class="h-md">${c.t.nav.businesses}</h3><p>${e.owner}</p>${cta(c,"/apply/business",e.business)}</article>
+        <article>${picture("still-filmmaker",{altOverride:""})}<h3 class="h-md">${c.t.nav.creators}</h3><p>${e.maker}</p><a class="btn btn-dark" href="${href(c,"/apply/creator")}">${e.creator} ${icon.arrow}</a></article>
+      </div>
+      <div class="cta-row"><a href="${href(c,"/contact")}">${e.questions}</a><a href="${href(c,"/partners")}">${t.finalSupport} ${icon.arrow}</a></div>
     </div></section>`,
   });
+}
+
+function archiveCover(story: StoryRow): SafeHtml {
+  const entry = readEdition(story.editorial_json);
+  const film = storyAsset(entry.film, "video");
+  const poster = storyMediaUrl(film?.files.posterWebp || film?.files.posterJpg, story.slug);
+  if (poster) return html`<img src="${poster}" alt="" loading="lazy" decoding="async">`;
+  const still = entry.stills[0];
+  return still ? storyPicture(still.asset, story.slug) : html``;
 }
 
 export function explorePage(c: PageCtx, r: ArchiveResults): string {
@@ -218,7 +232,7 @@ export function explorePage(c: PageCtx, r: ArchiveResults): string {
       ${select("city", t.city, r.cities, r.city)}${select("category", t.category, r.categories, r.category)}
       <button class="btn btn-accent">${t.search}</button><a href="${href(c,"/explore")}">${t.clear}</a>
     </form>${r.campaigns.length?html`<section class="archive-campaigns"><h2>${c.t.nav.campaign}</h2><ul>${r.campaigns.map(k=>html`<li><a href="${href(c,k.id==="100-stories"?"/campaigns/100-stories":"/campaigns#campaign-"+k.id)}"><span class="tag">${statusLabel(k.status,c)}</span><b>${k.name}</b><p>${k.tagline||""}</p></a></li>`)}</ul></section>`:""}<p class="archive-count" aria-live="polite">${r.total.toLocaleString(c.locale)} · ${t.results}</p>
-    ${r.stories.length ? html`<ul class="archive-grid" role="list">${r.stories.map(s => html`<li><a href="${href(c, `/stories/${s.slug}`)}"><div class="archive-meta">${[s.city, s.category].filter(Boolean).join(" · ")} ${s.duration_sec ? " / " + Math.floor(s.duration_sec / 60) + ":" + String(s.duration_sec % 60).padStart(2,"0") : ""}</div><h2>${s.title}</h2>${s.summary ? html`<p>${s.summary}</p>` : ""}<p>${[s.business_name,s.creator_credit].filter(Boolean).join(" · ")}</p><span>${t.watch} ${icon.arrow}</span></a></li>`)}</ul>
+    ${r.stories.length ? html`<ul class="archive-grid" role="list">${r.stories.map(s => html`<li><a href="${href(c, `/stories/${s.slug}`)}">${archiveCover(s)}<div class="archive-meta">${[s.city, s.category].filter(Boolean).join(" · ")} ${s.duration_sec ? " / " + Math.floor(s.duration_sec / 60) + ":" + String(s.duration_sec % 60).padStart(2,"0") : ""}</div><h2>${s.title}</h2>${s.summary ? html`<p>${s.summary}</p>` : ""}<p>${[s.business_name,s.creator_credit].filter(Boolean).join(" · ")}</p><span>${t.watch} ${icon.arrow}</span></a></li>`)}</ul>
     ${r.pages > 1 ? html`<nav class="archive-pagination" aria-label="${t.results}">${r.page > 1 ? html`<a class="btn btn-ghost-light" href="${pageUrl(r.page-1)}">${t.previous}</a>` : ""}<span>${r.page} / ${r.pages}</span>${r.page < r.pages ? html`<a class="btn btn-ghost-light" href="${pageUrl(r.page+1)}">${t.next}</a>` : ""}</nav>` : ""}`
     : html`<p class="lede">${filtered ? t.noMatch : c.t.home.storiesEmpty}</p><div class="archive-paths">${[["still-potter",c.t.nav.businesses,"/businesses"],["still-filmmaker",c.t.nav.creators,"/creators"],["still-editor",c.t.nav.studio,"/studio"]].map(([img,label,target])=>html`<a href="${href(c,target!)}">${picture(img!,{altOverride:""})}<span>${label} ${icon.arrow}</span></a>`)}</div>${cta(c,"/apply/business",c.t.home.storiesCta)}`}`)}
     </div>`,
@@ -242,7 +256,8 @@ export function storyPage(c: PageCtx, s: StoryRow, next: {slug:string;title:stri
     ${e.interview?html`<section id="interview" class="editorial-chapter editorial-ivory"><div class="wrap"><h2>${t.interview}</h2><blockquote dir="auto">${e.interview.quote}</blockquote>${e.interview.transcript?html`<details><summary>${t.transcript}</summary><p dir="auto">${e.interview.transcript}</p></details>`:""}</div></section>`:""}
     ${s.transcript?html`<section class="editorial-chapter wrap"><details class="transcript"><summary>${t.transcript}</summary><p dir="auto">${s.transcript}</p></details></section>`:""}
     ${e.credits.length?html`<section id="credits" class="editorial-chapter wrap"><h2>${t.credits}</h2><dl class="editorial-credits">${e.credits.map(credit=>html`<div><dt>${credit.role}</dt><dd>${credit.link?html`<a href="${credit.link}" rel="noreferrer" target="_blank" dir="auto">${credit.name}</a>`:credit.name}</dd></div>`)}</dl></section>`:""}
-    <nav class="wrap editorial-next" aria-label="${t.next}"><a href="${href(c,"/explore")}">${icon.back} ${c.t.nav.stories}</a>${next?html`<a href="${href(c,"/stories/"+next.slug)}">${t.next}: ${next.title} ${icon.arrow}</a>`:""}</nav></article>`,
+    <nav class="wrap editorial-next" aria-label="${t.next}"><a href="${href(c,"/explore")}">${icon.back} ${c.t.nav.stories}</a>${next?html`<a href="${href(c,"/stories/"+next.slug)}">${t.next}: ${next.title} ${icon.arrow}</a>`:""}</nav>
+    <div class="wrap cta-row">${cta(c,"/apply/business",edition[c.locale].business)}<a class="btn btn-ghost-light" href="${href(c,"/apply/creator")}">${edition[c.locale].creator}</a></div></article>`,
   });
 }
 export function aboutPage(c: PageCtx): string {
@@ -252,7 +267,7 @@ export function aboutPage(c: PageCtx): string {
     body: html`${pageHead(c, t.founderEyebrow, t.founderTitle, t.founderText)}
     ${section("ch-ivory", html`<div class="cols-2"><div class="founder-card"><div class="founder-mark founder-mark-dark" aria-hidden="true"><span>DM</span></div><p class="sig sig-dark"><b>${t.founderName}</b><span>${t.founderRole}</span></p></div>
       <div class="prose"><h2 class="h-md">AuraStories and AuraDigital</h2><p>AuraStories is an independent product of <a href="${c.parent}" rel="noopener">AuraDigital</a>, which builds websites, digital menus, NFC tools and automation for small businesses. AuraStories has its own platform, team workflows and roadmap; it shares AuraDigital's values and, where useful, its infrastructure.</p>
-      <h2 class="h-md">Where we are</h2><p>We are preparing a pilot in Istanbul. We have not yet published any stories, and we have no sponsors or partners yet. When that changes, this page will say so — with evidence.</p>
+      <h2 class="h-md">${t.campaignEyebrow}</h2><p><a href="${href(c,"/campaigns/100-stories")}">${t.campaignTitle}</a></p>
       <p>${cta(c, "/contact", c.t.footer.contact, "btn-dark")}</p></div></div>`)}`,
   });
 }
@@ -347,7 +362,7 @@ export function applyForm(c: PageCtx, type: ApplicationType): SafeHtml {
       ${select("editing", a.editing, true)}
       ${select("travel", a.travel)}
       ${multi("collaboration", a.collaboration, true)}
-      ${area("story", "Tell us about yourself and the stories you want to tell", { max: 2000, rows: 4 })}
+      ${area("story", edition[c.locale].prompt, { max: 2000, rows: 4 })}
     </fieldset>`
     : html`<fieldset class="fstep"><legend class="h-md">${a.message}</legend>
       ${select("partnerType", a.partnerType, true)}
@@ -375,11 +390,12 @@ export function applyPage(c: PageCtx, type: ApplicationType): string {
   const a = c.t.apply;
   const title = type === "business" ? a.businessTitle : type === "creator" ? a.creatorTitle : a.partnerTitle;
   const intro = type === "business" ? a.businessIntro : type === "creator" ? a.creatorIntro : a.partnerIntro;
+  const e = edition[c.locale];
   const img = type === "business" ? "still-potter" : type === "creator" ? "still-filmmaker" : "still-glass";
   return layout(c, {
     title, description: intro, variant: "light", bodyClass: "apply-body",
-    body: html`<section class="apply"><div class="apply-aside">${picture(img, { className: "apply-img" })}<div class="apply-aside-copy"><p class="eyebrow eyebrow-light">100 Businesses. 100 Stories.</p><p class="serif-close serif-light">${c.t.footer.tagline}</p></div></div>
-      <div class="apply-main"><h1 class="h-xl">${title}</h1><p class="lede">${intro}</p>${applyForm(c, type)}</div></section>`,
+    body: html`<section class="apply"><div class="apply-aside">${picture(img, { className: "apply-img" })}<div class="apply-aside-copy"><p class="eyebrow eyebrow-light">${e.first} ${e.last}</p><p class="serif-close serif-light">${c.t.footer.tagline}</p></div></div>
+      <div class="apply-main"><a class="edition-back" href="${href(c,"/campaigns/100-stories")}">${e.first} ${e.last}</a><h1 class="h-xl">${title}</h1><p class="lede">${intro}</p><p class="edition-note">${type === "creator" ? e.maker : e.owner}</p>${applyForm(c, type)}</div></section>`,
   });
 }
 
