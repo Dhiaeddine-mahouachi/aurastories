@@ -83,11 +83,11 @@ export function homePage(c: PageCtx, d: HomeData): string {
     <h2 id="mission-title" class="h-xl measure-wide">${t.missionTitle}</h2>
     <div class="duo">
       <figure class="duo-item">
-        ${picture("still-baker", { className: "duo-img" })}
+        ${picture("still-baker", { className: "duo-img",sizes:"(max-width:760px) 100vw, 46vw" })}
         <figcaption><h3 class="h-md">${t.missionBizTitle}</h3><p>${t.missionBizText}</p></figcaption>
       </figure>
       <figure class="duo-item duo-offset">
-        ${picture("still-filmmaker", { className: "duo-img" })}
+        ${picture("still-filmmaker", { className: "duo-img",sizes:"(max-width:760px) 100vw, 46vw" })}
         <figcaption><h3 class="h-md">${t.missionCreatorTitle}</h3><p>${t.missionCreatorText}</p></figcaption>
       </figure>
     </div>
@@ -201,7 +201,7 @@ export function homePage(c: PageCtx, d: HomeData): string {
       <a class="btn-text btn-text-light" href="${href(c,"/studio/filming")}">${c.t.nav.studio} ${icon.arrow}</a>
     </div>
     <div>${["potter-hands","tripod","editor"].map((id,i)=>html`<figure class="take">
-      <div>${picture("still-"+id,{altOverride:""})}<span aria-hidden="true" dir="ltr">AS / 0${i+1}</span></div>
+      <div>${picture("still-"+id,{altOverride:"",sizes:"(max-width:850px) 96vw, 52vw"})}<span aria-hidden="true" dir="ltr">AS / 0${i+1}</span></div>
       <figcaption><b>${[t.sceneOne,t.sceneTwo,t.sceneThree][i]}</b><small dir="ltr" aria-hidden="true">00:00:00:00</small></figcaption>
     </figure>`)}<p class="credit">${c.t.common.licensedFootage}</p></div>
   </div>`);
@@ -228,7 +228,7 @@ export function homePage(c: PageCtx, d: HomeData): string {
 
   const film = vision ? html`<dialog class="film" id="vision-film" aria-label="${t.heroVision}">
     <form method="dialog"><button class="film-close" aria-label="${c.t.nav.close}">×</button></form>
-    <video controls muted playsinline preload="none" poster="${vision.files.posterWebp || ""}" width="1280" height="720">
+    <video controls muted playsinline preload="none" data-vision-poster="${vision.files.posterWebp || ""}" width="1280" height="720">
       ${vision.files.webm ? html`<source src="${vision.files.webm}" type="video/webm">` : ""}<source src="${vision.files.mp4 || ""}" type="video/mp4">
       ${(["en", "tr", "ar", "fr"] as const).map((l) => html`<track kind="captions" srclang="${l}" label="${l.toUpperCase()}" src="${`/media/vision-film.${l}.vtt`}"${l === c.locale ? raw(" default") : ""}>`)}
     </video>

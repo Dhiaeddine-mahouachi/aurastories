@@ -174,4 +174,20 @@ body .btn-accent:enabled:hover,body a.btn-accent:hover{color:#0b1712;background:
 :is(button,.btn,[role=button]):focus-visible{outline:3px solid currentColor;outline-offset:4px}
 :is(button,.btn)[aria-busy=true],form[aria-busy=true] button[type=submit]{cursor:progress;text-decoration:underline;text-underline-offset:5px}
 @media(hover:hover){button[aria-label]:hover{outline:1px solid currentColor;outline-offset:2px}}
+
+.adm .empty,.adm .flash,.adm .alert,.studio-form .form-status:not(:empty),.market [role=alert]{
+ padding:1rem;border-inline-start:4px solid #28543e;background:#f6f3e9;color:#10251a;overflow-wrap:anywhere
+}
+.adm .empty a,.market [role=alert] a{color:inherit;text-decoration:underline}
+.adm .alert,.market [role=alert]{border-color:#93371d}
+.studio-form [aria-invalid=true]{outline:3px solid #ff896e;outline-offset:3px}
+:is(.adm,.market,.studio-form,.apply-form,.site-footer,.mobile-menu) :is(button,.btn,summary,select,input:not([type=checkbox],[type=radio],[type=hidden])){min-height:44px}
+@media(max-width:760px){
+ .adm :is(a,button),.market :is(a,button),.site-footer li a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere;max-width:100%}
+ .adm :is(input,textarea,select),.market :is(input,textarea,select){max-width:100%;font-size:16px}
+ .adm :is(.panel,.adm-main,.adm-head,.filters),.market :is(form,article,section){min-width:0;overflow-wrap:anywhere}
+ .adm .table-wrap{overflow-x:auto}
+}
+.camp-list .camp-planned>div{opacity:1;background:#f6f3e9;color:#10251a}
+.camp-list .camp-planned :is(.tag,small){color:#40564b}
 `;

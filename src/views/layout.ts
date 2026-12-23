@@ -157,7 +157,7 @@ ${noindex ? raw('<meta name="robots" content="noindex, nofollow">') : ""}
 <meta property="og:url" content="${canonical}"><meta property="og:image" content="${og}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${c.locale==="ar"?"/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2":"/fonts/manrope-latin-800-normal.woff2"}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/aura.css?v=__BUILD__">
 <link rel="stylesheet" href="/assets/interaction.css?v=__BUILD__">
 ${/^\/(?:explore|stories(?:\/.*)?|mission|businesses|creators|campaigns(?:\/.*)?|about|academy|how-it-works|partners)?$/.test(c.path)?html`<link rel="stylesheet" href="/assets/editorial-motion.css?v=__BUILD__">`:""}

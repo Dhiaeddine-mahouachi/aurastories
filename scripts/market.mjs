@@ -184,7 +184,7 @@ try {
   assert.equal(await b.locator(".approval-welcome").count(),0);
   // Private portfolio upload: approved creator, real PNG, no cross-account or anonymous access.
   await c.goto("/onboarding");
-  for(const client of [b,c]){
+  async function measure(client){
     const initial=client.viewportSize();
     for(const width of [320,390,768,1024,1440]){
       await client.setViewportSize({width,height:844});
@@ -193,6 +193,7 @@ try {
     }
     await client.setViewportSize(initial);
   }
+  for(const client of [b,c,a])await measure(client);
   const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aVQAAAABJRU5ErkJggg==","base64");
   await c.locator('[name=image]').setInputFiles({name:"still.png",mimeType:"image/png",buffer:png});
   await c.route("**/portfolio-media",route=>route.abort(),{times:1});
@@ -310,6 +311,7 @@ try {
   await b.goto("/creator-discovery");
   assert.equal(await b.locator(".discovery-grid .creator-cover img").count(),1);
   await a.goto("/admin/stories");
+  await measure(a);
   const createStory=a.locator('form[action="/admin/stories/new"]');await createStory.locator('[name=title]').fill("Local reel test");await createStory.locator('[name=slug]').fill("local-reel-test");await createStory.locator('button').click();
   await a.waitForURL(/local-reel-test/);
   const storyCsrf=await a.locator('[name=csrf]').first().inputValue(),creatorForReel=await b.locator(".discovery-grid [name=creator_id]").first().inputValue();
@@ -410,6 +412,7 @@ try {
   await winner.goto("/dashboard?month=2030-11&zone=Europe/Istanbul");assert.match(await winner.locator('.calendar-day:has(time[datetime="2030-11-21"])').innerText(),/Shoot/);
   await loser.goto("/dashboard?month=2030-11&zone=Europe/Istanbul");assert.equal(await loser.locator(".calendar-event").filter({hasText:"Shoot"}).count(),0);
   await winner.goto("/dashboard");await loser.goto("/dashboard");await b.goto("/dashboard");
+  await measure(winner);
 
   assert.ok((await winner.content()).includes("Private concept"));
   assert.ok(!(await loser.content()).includes("Private concept"));
@@ -463,6 +466,7 @@ try {
   assert.match(milestones,/Delivery submitted[\s\S]*Revision requested[\s\S]*Delivery submitted[\s\S]*Completed/);
   assert.match(await b.locator('#workspace-metrics').innerText(),/Completed\s+1/);
   await b.goto("/dashboard?period=7");
+  await measure(b);
   assert.match(await b.locator("#history-metrics").innerText(),/Completed\s+1/);
   assert.match(await b.locator("#notifications").innerText(),/New proposal/);
 

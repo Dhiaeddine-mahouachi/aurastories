@@ -1,5 +1,25 @@
 // Only progressive enhancements. Server-side validation remains authoritative.
 export const interactions=String.raw`
+const filmPreview=document.querySelector("video[data-vision-poster]");
+if(filmPreview)document.querySelectorAll("[data-open-film]").forEach(link=>link.addEventListener("click",()=>{
+ filmPreview.poster=filmPreview.dataset.visionPoster;
+},{once:true}));
+const receipt=document.querySelector("[data-receipt]");
+if(receipt&&document.referrer){
+ const from=new URL(document.referrer);
+ const path=from.pathname.replace(/^\/(ar|tr|fr)(?=\/)/,"");
+ const index=["/apply/business","/apply/creator","/apply/partner","/partners"].indexOf(path);
+ if(from.origin===location.origin&&index>=0&&/^AS-[A-Z0-9]{6}$/.test(new URLSearchParams(location.search).get("ref"))){
+  const messages={
+   en:["Business application · 100 Stories","Creator application · 100 Stories","Partnership enquiry"],
+   ar:["طلب مشاركة مشروع · 100 قصة","طلب مشاركة صانع محتوى · 100 قصة","طلب شراكة"],
+   fr:["Candidature entreprise · 100 histoires","Candidature créateur · 100 histoires","Demande de partenariat"],
+   tr:["İşletme başvurusu · 100 Hikâye","İçerik üreticisi başvurusu · 100 Hikâye","Ortaklık talebi"]
+  };
+  receipt.textContent=(messages[document.documentElement.lang]||messages.en)[Math.min(index,2)];
+  receipt.hidden=false;
+ }
+}
 for(const button of document.querySelectorAll("[data-copy]")){
  const row=button.closest(".share-row"),input=row.querySelector("input"),output=row.querySelector("output");
  input.addEventListener("focus",()=>input.select());
@@ -120,4 +140,38 @@ for(const form of document.querySelectorAll(".archive-search")){
  });
  addEventListener("pageshow",reset);
 }
+// Studio demo: POST the brief, swap in the server-rendered Creator Kit.
+(() => {
+  const form = document.getElementById("studio-form"), out = document.getElementById("studio-output");
+  if (!form || !out) return;
+  const status = form.querySelector(".form-status");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const [busy,ready,invalid,offline]=JSON.parse(form.dataset.messages);
+    if(!form.reportValidity())return;
+    form.querySelectorAll("[aria-invalid]").forEach(el=>el.removeAttribute("aria-invalid"));
+    form.setAttribute("aria-busy","true");
+    const fd = new FormData(form);
+    const body = Object.fromEntries([...fd.keys()].map((k) => [k, k === "equipment" ? fd.getAll(k) : fd.get(k)]));
+    const btn = form.querySelector("button[type=submit]");
+    btn.disabled = true; status.textContent = busy;
+    try {
+      const r = await fetch("/api/studio/kit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const j = await r.json();
+      if (!r.ok || !j.ok) {
+        const fields=Object.keys(j.details||{}).map(k=>form.elements.namedItem(k)).filter(el=>el?.setAttribute);
+        fields.forEach(el=>el.setAttribute("aria-invalid","true"));
+        status.textContent=(j.error||"HTTP "+r.status)+(fields.length?" · "+invalid:"");
+        fields[0]?.focus();
+        return;
+      }
+      out.innerHTML = j.html; // server-rendered, auto-escaped fragment
+      window.ASTabs?.(out);
+      try { sessionStorage.setItem("as:studio:kit", JSON.stringify(j.kit)); } catch { /* ignore */ }
+      status.textContent=ready;
+      out.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    } catch { status.textContent = offline; }
+    finally { form.removeAttribute("aria-busy");btn.disabled = false; }
+  });
+})();
 `;

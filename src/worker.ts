@@ -98,9 +98,16 @@ async function sitemap(env: Env): Promise<Response> {
   return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls}</urlset>`, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }
 
+import {smallStill} from "./media";
 async function route(req: Request, env: Env, nonce: string, execution: ExecutionContext): Promise<Response> {
   const url = new URL(req.url);
   const path = url.pathname;
+  const frame=/^\/frames\/(still-[a-z-]+)\.webp$/.exec(path);
+  if(frame&&["GET","HEAD"].includes(req.method)){
+    const bytes=smallStill(frame[1]!);
+    if(!bytes)return new Response(null,{status:404});
+    return new Response(req.method==="HEAD"?null:bytes.slice(),{headers:{"content-type":"image/webp","cache-control":"public,max-age=86400","x-content-type-options":"nosniff"}});
+  }
   if(path==="/edition.js" && ["GET","HEAD"].includes(req.method))
     return new Response(req.method==="HEAD"?null:interactions,{headers:{"content-type":"text/javascript; charset=utf-8","cache-control":"public, max-age=3600"}});
   if (path === "/edition.css" && ["GET", "HEAD"].includes(req.method)) {
@@ -187,7 +194,7 @@ export default {
         const { locale, path } = splitLocale(new URL(req.url).pathname);
         const c = ctx(locale, path, env.PUBLIC_ORIGIN, env.PARENT_ORIGIN, nonce, env.APP_ENV);
         const detail = e.details ? " " + Object.keys(e.details).join(", ") : "";
-        res = htmlResponse(P.messagePage(c, e.status, "We couldn't complete that.", e.message + detail), e.status);
+        res = htmlResponse(P.messagePage(c, e.status, ({en:"We couldn’t complete that.",tr:"İşlem tamamlanamadı.",ar:"تعذر إكمال الطلب.",fr:"Impossible de terminer cette opération."})[locale], e.message + detail), e.status);
       } else if (accept.includes("text/html") && e instanceof ApiError && e.details) {
         // No-JS form post with validation errors.
         const { locale } = splitLocale(new URL(req.headers.get("referer") || req.url).pathname);

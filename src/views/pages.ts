@@ -85,10 +85,16 @@ export function creatorsPage(c: PageCtx): string {
 }
 
 export function studioPage(c: PageCtx): string {
+  const ui=({
+  "en": "Business name|City|Industry|Objective|What does the business do?|What makes it different?|Creator level|Beginner|Intermediate|Professional|Platform|Duration|Equipment|Generate Creator Kit|Open filming mode for this kit|How Auri works|Auri turns your brief, available time and gear into a script, interview questions and a shot list. Review the plan and permissions before filming.|Preparing the kit…|Kit ready|Check the highlighted fields and retry.|Connection interrupted. Your brief is still here. Try again.|The sample kit is in English.",
+  "tr": "İşletme adı|Şehir|Sektör|Hedef|İşletme ne yapıyor?|Onu farklı kılan ne?|İçerik üreticisinin seviyesi|Başlangıç|Orta|Profesyonel|Platform|Süre|Ekipman|Çekim kiti oluştur|Çekim modunu aç|Auri nasıl çalışır?|Auri, verdiğin bilgileri, süreyi ve ekipmanı kullanarak bir senaryo, röportaj soruları ve çekim listesi hazırlar. Çekimden önce planı ve izinleri kontrol et.|Kit hazırlanıyor…|Kit hazır|İşaretli alanları kontrol edip tekrar deneyin.|Bağlantı kesildi. Bilgileriniz korundu. Tekrar deneyin.|Örnek kit İngilizcedir.",
+  "fr": "Nom de l’entreprise|Ville|Secteur|Objectif|Quelle est son activité ?|Que fait-elle de différent ?|Niveau du créateur|Débutant|Intermédiaire|Professionnel|Plateforme|Durée|Matériel|Créer le kit de tournage|Ouvrir le mode tournage|Comment fonctionne Auri ?|Auri combine votre brief, le temps et le matériel disponibles pour préparer un scénario, des questions et une liste de plans. Vérifiez le plan et les autorisations avant de filmer.|Préparation du kit…|Kit prêt|Vérifiez les champs signalés puis réessayez.|Connexion interrompue. Votre texte est conservé. Réessayez.|Le kit de démonstration est en anglais.",
+  "ar": "اسم المشروع|المدينة|القطاع|الهدف|ما طبيعة عمل المشروع؟|ما الذي يميّزه؟|مستوى صانع المحتوى|مبتدئ|متوسط|محترف|المنصة|المدة|المعدات|أنشئ خطة التصوير|افتح وضع التصوير|كيف يعمل Auri؟|يستخدم Auri وصف المشروع والوقت والمعدات المتاحة لإعداد نص وأسئلة للمقابلة وقائمة لقطات. راجع الخطة والأذونات قبل التصوير.|جارٍ إعداد الخطة…|الخطة جاهزة|راجع الحقول المحددة وحاول مجددًا.|انقطع الاتصال. لا يزال النص موجودًا. حاول مجددًا.|الخطة التجريبية باللغة الإنجليزية."
+})[c.locale].split("|");
   const kit = generateKit(SAMPLE_BRIEF);
   const opt = (v: string, l: string, sel = false) => html`<option value="${v}"${sel ? raw(" selected") : ""}>${l}</option>`;
   return layout(c, {
-    title: c.t.nav.studio, description: c.t.home.studioTitle, scripts: ["/assets/studio.js"],
+    title: c.t.nav.studio, description: c.t.home.studioTitle, scripts: ["/edition.js"],
     body: html`<header class="studio-opening"><div class="wrap studio-split">
       <div><p class="eyebrow eyebrow-light">AuraStories / Auri</p><h1 class="h-xl">${c.t.nav.studio}</h1>
       <p class="lede">${c.t.cinema.help}</p>
@@ -98,27 +104,27 @@ export function studioPage(c: PageCtx): string {
     </div></header>
     <section id="sample" class="chapter ch-studio"><div class="wrap">
       <p class="label-note label-dark"><span class="tag tag-accent">${c.t.common.demoLabel}</span> ${c.t.cinema.storage}</p>
-      <form class="studio-form" id="studio-form" novalidate>
+      <form class="studio-form" id="studio-form" data-messages="${JSON.stringify(ui.slice(17))}" novalidate>
         <div class="sf-grid">
-          <label>Business name<input name="businessName" required maxlength="80" value="Sample Bakery"></label>
-          <label>City<input name="city" required maxlength="60" value="Istanbul"></label>
-          <label>Industry<select name="industry">${OPTIONS.industry.map((i) => opt(i, c.t.apply.options.industry[i as keyof typeof c.t.apply.options.industry], i === "bakery"))}</select></label>
-          <label>Objective<select name="objective">${OPTIONS.objective.map((i) => opt(i, c.t.apply.options.objective[i as keyof typeof c.t.apply.options.objective]))}</select></label>
-          <label class="span-2">What does the business do?<textarea name="whatTheyDo" maxlength="400" rows="2">${SAMPLE_BRIEF.whatTheyDo}</textarea></label>
-          <label class="span-2">What makes it different?<textarea name="uniqueness" maxlength="240" rows="2">${SAMPLE_BRIEF.uniqueness || ""}</textarea></label>
-          <label>Creator level<select name="creatorLevel">${opt("beginner", "Beginner", true)}${opt("intermediate", "Intermediate")}${opt("professional", "Professional")}</select></label>
-          <label>Platform<select name="platform">${opt("reels", "Instagram Reels", true)}${opt("tiktok", "TikTok")}${opt("shorts", "YouTube Shorts")}${opt("youtube", "YouTube (16:9)")}</select></label>
-          <label>Duration<select name="durationSec">${opt("30", "30 s")}${opt("45", "45 s", true)}${opt("60", "60 s")}${opt("90", "90 s")}</select></label>
-          <fieldset class="span-2 chips"><legend>Equipment</legend>${(["smartphone", "gimbal", "mirrorless", "cinema", "mic", "lights"] as const).map((g) => html`<label class="chip"><input type="checkbox" name="equipment" value="${g}"${g === "smartphone" ? raw(" checked") : ""}><span>${c.t.apply.options.equipment[g]}</span></label>`)}</fieldset>
+          <label>${ui[0]}<input name="businessName" required maxlength="80" value="Sample Bakery"></label>
+          <label>${ui[1]}<input name="city" required maxlength="60" value="Istanbul"></label>
+          <label>${ui[2]}<select name="industry">${OPTIONS.industry.map((i) => opt(i, c.t.apply.options.industry[i as keyof typeof c.t.apply.options.industry], i === "bakery"))}</select></label>
+          <label>${ui[3]}<select name="objective">${OPTIONS.objective.map((i) => opt(i, c.t.apply.options.objective[i as keyof typeof c.t.apply.options.objective]))}</select></label>
+          <label class="span-2">${ui[4]}<textarea name="whatTheyDo" maxlength="400" rows="2">${SAMPLE_BRIEF.whatTheyDo}</textarea></label>
+          <label class="span-2">${ui[5]}<textarea name="uniqueness" maxlength="240" rows="2">${SAMPLE_BRIEF.uniqueness || ""}</textarea></label>
+          <label>${ui[6]}<select name="creatorLevel">${opt("beginner", ui[7]!, true)}${opt("intermediate", ui[8]!)}${opt("professional", ui[9]!)}</select></label>
+          <label>${ui[10]}<select name="platform">${opt("reels", "Instagram Reels", true)}${opt("tiktok", "TikTok")}${opt("shorts", "YouTube Shorts")}${opt("youtube", "YouTube (16:9)")}</select></label>
+          <label>${ui[11]}<select name="durationSec">${opt("30", "30 s")}${opt("45", "45 s", true)}${opt("60", "60 s")}${opt("90", "90 s")}</select></label>
+          <fieldset class="span-2 chips"><legend>${ui[12]}</legend>${(["smartphone", "gimbal", "mirrorless", "cinema", "mic", "lights"] as const).map((g) => html`<label class="chip"><input type="checkbox" name="equipment" value="${g}"${g === "smartphone" ? raw(" checked") : ""}><span>${c.t.apply.options.equipment[g]}</span></label>`)}</fieldset>
         </div>
-        <button class="btn btn-accent" type="submit">Generate Creator Kit ${icon.arrow}</button>
+        <button class="btn btn-accent" type="submit">${ui[13]} ${icon.arrow}</button>
         <p class="form-status" role="status" aria-live="polite"></p>
       </form>
-      <div id="studio-output">${studioShowcase(c, kit, true)}</div>
-      <p class="cta-row"><a class="btn btn-ghost-light" href="${href(c, "/studio/filming")}">Open filming mode for this kit ${icon.arrow}</a></p>
+      <p>${ui[21]}</p><div id="studio-output" lang="en" dir="ltr">${studioShowcase(c, kit, true)}</div>
+      <p class="cta-row"><a class="btn btn-ghost-light" href="${href(c, "/studio/filming")}">${ui[14]} ${icon.arrow}</a></p>
     </div></section>
-    ${section("ch-ivory", html`<div class="cols-2"><div><h2 class="h-lg">How Auri works</h2></div><div class="prose">
-      <p>Auri combines a verified business brief with the creator's skills, equipment, platform and time to produce a structured Creator Kit: concept, hooks, script, interview questions, storyboard, shot list, lighting and audio guidance, schedule, checklists, editing direction, subtitles, music licensing guidance, captions, deliverables and approval steps.</p>
+    ${section("ch-ivory", html`<div class="cols-2"><div><h2 class="h-lg">${ui[15]}</h2></div><div class="prose">
+      <p>${ui[16]}</p>
       <p>${c.t.cinema.help}</p></div></div>`)}`,
   });
 }
@@ -411,14 +417,14 @@ export function thanksPage(c: PageCtx, ref: string): string {
   const a = c.t.apply;
   return layout(c, {
     title: a.thanksTitle, noindex: true,
-    body: html`<section class="chapter ch-forest thanks"><div class="wrap"><p class="mega mega-sm" aria-hidden="true">✓</p><h1 class="h-xl">${a.thanksTitle}</h1><p class="lede lede-light measure">${a.thanksText} <b class="ref">${/^AS-[A-Z0-9]{6}$/.test(ref) ? ref : "—"}</b></p><p>${guide[c.locale].saved}</p><div class="cta-row">${cta(c, "/", a.thanksBack)}<a href="${href(c,"/contact")}">${c.t.footer.contact}</a></div></div></section>`,
+    body: html`<section class="chapter ch-forest thanks"><div class="wrap"><p class="mega mega-sm" aria-hidden="true">✓</p><h1 class="h-xl">${a.thanksTitle}</h1><p class="lede lede-light measure">${a.thanksText} <b class="ref">${/^AS-[A-Z0-9]{6}$/.test(ref) ? ref : "—"}</b></p><p data-receipt hidden></p><p>${guide[c.locale].saved}</p><div class="cta-row">${cta(c, "/", a.thanksBack)}<a href="${href(c,"/contact")}">${c.t.footer.contact}</a></div></div></section>`,
   });
 }
 
 export function messagePage(c: PageCtx, status: number, title: string, text: string): string {
   return layout(c, {
     title, noindex: true,
-    body: html`<section class="chapter ch-obsidian msg"><div class="wrap"><p class="mega mega-sm" aria-hidden="true">${String(status)}</p><h1 class="h-xl">${title}</h1><p class="lede lede-light measure">${text}</p>${status===503?cta(c,"/explore",guide[c.locale].retry):cta(c, "/", c.t.apply.thanksBack)}</div></section>`,
+    body: html`<section class="chapter ch-obsidian msg"><div class="wrap"><p class="mega mega-sm" aria-hidden="true">${String(status)}</p><h1 class="h-xl">${title}</h1><p role="alert" class="lede lede-light measure">${text}</p>${c.path.startsWith("/admin")?html`<a class="btn btn-ghost-light" href="/admin">Back to admin</a>`:""}${status===503?cta(c,"/explore",guide[c.locale].retry):cta(c, "/", c.t.apply.thanksBack)}</div></section>`,
   });
 }
 
